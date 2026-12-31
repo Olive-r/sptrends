@@ -60,11 +60,19 @@
 # implementation detail of a single refit step inside prewhiten(), not a
 # reported result in its own right.
 #' @noRd
-.theil_sen_pairs <- function(t, max_pairs = 2000L, seed = 1L) {
+.theil_sen_pairs <- function(t, max_pairs = 2000L, seed = 1L,
+                             verbose = FALSE) {
   n <- length(t)
   all_pairs <- utils::combn(n, 2)
   n_pairs_total <- ncol(all_pairs)
   if (n_pairs_total > max_pairs) {
+    if (isTRUE(verbose)) {
+      message(sprintf(
+        paste0("Note: n=%d gives %d possible pairs -- the internal ",
+               "Theil-Sen slope uses a fixed random sample of %d ",
+               "(approximate)."),
+        n, n_pairs_total, as.integer(max_pairs)))
+    }
     # withr::with_seed() sets the seed, runs the given expression, and
     # restores the caller's own random state afterward -- without this
     # package's own code ever touching .Random.seed / .GlobalEnv
@@ -354,6 +362,8 @@
 #'
 #' @param x A `terra::SpatRaster`; each layer is one time step, in
 #'   increasing chronological order.
+#'   Cells with a missing or non-finite value in any layer are excluded;
+#'   their number is reported when `verbose = TRUE`.
 #' @param method Which prewhitening method to use, sharing one
 #'   interface between four related procedures (see "Methodological
 #'   details" below for the full comparison and citations).
@@ -418,8 +428,8 @@
 #'   See "Methodological details" above for the full citations and
 #'   practical implications of each.
 #' @param t Numeric vector of time points, one per layer. Defaults to
-#'   `1:nlyr(x)`. Irregular spacing is supported, but values must be finite,
-#'   unique and strictly increasing.
+#'   `1:nlyr(x)`, also when `NULL`. Irregular spacing is supported, but
+#'   values must be finite, unique and strictly increasing.
 #' @param dw_low,dw_high Only used when `method = "TFPW_WS"`. Fixed
 #'   Durbin-Watson gate thresholds, used only when `dw_method =
 #'   "threshold"`.
@@ -682,9 +692,9 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
   X <- terra::values(x, mat = TRUE)
   n <- ncol(X)
   ncell_ <- nrow(X)
-  if (missing(t)) t <- seq_len(n)
+  if (missing(t) || is.null(t)) t <- seq_len(n)
   t <- .validate_time_axis(t, n)
-  ok <- stats::complete.cases(X)
+  ok <- .complete_series(X, verbose)
   if (!any(ok)) {
     stop("No cell has a complete time series (every cell has at least ",
          "one NA layer) -- there is nothing to prewhiten.")
@@ -699,7 +709,7 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
       message("[1/4] Estimating the Sen slope on the raw series and ",
               "removing it...")
     }
-    ts_pairs_full <- .theil_sen_pairs(t)
+    ts_pairs_full <- .theil_sen_pairs(t, verbose = verbose)
     b0_or <- .theil_sen_slope_vectorised(
       X, ts_pairs_full$i_idx, ts_pairs_full$j_idx, ts_pairs_full$dt)
     detrend_or <- X - outer(b0_or, t - t[1])
@@ -950,7 +960,11 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
     # for the real near-unit-root cell this was traced against).
     c_val <- .lag1_acf_vectorised(Xg)
     yt <- t[1:(n - 1)]
-    ts_pairs <- if (refit_method == "TS") .theil_sen_pairs(yt) else NULL
+    ts_pairs <- if (refit_method == "TS") {
+      .theil_sen_pairs(yt, verbose = verbose)
+    } else {
+      NULL
+    }
     refit <- function(Y) {
       if (refit_method == "TS") {
         .theil_sen_slope_vectorised(Y, ts_pairs$i_idx, ts_pairs$j_idx,

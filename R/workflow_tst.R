@@ -375,6 +375,14 @@ workflow_tst <- function(x, prewhiten = TRUE, prewhiten_args = list(),
                        c("x", "report", "verbose", "shared_cluster"),
                        "theil_sen_args")
 
+  if (isTRUE(prewhiten) && identical(cmk_args$method, "MMK")) {
+    warning(
+      "prewhiten = TRUE combined with cmk_args$method = \"MMK\": both ",
+      "correct temporal autocorrelation, by different means -- see ",
+      "?trend_test's own \"MMK\" documentation. Proceeding anyway.",
+      call. = FALSE)
+  }
+
   # One PSOCK cluster shared across every parallel step below (CMK,
   # Theil-Sen), instead of each step creating and tearing down its own
   # -- see .sptrends_shared_cluster()'s own comment for why that

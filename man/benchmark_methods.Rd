@@ -46,7 +46,8 @@ map before comparing FDR or FWER methods.}
 \item{evaluator}{Optional scoring function called as
 \code{evaluator(outputs, simulation)}. Required for \code{stage = "custom"}.}
 
-\item{seed}{Integer seed that deterministically generates replicate seeds.}
+\item{seed}{Integer seed that deterministically generates replicate seeds.
+The caller's own random state is restored on exit.}
 
 \item{metrics}{Metrics passed to \code{\link[=compare_detections]{compare_detections()}} for detection
 benchmarks.}

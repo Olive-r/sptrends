@@ -21,7 +21,9 @@ prewhiten(
 }
 \arguments{
 \item{x}{A \code{terra::SpatRaster}; each layer is one time step, in
-increasing chronological order.}
+increasing chronological order.
+Cells with a missing or non-finite value in any layer are excluded;
+their number is reported when \code{verbose = TRUE}.}
 
 \item{method}{Which prewhitening method to use, sharing one
 interface between four related procedures (see "Methodological
@@ -96,8 +98,8 @@ See "Methodological details" above for the full citations and
 practical implications of each.}
 
 \item{t}{Numeric vector of time points, one per layer. Defaults to
-\code{1:nlyr(x)}. Irregular spacing is supported, but values must be finite,
-unique and strictly increasing.}
+\code{1:nlyr(x)}, also when \code{NULL}. Irregular spacing is supported, but
+values must be finite, unique and strictly increasing.}
 
 \item{dw_low, dw_high}{Only used when \code{method = "TFPW_WS"}. Fixed
 Durbin-Watson gate thresholds, used only when \code{dw_method = "threshold"}.}

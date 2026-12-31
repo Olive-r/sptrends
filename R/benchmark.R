@@ -74,6 +74,7 @@
 #' @param evaluator Optional scoring function called as
 #'   `evaluator(outputs, simulation)`. Required for `stage = "custom"`.
 #' @param seed Integer seed that deterministically generates replicate seeds.
+#'   The caller's own random state is restored on exit.
 #' @param metrics Metrics passed to [compare_detections()] for detection
 #'   benchmarks.
 #' @param evaluation_mask Optional common mask or a function of `simulation`
@@ -192,7 +193,7 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
     lapply(scenarios, names), use.names = FALSE
   ))
 
-  set.seed(seed)
+  withr::local_seed(seed)
   replicate_seeds <- sample.int(.Machine$integer.max,
                                 length(scenarios) * n_replicates)
   rows <- list()

@@ -288,7 +288,8 @@
 #'   time step) that kicks in from `break_time` onward, on top of
 #'   whatever slope (possibly zero) that cell already had. Default `2`.
 #'   Ignored when `break_type = "none"`.
-#' @param seed Integer or `NULL`. Random seed for reproducibility.
+#' @param seed Integer or `NULL`. Random seed for reproducibility. The
+#'   caller's own random state is restored on exit.
 #' @param verbose Logical. If `TRUE`, report simulation progress, elapsed
 #'   duration and estimated time remaining. Set to `FALSE` inside large
 #'   Monte Carlo experiments when [benchmark_methods()] provides the outer
@@ -471,7 +472,7 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
       !is.finite(spatial_smoothness) || spatial_smoothness <= 0) {
     stop("'spatial_smoothness' must be one positive finite number.")
   }
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) withr::local_seed(seed)
   if (is.character(signal_angle)) {
     if (length(signal_angle) != 1L || signal_angle != "random") {
       stop("Character 'signal_angle' must be 'random'.")

@@ -158,7 +158,8 @@ time step) that kicks in from \code{break_time} onward, on top of
 whatever slope (possibly zero) that cell already had. Default \code{2}.
 Ignored when \code{break_type = "none"}.}
 
-\item{seed}{Integer or \code{NULL}. Random seed for reproducibility.}
+\item{seed}{Integer or \code{NULL}. Random seed for reproducibility. The
+caller's own random state is restored on exit.}
 
 \item{verbose}{Logical. If \code{TRUE}, report simulation progress, elapsed
 duration and estimated time remaining. Set to \code{FALSE} inside large

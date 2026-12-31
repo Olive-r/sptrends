@@ -22,7 +22,9 @@ trend_test(
 }
 \arguments{
 \item{x}{A \code{terra::SpatRaster}; each layer is one time step, in
-increasing chronological order.}
+increasing chronological order.
+Cells with a missing or non-finite value in any layer are excluded;
+their number is reported when \code{verbose = TRUE}.}
 
 \item{method}{Which trend test to run. \code{"CMK"} is the default for
 spatially coherent gridded data; \code{"MK"}, \code{"OLS"}, and \code{"MMK"}

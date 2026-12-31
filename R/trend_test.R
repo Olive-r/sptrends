@@ -21,7 +21,7 @@
 #'
 #' @param x A `terra::SpatRaster` defining the geometry.
 #' @param ok Logical vector, length `ncell(x)`: `TRUE` where the cell has a
-#'   complete time series.
+#'   complete, finite time series.
 #' @param connectivity `"queen"` (default) or `"rook"`.
 #' @param window_size Odd integer greater than or equal to `3`. Width and
 #'   height, in raster cells, of the moving neighbourhood. The default
@@ -499,6 +499,8 @@ prepare_cmk_neighbourhood <- function(x, ok, connectivity = "queen",
 #'
 #' @param x A `terra::SpatRaster`; each layer is one time step, in
 #'   increasing chronological order.
+#'   Cells with a missing or non-finite value in any layer are excluded;
+#'   their number is reported when `verbose = TRUE`.
 #' @param method Which trend test to run. `"CMK"` is the default for
 #'   spatially coherent gridded data; `"MK"`, `"OLS"`, and `"MMK"`
 #'   address the distinct cases described below and are not
@@ -813,7 +815,8 @@ trend_test <- function(x, method = c("CMK", "MK", "OLS", "MMK"), ties = FALSE,
   if (n < 2) {
     stop("'x' must have at least 2 layers (time steps) to test for a trend.")
   }
-  ok <- stats::complete.cases(X)
+  ok <- .complete_series(X, verbose)
+  X[!ok, ] <- NA_real_
   if (!any(ok)) {
     stop("No cell has a complete time series (every cell has at least ",
          "one NA layer) -- there is nothing to test a trend on.")
@@ -846,7 +849,7 @@ trend_test <- function(x, method = c("CMK", "MK", "OLS", "MMK"), ties = FALSE,
     t_stat <- ifelse(se_beta == 0,
                       ifelse(beta == 0, 0, Inf) * sign(beta),
                       beta / se_beta)
-    p <- 2 * (1 - stats::pt(abs(t_stat), df = df))
+    p <- 2 * stats::pt(-abs(t_stat), df = df)
     beta[!ok] <- NA
     se_beta[!ok] <- NA
     p[!ok] <- NA
@@ -890,7 +893,7 @@ trend_test <- function(x, method = c("CMK", "MK", "OLS", "MMK"), ties = FALSE,
               "series)...")
     }
     t_vec <- .validate_time_axis(if (is.null(t)) seq_len(n) else t, n)
-    ts_pairs <- .theil_sen_pairs(t_vec)
+    ts_pairs <- .theil_sen_pairs(t_vec, verbose = verbose)
     beta <- .theil_sen_slope_vectorised(X, ts_pairs$i_idx, ts_pairs$j_idx,
                                          ts_pairs$dt)
     Xn <- X - outer(beta, t_vec)
@@ -983,7 +986,7 @@ trend_test <- function(x, method = c("CMK", "MK", "OLS", "MMK"), ties = FALSE,
     D <- (S > 0) - (S < 0)
     Z <- (S - D) / sqrt(var_s_corrected)
     Z[!is.na(S) & !is.na(essf) & S == 0] <- 0
-    p <- 2 * (1 - abs(stats::pnorm(abs(Z))))
+    p <- 2 * stats::pnorm(-abs(Z))
 
     r <- x[[1]]
     out <- c(terra::setValues(r, S), terra::setValues(r, var_s_corrected),
@@ -1052,7 +1055,7 @@ trend_test <- function(x, method = c("CMK", "MK", "OLS", "MMK"), ties = FALSE,
     D <- (S > 0) - (S < 0)
     Z <- (S - D) / sqrt(s2_vec)
     Z[S == 0] <- 0
-    p <- 2 * (1 - abs(stats::pnorm(abs(Z))))
+    p <- 2 * stats::pnorm(-abs(Z))
 
     r <- x[[1]]
     out <- c(terra::setValues(r, S), terra::setValues(r, s2_vec),
@@ -1152,7 +1155,7 @@ trend_test <- function(x, method = c("CMK", "MK", "OLS", "MMK"), ties = FALSE,
     # rather than the undefined numerical quotient 0 / 0.
     Zm[Sm == 0 & VarSm == 0] <- 0
   }
-  p <- 2 * (1 - abs(stats::pnorm(abs(Zm))))
+  p <- 2 * stats::pnorm(-abs(Zm))
 
   r <- x[[1]]
   out <- c(terra::setValues(r, Sm), terra::setValues(r, VarSm),

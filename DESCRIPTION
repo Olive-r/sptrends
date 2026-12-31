@@ -1,6 +1,6 @@
 Package: sptrends
 Title: Statistical Inference for Spatiotemporal Trends in Gridded Data
-Version: 1.6.3
+Version: 1.6.4
 Language: en-GB
 Authors@R: c(
     person("Oliver", "Gutiérrez-Hernández", , "olivergh@uma.es", role = c("aut", "cre"),
@@ -56,4 +56,4 @@ VignetteBuilder: knitr
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

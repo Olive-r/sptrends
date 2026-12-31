@@ -19,7 +19,9 @@ slope_estimator(
 }
 \arguments{
 \item{x}{A \code{terra::SpatRaster}; each layer is one time step, in
-increasing chronological order.}
+increasing chronological order.
+Cells with a missing or non-finite value in any layer are excluded;
+their number is reported when \code{verbose = TRUE}.}
 
 \item{method}{Which slope estimator to use.
 
@@ -64,8 +66,8 @@ and \code{n_cores} below are not used by this method (unlike \code{"TS"},
 it does not sample pairs, and is not currently parallelised).}
 
 \item{t}{Numeric vector of time points, one per layer. Defaults to
-\code{1:nlyr(x)}. Irregular spacing is supported, but values must be finite,
-unique and strictly increasing.}
+\code{1:nlyr(x)}, also when \code{NULL}. Irregular spacing is supported, but
+values must be finite, unique and strictly increasing.}
 
 \item{max_pairs}{Integer or \code{Inf}. Only used when \code{method = "TS"}. If the number of possible pairs
 (\code{n*(n-1)/2}) exceeds this, a random sample of \code{max_pairs} pairs is
@@ -75,7 +77,7 @@ used per cell (see "Computational considerations" below). Default
 
 \item{seed}{Integer or \code{NULL}. Only used when \code{method = "TS"}
 and subsampling actually happens (random seed for the pair
-sampling).}
+sampling). The caller's own random state is restored on exit.}
 
 \item{n_cores}{Integer. Only used when \code{method = "TS"}. Number
 of cores for the cell loop. \code{1}

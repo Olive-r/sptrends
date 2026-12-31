@@ -145,15 +145,13 @@ browseVignettes("sptrends")
 
 ## Quality assurance
 
-The 1.6.3 local check completed in under 10 minutes with 0 errors,
-0 warnings and 0 notes. Coverage is 100% across every R source file with
-`SPTRENDS_TEST_PARALLEL=true`. win-builder checks (R-devel, R-release,
-R-oldrelease) had 0 errors and 0 warnings, with only the routine
-submission/terminology note. See `cran-comments.md` for the current
-validation status. The 19 parallel-execution tests remain optional to
-keep routine checks within CRAN's time limit. Website building is a
-separate step. Style, spelling and link integrity are checked
-periodically with `lintr`, `goodpractice`, `spelling` and `urlchecker`.
+The 1.6.4 local check completed in under 10 minutes with 0 errors,
+0 warnings and 0 notes. See `cran-comments.md` for the current
+validation status, including coverage and win-builder. The 19
+parallel-execution tests remain optional to keep routine checks within
+CRAN's time limit. Website building is a separate step. Style,
+spelling and link integrity are checked periodically with `lintr`,
+`goodpractice`, `spelling` and `urlchecker`.
 
 Beyond the automated `tests/testthat/` suite, the package's Mann-Kendall
 and Theil-Sen implementations have been cross-checked against five

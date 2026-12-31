@@ -213,6 +213,8 @@
 #'
 #' @param x A `terra::SpatRaster`; each layer is one time step, in
 #'   increasing chronological order.
+#'   Cells with a missing or non-finite value in any layer are excluded;
+#'   their number is reported when `verbose = TRUE`.
 #' @param method Which slope estimator to use.
 #'
 #'   `"TS"` (default): the classic Theil-Sen estimator -- the
@@ -255,8 +257,8 @@
 #'   and `n_cores` below are not used by this method (unlike `"TS"`,
 #'   it does not sample pairs, and is not currently parallelised).
 #' @param t Numeric vector of time points, one per layer. Defaults to
-#'   `1:nlyr(x)`. Irregular spacing is supported, but values must be finite,
-#'   unique and strictly increasing.
+#'   `1:nlyr(x)`, also when `NULL`. Irregular spacing is supported, but
+#'   values must be finite, unique and strictly increasing.
 #' @param max_pairs Integer or `Inf`. Only used when `method =
 #'   "TS"`. If the number of possible pairs
 #'   (`n*(n-1)/2`) exceeds this, a random sample of `max_pairs` pairs is
@@ -265,7 +267,7 @@
 #'   `Inf` for the exact computation regardless of series length.
 #' @param seed Integer or `NULL`. Only used when `method = "TS"`
 #'   and subsampling actually happens (random seed for the pair
-#'   sampling).
+#'   sampling). The caller's own random state is restored on exit.
 #' @param n_cores Integer. Only used when `method = "TS"`. Number
 #'   of cores for the cell loop. `1`
 #'   (default): sequential. `> 1`: uses a `parallel::makeCluster()` PSOCK
@@ -416,9 +418,10 @@ slope_estimator <- function(x, method = c("TS", "OLS", "RM"), t,
   if (n < 2) {
     stop("'x' must have at least 2 layers (time steps) to estimate a slope.")
   }
-  if (missing(t)) t <- seq_len(n)
+  if (missing(t) || is.null(t)) t <- seq_len(n)
   t <- .validate_time_axis(t, n)
-  ok <- stats::complete.cases(X)
+  ok <- .complete_series(X, verbose)
+  X[!ok, ] <- NA_real_
   if (!any(ok)) {
     stop("No cell has a complete time series (every cell has at least ",
          "one NA layer) -- there is nothing to estimate a slope on.")
@@ -483,20 +486,26 @@ slope_estimator <- function(x, method = c("TS", "OLS", "RM"), t,
     # sorted vector of length k, confirmed directly against robslopes'
     # own R-level wrapper source (`medind0 <- floor((n + 2) / 2)`, the
     # same formula) at the user's request.
+    #
+    # One radix ordering of the whole matrix, by row and then by value,
+    # replaces one sort() per cell: same order statistic, same value.
     .upper_median_rows <- function(M) {
       k <- ncol(M)
       idx <- floor((k + 2) / 2)
-      apply(M, 1, function(row) sort(row)[idx])
+      ord <- order(rep(seq_len(nrow(M)), times = k), M, method = "radix")
+      M[ord[(seq_len(nrow(M)) - 1) * k + idx]]
     }
 
-    inner_medians <- matrix(NA_real_, ncell_, n)
-    inner_medians_intercept <- matrix(NA_real_, ncell_, n)
+    X_ok <- X[ok, , drop = FALSE]
+    n_ok <- nrow(X_ok)
+    inner_medians <- matrix(NA_real_, n_ok, n)
+    inner_medians_intercept <- matrix(NA_real_, n_ok, n)
     pb <- .sptrends_progress(n, "Repeated median slope (inner)", verbose)
     for (i in seq_len(n)) {
       j_idx <- setdiff(seq_len(n), i)
       dt_i <- t[j_idx] - t[i]
-      slopes_i <- (X[, j_idx, drop = FALSE] - X[, i]) /
-        rep(dt_i, each = ncell_)
+      slopes_i <- (X_ok[, j_idx, drop = FALSE] - X_ok[, i]) /
+        rep(dt_i, each = n_ok)
       # The intercept of the line through observation i and each other
       # observation j is exactly X[, i] - slopes_i * t[i] (that line
       # passes through (t[i], X[, i]) by construction) -- computed
@@ -511,7 +520,7 @@ slope_estimator <- function(x, method = c("TS", "OLS", "RM"), t,
       # convention this section used in an earlier version of this
       # port did not match it (a real, meaningful discrepancy, not
       # floating-point noise: 0.119 on a real comparison).
-      intercepts_i <- X[, i] - slopes_i * t[i]
+      intercepts_i <- X_ok[, i] - slopes_i * t[i]
       inner_medians[, i] <- .upper_median_rows(slopes_i)
       # nocov start
       # covr reports these three lines (this assignment, the
@@ -540,11 +549,11 @@ slope_estimator <- function(x, method = c("TS", "OLS", "RM"), t,
     # nocov end
     .sptrends_progress_close(pb)
 
-    slope <- .upper_median_rows(inner_medians)
-    slope[!ok] <- NA_real_
+    slope <- rep(NA_real_, ncell_)
+    slope[ok] <- .upper_median_rows(inner_medians)
 
-    intercept <- .upper_median_rows(inner_medians_intercept)
-    intercept[!ok] <- NA_real_
+    intercept <- rep(NA_real_, ncell_)
+    intercept[ok] <- .upper_median_rows(inner_medians_intercept)
 
     r <- x[[1]]
     out <- terra::setValues(r, slope)
@@ -598,7 +607,8 @@ slope_estimator <- function(x, method = c("TS", "OLS", "RM"), t,
                "Set max_pairs=Inf for the exact estimator."),
         n, n_pairs_total, max_pairs, max_pairs))
     }
-    if (!is.null(seed)) set.seed(seed)
+    # local_seed() restores the caller's own random state on exit.
+    if (!is.null(seed)) withr::local_seed(seed)
     keep <- sample.int(n_pairs_total, max_pairs)
     all_pairs <- all_pairs[, keep, drop = FALSE]
   } else if (verbose) {

@@ -10,7 +10,7 @@ prepare_cmk_neighbourhood(x, ok, connectivity = "queen", window_size = 3L)
 \item{x}{A \code{terra::SpatRaster} defining the geometry.}
 
 \item{ok}{Logical vector, length \code{ncell(x)}: \code{TRUE} where the cell has a
-complete time series.}
+complete, finite time series.}
 
 \item{connectivity}{\code{"queen"} (default) or \code{"rook"}.}
 

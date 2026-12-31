@@ -63,6 +63,25 @@
   as.numeric(t)
 }
 
+# Cells with a complete, finite series. A non-finite value (Inf, -Inf,
+# NaN) is treated exactly like a missing one: it cannot be ranked against
+# a trend or averaged with a neighbour. When verbose, reports cells that
+# do hold data but are left out; cells empty in every layer (sea, mask)
+# are expected to be empty and are not counted.
+#' @noRd
+.complete_series <- function(X, verbose = TRUE) {
+  n_finite <- rowSums(is.finite(X))
+  ok <- n_finite == ncol(X)
+  n_partial <- sum(!ok & n_finite > 0)
+  if (isTRUE(verbose) && n_partial > 0) {
+    message(sprintf(
+      paste0("Note: %d of %d cells with data excluded (missing or ",
+             "non-finite values in at least one layer)."),
+      n_partial, sum(n_finite > 0)))
+  }
+  ok
+}
+
 #' @noRd
 .validate_positive_integer <- function(x, arg) {
   if (!is.numeric(x) || length(x) != 1L || is.na(x) || !is.finite(x) ||

@@ -38,9 +38,10 @@
 
   for (position in seq_along(indices)) {
     i <- indices[position]
-    set.seed(seeds[i])
     permuted <- x_vals
-    permuted[valid_idx] <- valid_vals[sample.int(N)]
+    permuted[valid_idx] <- valid_vals[
+      withr::with_seed(seeds[i], sample.int(N))
+    ]
     statistic <- .spatial_local_statistic(
       permuted, W, ok, method, W_star
     )[valid_idx]
@@ -142,6 +143,7 @@
 #'   raster and specify its target `q` for BH, BKY or BY inference.
 #' @param seed One finite numeric value or `NULL`. Random seed for
 #'   reproducibility (used for both sequential and parallel execution).
+#'   The caller's own random state is restored on exit.
 #' @param n_cores Positive integer. Number of cores for the permutation
 #'   loop (each permutation is independent). `1` (default): sequential.
 #'   `> 1`: uses a
@@ -620,7 +622,7 @@ spatial_autocorrelation <- function(x, method = c("moran", "getis_ord"),
     has_neighbour <- as.numeric(Matrix::rowSums(W))[valid_idx] > 0
     observed[!has_neighbour] <- NA_real_
 
-    if (!is.null(seed)) set.seed(seed)
+    if (!is.null(seed)) withr::local_seed(seed)
     permutation_seeds <- sample.int(
       .Machine$integer.max, nperm, replace = TRUE
     )
@@ -769,7 +771,7 @@ spatial_autocorrelation <- function(x, method = c("moran", "getis_ord"),
   valid_idx <- which(ok)
   valid_vals <- x_vals[valid_idx]
 
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) withr::local_seed(seed)
 
   if (n_cores <= 1) {
     stat_null <- numeric(nperm)

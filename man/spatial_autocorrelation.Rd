@@ -63,7 +63,8 @@ control multiplicity. Use \code{\link[=fdr_correction]{fdr_correction()}} on the
 raster and specify its target \code{q} for BH, BKY or BY inference.}
 
 \item{seed}{One finite numeric value or \code{NULL}. Random seed for
-reproducibility (used for both sequential and parallel execution).}
+reproducibility (used for both sequential and parallel execution).
+The caller's own random state is restored on exit.}
 
 \item{n_cores}{Positive integer. Number of cores for the permutation
 loop (each permutation is independent). \code{1} (default): sequential.

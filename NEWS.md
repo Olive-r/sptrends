@@ -10,6 +10,27 @@ It has since grown into a general framework for robust statistical
 inference of trends in gridded time series, of which TST is now one
 of several implemented workflows -- see `vignette("g-workflow-trends")`.
 
+# sptrends 1.6.4
+
+## Bug fixes
+
+- `slope_estimator()`, `sim_trend_stack()`, `benchmark_methods()` and
+  `spatial_autocorrelation()` now restore the caller's random state
+  when `seed` is supplied.
+- `slope_estimator()` and `prewhiten()` accept `t = NULL`.
+- `trend_test()` no longer rounds very small p-values to zero.
+- Non-finite values are treated as missing; under `"CMK"` they no
+  longer propagate to neighbouring cells.
+
+## Improvements
+
+- `prewhiten()`, `trend_test()` and `slope_estimator()` report the
+  number of cells excluded for incomplete series.
+- `workflow_tst()` warns when prewhitening is combined with `"MMK"`.
+- `prewhiten()` and `trend_test(method = "MMK")` report when internal
+  Theil-Sen pairs are subsampled.
+- Faster `slope_estimator(method = "RM")`; identical results.
+
 # sptrends 1.6.3
 
 Accepted to CRAN (first release).
