@@ -14,7 +14,7 @@ kind of result each class represents.
 
 ``` r
 # S3 method for class 'sptrends'
-plot(x, ...)
+plot(x, ..., legend = c("right", "bottom", "none"), palette = NULL)
 ```
 
 ## Arguments
@@ -45,6 +45,19 @@ plot(x, ...)
   Passed on to the underlying plotting logic – see each section below
   for the arguments (typically `which`, and sometimes `method`,
   `smooth`, `alpha`, or `path`) `x`'s own class accepts.
+
+- legend:
+
+  Character. Position of the map legend: `"right"` (default, vertical),
+  `"bottom"` (horizontal) or `"none"`. Used by the maps of trend, slope,
+  prewhitening, FDR and workflow results.
+
+- palette:
+
+  `NULL` (default, blue-white-red) or a vector of at least two colours,
+  from negative to positive, for the maps centred on zero: slope and
+  trend statistic. For vegetation indices, for example,
+  `c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")`.
 
 ## Value
 
@@ -172,9 +185,16 @@ never ambiguous about what it shows. See
 display convenience, not a validated estimator, and is not applied to
 the value returned by
 [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md).
-**Trend estimation: `"trend_test"`.** `which`: `"maps"` (default), all
-four uncorrected diagnostic maps (trend statistic, p-value,
-significance, and direction), via
+**Map display.** Maps are drawn without axes. Continuous maps
+(Durbin-Watson, rho, p-value, slope and trend statistic) are
+interpolated between cells for display only; categorical maps never are,
+since each cell is a yes/no or a direction. Values outside the legend
+take its extreme colour, marked with `<` or `>`: Durbin-Watson is shown
+from 0 to 2 and the p-value from 0 to 0.1. Rho is shown from 0 to 1, or
+from -1 to 1 when more than 1% of the cells are negative. **Trend
+estimation: `"trend_test"`.** `which`: `"maps"` (default), all four
+uncorrected diagnostic maps (trend statistic, p-value, significance, and
+direction), via
 [`trend_maps()`](https://olive-r.github.io/sptrends/reference/trend_maps.md);
 `"histograms"`, histograms of the trend statistic and p-value, via
 [`trend_histograms()`](https://olive-r.github.io/sptrends/reference/trend_histograms.md).
@@ -281,7 +301,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.26 s
+#> >> [read_ordered_stack()] elapsed: 0.34 s
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 
 # Default map: direction of change (greening/browning/no change),
@@ -293,6 +313,12 @@ plot(result)
 # The rate of change (not just direction) among significant cells,
 # queen-3x3 median smoothed for display (the default for this view).
 plot(result, which = "slope")
+
+
+# The same map with a horizontal legend and colours for vegetation.
+plot(result, which = "slope", legend = "bottom",
+     palette = c("saddlebrown", "tan", "grey92", "limegreen",
+                 "darkgreen"))
 
 # }
 ```

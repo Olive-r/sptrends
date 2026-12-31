@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,25 @@
       <small>Source: <a href="https://github.com/Olive-r/sptrends/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.6.6" id="sptrends-166">sptrends 1.6.6<a class="anchor" aria-label="anchor" href="#sptrends-166"></a></h2>
+<div class="section level3">
+<h3 id="improvements-1-6-6">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-6-6"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: new map design; no axes, smoother continuous maps, grey where there is nothing to report. Results unchanged.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> gains <code>legend</code> (<code>"right"</code>, <code>"bottom"</code>, <code>"none"</code>) and <code>palette</code> (slope and trend statistic maps).</li>
+<li>Workflow vignette: diagram of <code><a href="../reference/workflow_trends.html">workflow_trends()</a></code> and comparison of a custom workflow with TST.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.6.5" id="sptrends-165">sptrends 1.6.5<a class="anchor" aria-label="anchor" href="#sptrends-165"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-6-5">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-6-5"></a></h3>
+<ul><li>
+<code><a href="../reference/prewhiten.html">prewhiten()</a></code>: the first observation no longer depends on the mean level of the series in <code>"TFPW_WS"</code>, <code>"TFPW_Z"</code> and <code>"VCTFPW"</code>. Results change in prewhitened cells, <code><a href="../reference/workflow_tst.html">workflow_tst()</a></code> included. <code>"TFPW_Y"</code> unaffected.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.6.4" id="sptrends-164">sptrends 1.6.4<a class="anchor" aria-label="anchor" href="#sptrends-164"></a></h2>
 <div class="section level3">

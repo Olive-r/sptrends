@@ -165,14 +165,14 @@ result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 summary(result)  # dispatches to the "tst" case above
 #> === FDR correction (the actual TST result) ===
 #> Valid cells (m): 15675 | target q: 0.05
-#> BKY -- pi0_hat: 0.574992 | m0_hat: 9013.0 | r1 (stage 1): 6662
+#> BKY -- pi0_hat: 0.573014 | m0_hat: 8982.0 | r1 (stage 1): 6693
 #> 
 #> === Theil-Sen slope ===
 #>       Min.    1st Qu.     Median       Mean    3rd Qu.       Max.        NAs 
-#> -0.0112134 -0.0001525  0.0002692  0.0003020  0.0007519  0.0096566      33673 
+#> -0.0102537 -0.0001600  0.0002640  0.0002935  0.0007412  0.0094755      33673 
 #> 
 #> === Trend test, uncorrected (diagnostic only -- not the TST result; see FDR correction above) ===
 #>   alpha n_significant n_not_significant pct_significant n_valid
-#> 1  0.05          8091              7584           51.62   15675
+#> 1  0.05          8095              7580           51.64   15675
 # }
 ```

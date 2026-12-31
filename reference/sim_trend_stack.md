@@ -511,7 +511,7 @@ Other example data functions:
 # 12x12 grid. terra::global(..., "range") shows the true slope's
 # minimum and maximum across all cells.
 sim <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 8, seed = 42)
-#> >> [sim_trend_stack()] elapsed: 0.06 s
+#> >> [sim_trend_stack()] elapsed: 0.05 s
 terra::nlyr(sim$series)
 #> [1] 8
 terra::global(sim$true_slope, "range", na.rm = TRUE)
@@ -521,7 +521,7 @@ terra::global(sim$true_slope, "range", na.rm = TRUE)
 # A complete null field: every true slope is exactly zero.
 sim_null <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 8,
                              trend_fraction = 0, seed = 1)
-#> >> [sim_trend_stack()] elapsed: 0.08 s
+#> >> [sim_trend_stack()] elapsed: 0.07 s
 terra::global(sim_null$true_slope, "range", na.rm = TRUE)
 #>            min max
 #> true_slope   0   0
@@ -545,7 +545,7 @@ terra::global(sim_break$true_break, "sum", na.rm = TRUE)
 r0 <- sim_trend_stack(nrow = 20, ncol = 20, n_time = 1,
                        smooth_radius = 3, spatial_rho = 0,
                        seed = 1)$series[[1]]
-#> >> [sim_trend_stack()] elapsed: 0.02 s
+#> >> [sim_trend_stack()] elapsed: 0.03 s
 r1 <- sim_trend_stack(nrow = 20, ncol = 20, n_time = 1,
                        smooth_radius = 3, spatial_rho = 1,
                        seed = 1)$series[[1]]

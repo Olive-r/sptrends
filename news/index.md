@@ -1,5 +1,30 @@
 # Changelog
 
+## sptrends 1.6.6
+
+### Improvements
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html): new map
+  design; no axes, smoother continuous maps, grey where there is nothing
+  to report. Results unchanged.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) gains
+  `legend` (`"right"`, `"bottom"`, `"none"`) and `palette` (slope and
+  trend statistic maps).
+- Workflow vignette: diagram of
+  [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md)
+  and comparison of a custom workflow with TST.
+
+## sptrends 1.6.5
+
+### Bug fixes
+
+- [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md):
+  the first observation no longer depends on the mean level of the
+  series in `"TFPW_WS"`, `"TFPW_Z"` and `"VCTFPW"`. Results change in
+  prewhitened cells,
+  [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md)
+  included. `"TFPW_Y"` unaffected.
+
 ## sptrends 1.6.4
 
 ### Bug fixes

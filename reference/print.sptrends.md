@@ -182,14 +182,14 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.26 s
+#> >> [read_ordered_stack()] elapsed: 0.23 s
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 print(result)  # dispatches to the "tst" case above
 #> <True Significant Trends (TST) result>
 #> Prewhitening: 5987 of 15675 cells modified (38.2%)
 #> Trend test: 15675 cells (Sm statistic)
-#> Theil-Sen slope: median 0.0002692 (range -0.01121 to 0.009657)
-#> Significant after FDR-BKY: 7881 (50.3%)
+#> Theil-Sen slope: median 0.000264 (range -0.01025 to 0.009476)
+#> Significant after FDR-BKY: 7855 (50.1%)
 #> Use summary() for details, plot() for a map.
 # }
 ```

@@ -27,7 +27,7 @@ comparing and applying methods for spatiotemporal trend analysis."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -333,15 +333,16 @@ the full detail.</p></li>
 <li><p><strong>Consistent visual identity across every map this package
 draws, deliberately split into three distinct schemes so no two
 different questions ever share a colour</strong>: continuous diverging
-maps (Theil-Sen slope, the S/Sm trend statistic, rho) use a
+maps (Theil-Sen slope, the S/Sm trend statistic) use a
 genuine ColorBrewer RdBu ramp (<code>#2166ac</code> blue through white to
 <code>#b2182b</code> red, colourblind-safe and domain-neutral – not
 <code>"Green-Brown"</code>, which reads naturally as vegetation
 greening/browning but would be a strange default for, say, a
-temperature or precipitation series; that palette remains
-available and worth using explicitly for NDVI-like data
-specifically, see <code><a href="trend_maps.html">?trend_maps</a></code>'s and <code><a href="workflow_rta.html">?workflow_rta</a></code>'s own
-<code>@examples</code> for exactly that). Every diverging map's own colour
+temperature or precipitation series; for NDVI-like data a
+brown-green palette can be requested with the <code>palette</code> argument
+of <code><a href="plot.sptrends.html">plot.sptrends()</a></code>). Diagnostic maps fade to grey where there is
+nothing to report: red for Durbin-Watson, blue for rho and the
+p-value. Every diverging map's own colour
 range is capped at 2 standard deviations rather than the single
 most extreme cell (<code>.robust_diverging_range()</code>, internal), so one
 outlier cannot wash out everyone else's colour into a narrow,

@@ -25,7 +25,7 @@ untouched."><meta property="og:image" content="https://olive-r.github.io/sptrend
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -383,6 +383,11 @@ hence the selective gate.</p>
 by solving <code>Y_t = a + b*t + X_t</code> with <code>X_t = rho * X_(t-1) + e_t</code>
 for <code>W_t = (Y_t - rho * Y_(t-1)) / (1 - rho)</code> (Wang &amp; Swail, 2001,
 "trend-free prewhitening").</p>
+<p>The first observation has no predecessor. In <code>TFPW_WS</code>, <code>TFPW_Z</code> and
+<code>VCTFPW</code> it is retained with the Prais-Winsten (1954) weight
+<code>sqrt(1 - rho^2)</code> applied to its deviation from the fitted trend, not
+to its whole value, so adding a constant to a series does not change
+the trend test. <code>TFPW_Y</code> drops it.</p>
 <p>This selective, DW-gated approach to prewhitening follows the same
 overall methodology as the Earth Trends Modeler (ETM) module of
 TerrSet (Clark Labs) – an independent implementation, not a port of
@@ -510,6 +515,8 @@ prewhitening method, the time granularity, and the time
 segmentation on the Mann-Kendall trend detection and the
 associated Sen's slope. Atmospheric Measurement Techniques, 13(12),
 6945-6964. <a href="https://doi.org/10.5194/amt-13-6945-2020" class="external-link">doi:10.5194/amt-13-6945-2020</a></p></li>
+</ul><p>On the weight given to the first observation:</p><ul><li><p>Prais, S.J. and Winsten, C.B. (1954) Trend Estimators and Serial
+Correlation. Cowles Commission Discussion Paper 383, Chicago.</p></li>
 </ul><p>Primary method reference (<code>method = "TFPW_Y"</code>):</p><ul><li><p>Yue, S., Pilon, P., Phinney, B. and Cavadias, G. (2002) The
 influence of autocorrelation on the ability to detect trend in
 hydrological series. Hydrological Processes, 16(9), 1807-1829.
@@ -616,7 +623,7 @@ Society and Environment, 37, 101377. <a href="https://doi.org/10.1016/j.rsase.20
 <span class="r-msg co"><span class="r-pr">#&gt;</span>              42            2023 VHP_SMN_annual_ndvi_2023.tif</span>
 <span class="r-plt img"><img src="prewhiten-1.png" alt="" width="700" height="433"></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stack built: 42 layers, 146 x 338 cells.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.46 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.25 s</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Remove serial autocorrelation before testing for a trend -- only</span></span></span>
 <span class="r-in"><span><span class="co"># cells that actually show relevant autocorrelation are modified;</span></span></span>

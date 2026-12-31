@@ -391,19 +391,18 @@ Additional engineering controls include:
 - **Consistent visual identity across every map this package draws,
   deliberately split into three distinct schemes so no two different
   questions ever share a colour**: continuous diverging maps (Theil-Sen
-  slope, the S/Sm trend statistic, rho) use a genuine ColorBrewer RdBu
-  ramp (`#2166ac` blue through white to `#b2182b` red, colourblind-safe
-  and domain-neutral – not `"Green-Brown"`, which reads naturally as
+  slope, the S/Sm trend statistic) use a genuine ColorBrewer RdBu ramp
+  (`#2166ac` blue through white to `#b2182b` red, colourblind-safe and
+  domain-neutral – not `"Green-Brown"`, which reads naturally as
   vegetation greening/browning but would be a strange default for, say,
-  a temperature or precipitation series; that palette remains available
-  and worth using explicitly for NDVI-like data specifically, see
-  [`?trend_maps`](https://olive-r.github.io/sptrends/reference/trend_maps.md)'s
-  and
-  [`?workflow_rta`](https://olive-r.github.io/sptrends/reference/workflow_rta.md)'s
-  own `@examples` for exactly that). Every diverging map's own colour
-  range is capped at 2 standard deviations rather than the single most
-  extreme cell (`.robust_diverging_range()`, internal), so one outlier
-  cannot wash out everyone else's colour into a narrow,
+  a temperature or precipitation series; for NDVI-like data a
+  brown-green palette can be requested with the `palette` argument of
+  [`plot.sptrends()`](https://olive-r.github.io/sptrends/reference/plot.sptrends.md)).
+  Diagnostic maps fade to grey where there is nothing to report: red for
+  Durbin-Watson, blue for rho and the p-value. Every diverging map's own
+  colour range is capped at 2 standard deviations rather than the single
+  most extreme cell (`.robust_diverging_range()`, internal), so one
+  outlier cannot wash out everyone else's colour into a narrow,
   barely-distinguishable band near the palette's midpoint. Categorical
   direction-of-change results (decrease/increase) use a separate
   red/blue pair instead (Tableau's `tab:red`/`tab:blue`,

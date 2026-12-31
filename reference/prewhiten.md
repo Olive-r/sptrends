@@ -350,6 +350,12 @@ solving `Y_t = a + b*t + X_t` with `X_t = rho * X_(t-1) + e_t` for
 `W_t = (Y_t - rho * Y_(t-1)) / (1 - rho)` (Wang & Swail, 2001,
 "trend-free prewhitening").
 
+The first observation has no predecessor. In `TFPW_WS`, `TFPW_Z` and
+`VCTFPW` it is retained with the Prais-Winsten (1954) weight
+`sqrt(1 - rho^2)` applied to its deviation from the fitted trend, not to
+its whole value, so adding a constant to a series does not change the
+trend test. `TFPW_Y` drops it.
+
 This selective, DW-gated approach to prewhitening follows the same
 overall methodology as the Earth Trends Modeler (ETM) module of TerrSet
 (Clark Labs) – an independent implementation, not a port of that
@@ -500,6 +506,11 @@ was traced against and now mirrors:
   Atmospheric Measurement Techniques, 13(12), 6945-6964.
   [doi:10.5194/amt-13-6945-2020](https://doi.org/10.5194/amt-13-6945-2020)
 
+On the weight given to the first observation:
+
+- Prais, S.J. and Winsten, C.B. (1954) Trend Estimators and Serial
+  Correlation. Cowles Commission Discussion Paper 383, Chicago.
+
 Primary method reference (`method = "TFPW_Y"`):
 
 - Yue, S., Pilon, P., Phinney, B. and Cavadias, G. (2002) The influence
@@ -630,7 +641,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.46 s
+#> >> [read_ordered_stack()] elapsed: 0.25 s
 
 # Remove serial autocorrelation before testing for a trend -- only
 # cells that actually show relevant autocorrelation are modified;

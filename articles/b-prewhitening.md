@@ -75,6 +75,11 @@ estimated lag-1 autocorrelation coefficient, whether each cell was
 modified and any numerical-stability warning. Cells that are not
 modified retain their original observations.
 
+The first observation has no predecessor to filter against. `TFPW_WS`,
+`TFPW_Z` and `VCTFPW` retain it by weighting only its deviation from the
+fitted trend (Prais and Winsten, 1954), so the result does not depend on
+the mean level of the series; `TFPW_Y` drops it.
+
 ## Choosing the main options
 
 sptrends provides four trend-preserving prewhitening procedures. They
@@ -135,6 +140,8 @@ limitations, external validation and references.
   Trend Detection in the Presence of Positive and Negative Serial
   Correlation. *Water Resources Research*, 57.
   <https://doi.org/10.1029/2020WR028886>
+- Prais, S.J. and Winsten, C.B. (1954) *Trend Estimators and Serial
+  Correlation*. Cowles Commission Discussion Paper 383, Chicago.
 - von Storch, H. and Navarra, A. (Eds.) (1995) *Analysis of Climate
   Variability*. Springer, Berlin.
   <https://doi.org/10.1007/978-3-662-03167-4>

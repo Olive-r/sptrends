@@ -40,21 +40,21 @@ result
 #> <True Significant Trends (TST) result>
 #> Prewhitening: 5987 of 15675 cells modified (38.2%)
 #> Trend test: 15675 cells (Sm statistic)
-#> Theil-Sen slope: median 0.0002692 (range -0.01121 to 0.009657)
-#> Significant after FDR-BKY: 7881 (50.3%)
+#> Theil-Sen slope: median 0.000264 (range -0.01025 to 0.009476)
+#> Significant after FDR-BKY: 7855 (50.1%)
 #> Use summary() for details, plot() for a map.
 summary(result)
 #> === FDR correction (the actual TST result) ===
 #> Valid cells (m): 15675 | target q: 0.05
-#> BKY -- pi0_hat: 0.574992 | m0_hat: 9013.0 | r1 (stage 1): 6662
+#> BKY -- pi0_hat: 0.573014 | m0_hat: 8982.0 | r1 (stage 1): 6693
 #> 
 #> === Theil-Sen slope ===
 #>       Min.    1st Qu.     Median       Mean    3rd Qu.       Max.        NAs 
-#> -0.0112134 -0.0001525  0.0002692  0.0003020  0.0007519  0.0096566      33673 
+#> -0.0102537 -0.0001600  0.0002640  0.0002935  0.0007412  0.0094755      33673 
 #> 
 #> === Trend test, uncorrected (diagnostic only -- not the TST result; see FDR correction above) ===
 #>   alpha n_significant n_not_significant pct_significant n_valid
-#> 1  0.05          8091              7584           51.62   15675
+#> 1  0.05          8095              7580           51.64   15675
 ```
 
 [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md)’s
@@ -100,6 +100,14 @@ workflow itself can determine.
 | Slope            | `TS`, `OLS`, or `RM`                               |
 | Multiple testing | `BH`, `BKY`, or `BY`                               |
 
+![Options of workflow_trends() at each of its four stages, with the
+paths followed by TST, RTA and the custom workflow compared
+below](g-workflow-trends_files/figure-html/diagram-1.png)
+
+Each path takes one option per stage. TST and RTA are published
+workflows; the custom path is the one compared with TST
+[below](#a-custom-workflow-compared-with-tst).
+
 Stage-specific arguments are supplied through `prewhiten_args`,
 `trend_args`, `slope_args` and `fdr_args`.
 
@@ -130,6 +138,81 @@ published defaults produces a derived variant rather than an exact
 reproduction. Use
 [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md)
 when the scientific question requires a genuinely custom combination.
+
+## A custom workflow compared with TST
+
+This configuration replaces every stage of TST with another defensible
+choice: serial correlation is handled by the modified Mann-Kendall test
+instead of prewhitening, the slope is Siegel’s repeated median, and
+FDR-BY controls the false discovery rate under any form of dependence.
+
+``` r
+
+custom <- workflow_trends(
+  r,
+  prewhiten_method = "none",
+  trend_method = "MMK",
+  slope_method = "RM",
+  fdr_method = "BY",
+  report = FALSE,
+  verbose = FALSE
+)
+```
+
+``` r
+
+plot(custom, legend = "bottom")
+```
+
+![Direction map of the custom
+workflow](g-workflow-trends_files/figure-html/unnamed-chunk-6-1.png)
+
+Comparing the two results cell by cell shows where the conclusion
+depends on the method:
+
+``` r
+
+significant_sign <- function(trend, reject) {
+  terra::setValues(trend[[1]], sign(terra::values(trend[[1]])[, 1]) * reject)
+}
+a <- significant_sign(result$trend, result$fdr$reject_BKY)
+b <- significant_sign(custom$trend, custom$fdr$reject_BY)
+
+classes <- c("Neither", "Only TST", "Only custom", "Both, same direction",
+             "Both, opposite direction")
+agreement <- terra::ifel(
+  a != 0 & b != 0, terra::ifel(a == b, 3, 4),
+  terra::ifel(a != 0, 1, terra::ifel(b != 0, 2, 0))
+)
+counts <- table(factor(terra::values(agreement), 0:4, classes))
+knitr::kable(
+  data.frame(Result = classes, Cells = as.integer(counts),
+             Percentage = round(100 * as.vector(prop.table(counts)), 1)),
+  caption = "Cells tested by both workflows"
+)
+```
+
+| Result                   | Cells | Percentage |
+|:-------------------------|------:|-----------:|
+| Neither                  |  7142 |       45.9 |
+| Only TST                 |  3632 |       23.4 |
+| Only custom              |   627 |        4.0 |
+| Both, same direction     |  4133 |       26.6 |
+| Both, opposite direction |    19 |        0.1 |
+
+Cells tested by both workflows {.table}
+
+![Map of agreement between TST and the custom
+workflow](g-workflow-trends_files/figure-html/unnamed-chunk-8-1.png)
+
+The custom workflow finds 4,779 significant cells and TST 7,855. Much of
+the difference is expected: FDR-BY is stricter than FDR-BKY, and MMK
+tests each cell alone, whereas CMK also uses its neighbours. Where both
+detect a trend, they almost always agree on its direction.
+
+Fewer detections do not make a workflow better, nor do more. The
+comparison shows which conclusions hold under different reasonable
+choices and which ones need closer inspection.
 
 ## Common mistakes
 

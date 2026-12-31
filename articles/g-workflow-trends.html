@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,21 +113,21 @@ called TST.</p>
 <span><span class="co">#&gt; &lt;True Significant Trends (TST) result&gt;</span></span>
 <span><span class="co">#&gt; Prewhitening: 5987 of 15675 cells modified (38.2%)</span></span>
 <span><span class="co">#&gt; Trend test: 15675 cells (Sm statistic)</span></span>
-<span><span class="co">#&gt; Theil-Sen slope: median 0.0002692 (range -0.01121 to 0.009657)</span></span>
-<span><span class="co">#&gt; Significant after FDR-BKY: 7881 (50.3%)</span></span>
+<span><span class="co">#&gt; Theil-Sen slope: median 0.000264 (range -0.01025 to 0.009476)</span></span>
+<span><span class="co">#&gt; Significant after FDR-BKY: 7855 (50.1%)</span></span>
 <span><span class="co">#&gt; Use summary() for details, plot() for a map.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
 <span><span class="co">#&gt; === FDR correction (the actual TST result) ===</span></span>
 <span><span class="co">#&gt; Valid cells (m): 15675 | target q: 0.05</span></span>
-<span><span class="co">#&gt; BKY -- pi0_hat: 0.574992 | m0_hat: 9013.0 | r1 (stage 1): 6662</span></span>
+<span><span class="co">#&gt; BKY -- pi0_hat: 0.573014 | m0_hat: 8982.0 | r1 (stage 1): 6693</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; === Theil-Sen slope ===</span></span>
 <span><span class="co">#&gt;       Min.    1st Qu.     Median       Mean    3rd Qu.       Max.        NAs </span></span>
-<span><span class="co">#&gt; -0.0112134 -0.0001525  0.0002692  0.0003020  0.0007519  0.0096566      33673 </span></span>
+<span><span class="co">#&gt; -0.0102537 -0.0001600  0.0002640  0.0002935  0.0007412  0.0094755      33673 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; === Trend test, uncorrected (diagnostic only -- not the TST result; see FDR correction above) ===</span></span>
 <span><span class="co">#&gt;   alpha n_significant n_not_significant pct_significant n_valid</span></span>
-<span><span class="co">#&gt; 1  0.05          8091              7584           51.62   15675</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  0.05          8095              7580           51.64   15675</span></span></code></pre></div>
 <p><code><a href="../reference/workflow_tst.html">workflow_tst()</a></code>’s own published defaults are exactly the
 same four stages introduced in the preceding vignettes: selective
 trend-preserving prewhitening, Contextual Mann-Kendall inference,
@@ -194,6 +194,9 @@ workflow itself can determine.</p>
 </tr>
 </tbody>
 </table>
+<p><img src="g-workflow-trends_files/figure-html/diagram-1.png" class="r-plt" alt="Options of workflow_trends() at each of its four stages, with the paths followed by TST, RTA and the custom workflow compared below" width="100%"></p>
+<p>Each path takes one option per stage. TST and RTA are published
+workflows; the custom path is the one compared with TST <a href="#a-custom-workflow-compared-with-tst">below</a>.</p>
 <p>Stage-specific arguments are supplied through
 <code>prewhiten_args</code>, <code>trend_args</code>,
 <code>slope_args</code> and <code>fdr_args</code>.</p>
@@ -239,6 +242,92 @@ published defaults produces a derived variant rather than an exact
 reproduction. Use <code><a href="../reference/workflow_trends.html">workflow_trends()</a></code> when the scientific
 question requires a genuinely custom combination.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="a-custom-workflow-compared-with-tst">A custom workflow compared with TST<a class="anchor" aria-label="anchor" href="#a-custom-workflow-compared-with-tst"></a>
+</h2>
+<p>This configuration replaces every stage of TST with another
+defensible choice: serial correlation is handled by the modified
+Mann-Kendall test instead of prewhitening, the slope is Siegel’s
+repeated median, and FDR-BY controls the false discovery rate under any
+form of dependence.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">custom</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/workflow_trends.html">workflow_trends</a></span><span class="op">(</span></span>
+<span>  <span class="va">r</span>,</span>
+<span>  prewhiten_method <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  trend_method <span class="op">=</span> <span class="st">"MMK"</span>,</span>
+<span>  slope_method <span class="op">=</span> <span class="st">"RM"</span>,</span>
+<span>  fdr_method <span class="op">=</span> <span class="st">"BY"</span>,</span>
+<span>  report <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">custom</span>, legend <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="g-workflow-trends_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="Direction map of the custom workflow" width="576"></p>
+<p>Comparing the two results cell by cell shows where the conclusion
+depends on the method:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">significant_sign</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">trend</span>, <span class="va">reject</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/setValues.html" class="external-link">setValues</a></span><span class="op">(</span><span class="va">trend</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">trend</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">reject</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu">significant_sign</span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">trend</span>, <span class="va">result</span><span class="op">$</span><span class="va">fdr</span><span class="op">$</span><span class="va">reject_BKY</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu">significant_sign</span><span class="op">(</span><span class="va">custom</span><span class="op">$</span><span class="va">trend</span>, <span class="va">custom</span><span class="op">$</span><span class="va">fdr</span><span class="op">$</span><span class="va">reject_BY</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">classes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Neither"</span>, <span class="st">"Only TST"</span>, <span class="st">"Only custom"</span>, <span class="st">"Both, same direction"</span>,</span>
+<span>             <span class="st">"Both, opposite direction"</span><span class="op">)</span></span>
+<span><span class="va">agreement</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span></span>
+<span>  <span class="va">a</span> <span class="op">!=</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">b</span> <span class="op">!=</span> <span class="fl">0</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">a</span> <span class="op">==</span> <span class="va">b</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">a</span> <span class="op">!=</span> <span class="fl">0</span>, <span class="fl">1</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">b</span> <span class="op">!=</span> <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">agreement</span><span class="op">)</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">4</span>, <span class="va">classes</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Result <span class="op">=</span> <span class="va">classes</span>, Cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>,</span>
+<span>             Percentage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Cells tested by both workflows"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Cells tested by both workflows</caption>
+<thead><tr class="header">
+<th align="left">Result</th>
+<th align="right">Cells</th>
+<th align="right">Percentage</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Neither</td>
+<td align="right">7142</td>
+<td align="right">45.9</td>
+</tr>
+<tr class="even">
+<td align="left">Only TST</td>
+<td align="right">3632</td>
+<td align="right">23.4</td>
+</tr>
+<tr class="odd">
+<td align="left">Only custom</td>
+<td align="right">627</td>
+<td align="right">4.0</td>
+</tr>
+<tr class="even">
+<td align="left">Both, same direction</td>
+<td align="right">4133</td>
+<td align="right">26.6</td>
+</tr>
+<tr class="odd">
+<td align="left">Both, opposite direction</td>
+<td align="right">19</td>
+<td align="right">0.1</td>
+</tr>
+</tbody>
+</table>
+<p><img src="g-workflow-trends_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="Map of agreement between TST and the custom workflow" width="576"></p>
+<p>The custom workflow finds 4,779 significant cells and TST 7,855. Much
+of the difference is expected: FDR-BY is stricter than FDR-BKY, and MMK
+tests each cell alone, whereas CMK also uses its neighbours. Where both
+detect a trend, they almost always agree on its direction.</p>
+<p>Fewer detections do not make a workflow better, nor do more. The
+comparison shows which conclusions hold under different reasonable
+choices and which ones need closer inspection.</p>
 </div>
 <div class="section level2">
 <h2 id="common-mistakes">Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
