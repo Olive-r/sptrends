@@ -1,6 +1,5 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://olive-r.github.io/sptrends/404.html</loc></url>
-<url><loc>https://olive-r.github.io/sptrends/LICENSE-text.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/articles/a-getting-started.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/articles/b-prewhitening.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/articles/c-trend-test.html</loc></url>
@@ -10,6 +9,7 @@
 <url><loc>https://olive-r.github.io/sptrends/articles/index.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/authors.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/index.html</loc></url>
+<url><loc>https://olive-r.github.io/sptrends/LICENSE-text.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/news/index.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/benchmark_methods.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/benchmark_summary.html</loc></url>
@@ -41,8 +41,8 @@
 <url><loc>https://olive-r.github.io/sptrends/reference/print.sptrends.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/read_netcdf_stack.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/read_ordered_stack.html</loc></url>
-<url><loc>https://olive-r.github.io/sptrends/reference/sim_trend_stack.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/simulation_design.html</loc></url>
+<url><loc>https://olive-r.github.io/sptrends/reference/sim_trend_stack.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/slope_direction_barplot.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/slope_direction_map.html</loc></url>
 <url><loc>https://olive-r.github.io/sptrends/reference/slope_estimator.html</loc></url>

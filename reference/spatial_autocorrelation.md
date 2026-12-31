@@ -88,7 +88,8 @@ spatial_autocorrelation(
 - seed:
 
   One finite numeric value or `NULL`. Random seed for reproducibility
-  (used for both sequential and parallel execution).
+  (used for both sequential and parallel execution). The caller's own
+  random state is restored on exit.
 
 - n_cores:
 
@@ -478,7 +479,7 @@ series <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.12 s
+#> >> [read_ordered_stack()] elapsed: 0.27 s
 complete <- which(stats::complete.cases(
   terra::values(series, mat = TRUE)
 ))

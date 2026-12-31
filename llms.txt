@@ -11,16 +11,19 @@ simulation, benchmarking, visualisation, mapping, and reporting.
 
 ## Installation
 
-Install the source package from a local archive or directory:
+Install the released version from CRAN:
 
 ``` r
 
-remotes::install_local("path/to/sptrends")
+install.packages("sptrends")
 ```
 
-When starting from a development source directory, regenerate its help
-files first with `roxygen2::roxygenise("path/to/sptrends")`. This step
-is not needed for a built source tarball.
+Or install the development version from GitHub:
+
+``` r
+
+remotes::install_github("Olive-r/sptrends")
+```
 
 ## Quick start
 
@@ -152,21 +155,20 @@ browseVignettes("sptrends")
 
 ## Quality assurance
 
-The recorded 1.5.9 local check completed in under 10 minutes with 0
-errors, 0 warnings and 0 notes. Coverage was 100% across every R source
-file with `SPTRENDS_TEST_PARALLEL=true`. The recorded win-builder checks
-for 1.5.8 had 0 errors and 0 warnings, with submission and terminology
-notes. These are historical results; see `cran-comments.md` for the
-validation status of the current changes. The 19 parallel-execution
+The 1.6.4 local check completed in under 10 minutes with 0 errors, 0
+warnings and 0 notes. See `cran-comments.md` for the current validation
+status, including coverage and win-builder. The 19 parallel-execution
 tests remain optional to keep routine checks within CRAN’s time limit.
 Website building is a separate step. Style, spelling and link integrity
 are checked periodically with `lintr`, `goodpractice`, `spelling` and
 `urlchecker`.
 
-Beyond the automated `tests/testthat/` suite, the package has been
-validated through an external battery covering the then-current 18
-exported functions with correctness checks against known-truth
-simulations, and a comprehensive integral audit of code, citations and
+Beyond the automated `tests/testthat/` suite, the package’s Mann-Kendall
+and Theil-Sen implementations have been cross-checked against five
+independent CRAN packages (`Kendall`, `trend`, `modifiedmk`,
+`robslopes`, `zyp`) across five test series (clear trend, no trend, tied
+values, short, long), with no unexplained discrepancies. The package has
+also undergone a comprehensive integral audit of code, citations and
 documentation.
 
 `trend_test(method = "CMK")` has additionally been cross-checked against
@@ -189,8 +191,11 @@ Every change is documented transparently in
 To cite the package itself:
 
 > Gutiérrez-Hernández, O., & García, L. V. (2026). sptrends: Statistical
-> Inference for Spatiotemporal Trends in Gridded Data \[R package\].
-> Zenodo. <https://doi.org/10.5281/zenodo.21822842>
+> Inference for Spatiotemporal Trends in Gridded Data. R package version
+> 1.6.3, CRAN. <https://doi.org/10.32614/CRAN.package.sptrends>
+
+Archived source code snapshots for each release are also available via
+Zenodo: <https://doi.org/10.5281/zenodo.21822842>
 
 Or, from R:
 

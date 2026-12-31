@@ -6,6 +6,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Statistical Inference for Spatiotemporal Trends in Gridded Data • sptrends</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -23,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,23 +76,25 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the source package from a local archive or directory:</p>
+<p>Install the released version from CRAN:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_local</span><span class="op">(</span><span class="st">"path/to/sptrends"</span><span class="op">)</span></span></code></pre></div>
-<p>When starting from a development source directory, regenerate its help files first with <code>roxygen2::roxygenise("path/to/sptrends")</code>. This step is not needed for a built source tarball.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"sptrends"</span><span class="op">)</span></span></code></pre></div>
+<p>Or install the development version from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"Olive-r/sptrends"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
 <p>A bundled annual NDVI dataset is available for reproducible examples:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Olive-r/sptrends" class="external-link">sptrends</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_ordered_stack.html">read_ordered_stack</a></span><span class="op">(</span><span class="fu"><a href="reference/example_data.html">example_data</a></span><span class="op">(</span><span class="st">"vhp_ndvi"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/workflow_tst.html">workflow_tst</a></span><span class="op">(</span><span class="va">r</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <p>With your own data, replace the file path:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># One raster file per time step, ordered from numbers in the file names.</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_ordered_stack.html">read_ordered_stack</a></span><span class="op">(</span><span class="st">"path/to/rasters"</span><span class="op">)</span></span>
 <span></span>
@@ -103,7 +110,7 @@
 <h2 id="workflows">Workflows<a class="anchor" aria-label="anchor" href="#workflows"></a>
 </h2>
 <p>For seasonal data, declare the temporal structure and remove the cycle before running a trend workflow. For example, for consecutive monthly layers beginning in August:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Supply your files in chronological order; files may contain multiple layers.</span></span>
 <span><span class="va">monthly</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_ordered_stack.html">read_ordered_stack</a></span><span class="op">(</span></span>
 <span>  files <span class="op">=</span> <span class="va">ordered_files</span>, cycle_type <span class="op">=</span> <span class="st">"monthly"</span>,</span>
@@ -122,7 +129,7 @@
 <code><a href="reference/workflow_trends.html">workflow_trends()</a></code> combines user-selected preprocessing, trend, slope and FDR modules through the same validated interfaces.</li>
 </ul>
 <p>Each analytical stage is also available independently:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/prewhiten.html">prewhiten</a></span><span class="op">(</span><span class="va">r</span>, method <span class="op">=</span> <span class="st">"TFPW_WS"</span><span class="op">)</span></span>
 <span><span class="va">trend</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/trend_test.html">trend_test</a></span><span class="op">(</span><span class="va">pw</span><span class="op">$</span><span class="va">series</span>, method <span class="op">=</span> <span class="st">"CMK"</span><span class="op">)</span></span>
 <span><span class="va">slope</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/slope_estimator.html">slope_estimator</a></span><span class="op">(</span><span class="va">pw</span><span class="op">$</span><span class="va">series</span>, method <span class="op">=</span> <span class="st">"TS"</span><span class="op">)</span></span>
@@ -156,14 +163,14 @@
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
 <p>The function help pages describe assumptions, alternatives, computational trade-offs, references and method-specific quality assurance. The vignettes provide concise guides to preprocessing, trend tests, slope estimation, FDR correction and complete workflows:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/browseVignettes.html" class="external-link">browseVignettes</a></span><span class="op">(</span><span class="st">"sptrends"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quality-assurance">Quality assurance<a class="anchor" aria-label="anchor" href="#quality-assurance"></a>
 </h2>
-<p>The recorded 1.5.9 local check completed in under 10 minutes with 0 errors, 0 warnings and 0 notes. Coverage was 100% across every R source file with <code>SPTRENDS_TEST_PARALLEL=true</code>. The recorded win-builder checks for 1.5.8 had 0 errors and 0 warnings, with submission and terminology notes. These are historical results; see <code>cran-comments.md</code> for the validation status of the current changes. The 19 parallel-execution tests remain optional to keep routine checks within CRAN’s time limit. Website building is a separate step. Style, spelling and link integrity are checked periodically with <code>lintr</code>, <code>goodpractice</code>, <code>spelling</code> and <code>urlchecker</code>.</p>
-<p>Beyond the automated <code>tests/testthat/</code> suite, the package has been validated through an external battery covering the then-current 18 exported functions with correctness checks against known-truth simulations, and a comprehensive integral audit of code, citations and documentation.</p>
+<p>The 1.6.4 local check completed in under 10 minutes with 0 errors, 0 warnings and 0 notes. See <code>cran-comments.md</code> for the current validation status, including coverage and win-builder. The 19 parallel-execution tests remain optional to keep routine checks within CRAN’s time limit. Website building is a separate step. Style, spelling and link integrity are checked periodically with <code>lintr</code>, <code>goodpractice</code>, <code>spelling</code> and <code>urlchecker</code>.</p>
+<p>Beyond the automated <code>tests/testthat/</code> suite, the package’s Mann-Kendall and Theil-Sen implementations have been cross-checked against five independent CRAN packages (<code>Kendall</code>, <code>trend</code>, <code>modifiedmk</code>, <code>robslopes</code>, <code>zyp</code>) across five test series (clear trend, no trend, tied values, short, long), with no unexplained discrepancies. The package has also undergone a comprehensive integral audit of code, citations and documentation.</p>
 <p><code>trend_test(method = "CMK")</code> has additionally been cross-checked against an installed copy of <a href="https://github.com/antiphon/ConMK" class="external-link"><code>ConMK</code></a> (Antiphon, GitHub, not on CRAN – also available as a fork at <a href="https://github.com/geoporttishare/ConMK" class="external-link"><code>geoporttishare/ConMK</code></a>), the closest available external reference implementation of the contextual Mann-Kendall test. The base statistic matched to floating-point precision, and the optional <code>continuity = TRUE</code> argument reproduces <code>ConMK</code>’s own p-values exactly at the specific edge case where the two implementations would otherwise be expected to diverge. Full details in <code><a href="reference/trend_test.html">?trend_test</a></code>’s “External validation” section.</p>
 <p>Every change is documented transparently in <a href="NEWS.html">NEWS.md</a>.</p>
 </div>
@@ -172,10 +179,11 @@
 </h2>
 <p>To cite the package itself:</p>
 <blockquote>
-<p>Gutiérrez-Hernández, O., &amp; García, L. V. (2026). sptrends: Statistical Inference for Spatiotemporal Trends in Gridded Data [R package]. Zenodo. <a href="https://doi.org/10.5281/zenodo.21822842" class="external-link uri">https://doi.org/10.5281/zenodo.21822842</a></p>
+<p>Gutiérrez-Hernández, O., &amp; García, L. V. (2026). sptrends: Statistical Inference for Spatiotemporal Trends in Gridded Data. R package version 1.6.3, CRAN. <a href="https://doi.org/10.32614/CRAN.package.sptrends" class="external-link uri">https://doi.org/10.32614/CRAN.package.sptrends</a></p>
 </blockquote>
+<p>Archived source code snapshots for each release are also available via Zenodo: <a href="https://doi.org/10.5281/zenodo.21822842" class="external-link uri">https://doi.org/10.5281/zenodo.21822842</a></p>
 <p>Or, from R:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"sptrends"</span><span class="op">)</span></span></code></pre></div>
 <p>Published workflows:</p>
 <ul>
@@ -236,6 +244,10 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://www.r-project.org/" class="external-link"><img src="https://img.shields.io/badge/R-%3E%3D4.1-blue?logo=r" alt="R"></a></li>
+<li><a href="https://CRAN.R-project.org/package=sptrends" class="external-link"><img src="https://www.r-pkg.org/badges/version/sptrends" alt="CRAN status"></a></li>
+<li><a href="https://CRAN.R-project.org/package=sptrends" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/sptrends" alt="CRAN downloads"></a></li>
+<li><a href="https://doi.org/10.32614/CRAN.package.sptrends" class="external-link"><img src="https://img.shields.io/badge/DOI-10.32614/CRAN.package.sptrends-1f57b6" alt="CRAN DOI"></a></li>
+<li><a href="https://cran.r-project.org/web/checks/check_results_sptrends.html" class="external-link"><img src="https://badges.cranchecks.info/summary/sptrends.svg" alt="CRAN checks"></a></li>
 <li><a href="https://www.gnu.org/licenses/gpl-3.0" class="external-link"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>
 <li><a href="https://doi.org/10.5281/zenodo.21822842" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.21822842.svg" alt="DOI"></a></li>

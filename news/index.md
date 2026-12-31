@@ -1,8 +1,43 @@
 # Changelog
 
+## sptrends 1.6.4
+
+### Bug fixes
+
+- [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
+  [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md),
+  [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md)
+  and
+  [`spatial_autocorrelation()`](https://olive-r.github.io/sptrends/reference/spatial_autocorrelation.md)
+  now restore the caller’s random state when `seed` is supplied.
+- [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md)
+  and
+  [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md)
+  accept `t = NULL`.
+- [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md)
+  no longer rounds very small p-values to zero.
+- Non-finite values are treated as missing; under `"CMK"` they no longer
+  propagate to neighbouring cells.
+
+### Improvements
+
+- [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md),
+  [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md)
+  and
+  [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md)
+  report the number of cells excluded for incomplete series.
+- [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md)
+  warns when prewhitening is combined with `"MMK"`.
+- [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md)
+  and `trend_test(method = "MMK")` report when internal Theil-Sen pairs
+  are subsampled.
+- Faster `slope_estimator(method = "RM")`; identical results.
+
 ## sptrends 1.6.3
 
 CRAN release: 2026-09-22
+
+Accepted to CRAN (first release).
 
 CRAN-requested fix (submission feedback on 1.5.8): addressed.
 
@@ -717,8 +752,9 @@ release.
 
 ### Documentation
 
-- Confirmed a clean local `devtools::check()` for 0.91.5 itself: 0
-  errors, 0 warnings, 0 notes.
+- Confirmed a clean local
+  [`devtools::check()`](https://devtools.r-lib.org/reference/check.html)
+  for 0.91.5 itself: 0 errors, 0 warnings, 0 notes.
 
 ## sptrends 0.91.5
 
@@ -843,9 +879,11 @@ release.
 
 ### Quality assurance
 
-- Corrected the DCF structure of `.lintr` so `lintr::lint_package()` and
-  the lintr stage of `goodpractice::gp()` can read the project
-  configuration.
+- Corrected the DCF structure of `.lintr` so
+  [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html)
+  and the lintr stage of
+  [`goodpractice::gp()`](https://docs.ropensci.org/goodpractice/reference/gp.html)
+  can read the project configuration.
 
 ## sptrends 0.88.3
 
@@ -969,7 +1007,8 @@ release.
 - Added an analytical 3 x 3 RAMK regression test with heterogeneous tie
   patterns and independently calculated `Sm`, `VarSm`, and `p`.
 - Added legitimate spelling terms reported by
-  `spelling::spell_check_package()` to `inst/WORDLIST`.
+  [`spelling::spell_check_package()`](https://docs.ropensci.org/spelling/reference/spell_check_package.html)
+  to `inst/WORDLIST`.
 - The final checks for this patched source are pending; results obtained
   for 0.85.10 before this correction are not carried forward.
 
@@ -1283,11 +1322,13 @@ release.
 
 ### Documentation
 
-- Ran `lintr::lint_package()` for the first time. Of ~985 findings,
-  fixed the 2 genuine issues found and recorded the rest as deliberate
-  package conventions (short variable names mirroring published
-  notation, a fixed-width indentation style) in a new `.lintr` file, so
-  future runs do not re-surface the same false positives.
+- Ran
+  [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html)
+  for the first time. Of ~985 findings, fixed the 2 genuine issues found
+  and recorded the rest as deliberate package conventions (short
+  variable names mirroring published notation, a fixed-width indentation
+  style) in a new `.lintr` file, so future runs do not re-surface the
+  same false positives.
 - Reorganised the documentation of most core functions
   ([`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
   [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
@@ -1408,8 +1449,11 @@ release.
   (from 6).
 - New vignette covering the full workflow end-to-end, filling a real
   content gap; a separate RTA-only vignette folded into it.
-- Reviewed the package in full against `goodpractice::gp()` and
-  `lintr::lint_package()`; addressed genuine findings.
+- Reviewed the package in full against
+  [`goodpractice::gp()`](https://docs.ropensci.org/goodpractice/reference/gp.html)
+  and
+  [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html);
+  addressed genuine findings.
 
 ### Internal changes
 
@@ -1418,8 +1462,9 @@ release.
 - Established a consistent brand colour palette, replacing an
   approximate logo blue used in the previous release.
 - Closed several coverage gaps identified individually via
-  `covr::zero_coverage()`, and removed a small amount of dead code in
-  `prewhiten.R` found during that same review.
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html),
+  and removed a small amount of dead code in `prewhiten.R` found during
+  that same review.
 - 15 compound-semicolon statements split into separate lines for
   readability.
 
@@ -1535,9 +1580,11 @@ release.
 
 ### Internal changes
 
-- Reviewed a `goodpractice::gp()` report; one genuine fix (a missing
-  `add = TRUE` on an [`on.exit()`](https://rdrr.io/r/base/on.exit.html)
-  call), the rest confirmed as tool limitations.
+- Reviewed a
+  [`goodpractice::gp()`](https://docs.ropensci.org/goodpractice/reference/gp.html)
+  report; one genuine fix (a missing `add = TRUE` on an
+  [`on.exit()`](https://rdrr.io/r/base/on.exit.html) call), the rest
+  confirmed as tool limitations.
 
 ## sptrends 0.47.0
 
@@ -1592,7 +1639,8 @@ release.
 
 ### Internal changes
 
-- Closed several coverage gaps found via `covr::zero_coverage()`;
+- Closed several coverage gaps found via
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html);
   documented two `read_stack.R` branches as genuinely unreachable rather
   than chased with contrived tests.
 - `method_citation()` removed entirely – redundant with each function’s
@@ -1680,8 +1728,9 @@ release.
 
 - Fixed 2 real `R CMD check` example errors: 15 internal functions
   called themselves by bare name in their own `@examples`, invisible in
-  `devtools::test()` but not under `R CMD check`’s external-user
-  context. Prefixed with `sptrends:::`.
+  [`devtools::test()`](https://devtools.r-lib.org/reference/test.html)
+  but not under `R CMD check`’s external-user context. Prefixed with
+  `sptrends:::`.
 
 ## sptrends 0.42.0
 
@@ -1742,9 +1791,10 @@ release.
 
 ### Internal changes
 
-- `goodpractice::gp()` cleanup, low-risk items only: `stop(paste0())`
-  replaced with [`stop()`](https://rdrr.io/r/base/stop.html)’s own
-  concatenation, `fixed = TRUE` added to plain-string
+- [`goodpractice::gp()`](https://docs.ropensci.org/goodpractice/reference/gp.html)
+  cleanup, low-risk items only: `stop(paste0())` replaced with
+  [`stop()`](https://rdrr.io/r/base/stop.html)’s own concatenation,
+  `fixed = TRUE` added to plain-string
   [`grepl()`](https://rdrr.io/r/base/grep.html) calls, several test
   assertions replaced with more specific equivalents, one real broken
   URL fixed in `README.md`.
@@ -1801,7 +1851,8 @@ release.
 
 ### Internal changes
 
-- Closed remaining coverage gaps found via `covr::zero_coverage()`
+- Closed remaining coverage gaps found via
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html)
   across several reporting functions.
 
 ## sptrends 0.37.2
@@ -2022,9 +2073,11 @@ documentation work only.
 ### Internal changes
 
 - Final coverage pass after a large refactor, closing several gaps
-  identified by exact `covr::zero_coverage()` line numbers; confirmed
-  (not forced) that the `n_cores`-capping message and two `read_stack.R`
-  lines remain deliberately/structurally unreachable.
+  identified by exact
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html)
+  line numbers; confirmed (not forced) that the `n_cores`-capping
+  message and two `read_stack.R` lines remain deliberately/structurally
+  unreachable.
 
 ## sptrends 0.30.0
 
@@ -2093,8 +2146,9 @@ documentation work only.
 
 ### Internal changes
 
-- Fixed 3 real issues surfaced by `devtools::check()`: 7 tests used bare
-  `values()` instead of
+- Fixed 3 real issues surfaced by
+  [`devtools::check()`](https://devtools.r-lib.org/reference/check.html):
+  7 tests used bare `values()` instead of
   [`terra::values()`](https://rspatial.github.io/terra/reference/values.html);
   a real portability bug in `moran_null_plot()` (Unicode arrow
   characters failing to convert on some locales, replaced with plain
@@ -2146,21 +2200,23 @@ documentation work only.
 ### Internal changes
 
 - Final targeted coverage pass across the whole package (46 lines),
-  using exact `covr::zero_coverage()` results. The single biggest
-  recurring pattern: the `path =` (write-to-disk) argument had never
-  been tested for most reporting functions – added across 10 of them.
-  Closed several other real per-function gaps. Deliberately left
-  uncovered: the `n_cores`-capping message and two structurally
-  unreachable `read_stack.R` checks.
+  using exact
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html)
+  results. The single biggest recurring pattern: the `path =`
+  (write-to-disk) argument had never been tested for most reporting
+  functions – added across 10 of them. Closed several other real
+  per-function gaps. Deliberately left uncovered: the `n_cores`-capping
+  message and two structurally unreachable `read_stack.R` checks.
 
 ## sptrends 0.24.0
 
 ### Internal changes
 
-- Used exact `covr::zero_coverage()` line numbers to close genuine gaps
-  in `prewhiten.R` (Durbin-Watson out-of-range messages, several verbose
-  branches, `path =` untested for two reporting functions) and
-  `read_stack.R`
+- Used exact
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html)
+  line numbers to close genuine gaps in `prewhiten.R` (Durbin-Watson
+  out-of-range messages, several verbose branches, `path =` untested for
+  two reporting functions) and `read_stack.R`
   ([`read_netcdf_stack()`](https://olive-r.github.io/sptrends/reference/read_netcdf_stack.md)’s
   own messages, never exercised since every existing test used
   `verbose = FALSE`). Noted, not forced: two checks appear structurally
@@ -2207,11 +2263,11 @@ documentation work only.
   previously executed but never asserted, and `n_cores` exceeding the
   number of valid cells without erroring.
 - Found and fixed why `utils-internal.R`’s coverage was stuck at 58.5%:
-  `covr::package_coverage()` does not set `NOT_CRAN`, so every
-  `skip_on_cran()`-guarded test was silently skipped during coverage
-  measurement. Nearly every parallel test used `n_cores` of 1-2 (already
-  CRAN-compliant), so the guard was unnecessary caution – removed from
-  all 9 affected tests.
+  [`covr::package_coverage()`](https://covr.r-lib.org/reference/package_coverage.html)
+  does not set `NOT_CRAN`, so every `skip_on_cran()`-guarded test was
+  silently skipped during coverage measurement. Nearly every parallel
+  test used `n_cores` of 1-2 (already CRAN-compliant), so the guard was
+  unnecessary caution – removed from all 9 affected tests.
 
 ## sptrends 0.21.1
 
@@ -2316,10 +2372,11 @@ documentation work only.
 
 ### Internal changes
 
-- Addressed `goodpractice::gp()`’s findings: defensive
-  `on.exit(add = TRUE)` fixes, removed placeholder `URL`/`BugReports`
-  fields pointing to a repository that doesn’t exist yet, fixed a real
-  NA-safety bug introduced while flattening a nested
+- Addressed
+  [`goodpractice::gp()`](https://docs.ropensci.org/goodpractice/reference/gp.html)’s
+  findings: defensive `on.exit(add = TRUE)` fixes, removed placeholder
+  `URL`/`BugReports` fields pointing to a repository that doesn’t exist
+  yet, fixed a real NA-safety bug introduced while flattening a nested
   [`ifelse()`](https://rdrr.io/r/base/ifelse.html) in
   `fdr_direction_map()`, several idiomatic cleanups
   ([`anyDuplicated()`](https://rdrr.io/r/base/duplicated.html), inverted

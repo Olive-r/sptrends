@@ -3,18 +3,17 @@
 ## Authors
 
 - **Oliver Gutiérrez-Hernández**. Author, maintainer.
-  [](https://orcid.org/0000-0003-2580-5465)  
+  [](https://orcid.org/0000-0003-2580-5465)\
   Department of Geography, University of Málaga, Málaga, Spain
 
-- **Luis V. García**. Author.
-  [](https://orcid.org/0000-0002-5514-2941)  
+- **Luis V. García**. Author. [](https://orcid.org/0000-0002-5514-2941)\
   Institute of Natural Resources and Agrobiology of Seville (IRNAS),
   Spanish National Research Council (CSIC), Seville, Spain
 
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/Olive-r/sptrends/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/Olive-r/sptrends/blob/HEAD/inst/CITATION)
 
 Gutiérrez-Hernández, O., & García, L. V. (2026). sptrends: Statistical
 Inference for Spatiotemporal Trends in Gridded Data \[R package\].

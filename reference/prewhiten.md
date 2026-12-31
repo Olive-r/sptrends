@@ -35,7 +35,9 @@ prewhiten(
 
   A
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html);
-  each layer is one time step, in increasing chronological order.
+  each layer is one time step, in increasing chronological order. Cells
+  with a missing or non-finite value in any layer are excluded; their
+  number is reported when `verbose = TRUE`.
 
 - method:
 
@@ -113,9 +115,9 @@ prewhiten(
 
 - t:
 
-  Numeric vector of time points, one per layer. Defaults to `1:nlyr(x)`.
-  Irregular spacing is supported, but values must be finite, unique and
-  strictly increasing.
+  Numeric vector of time points, one per layer. Defaults to `1:nlyr(x)`,
+  also when `NULL`. Irregular spacing is supported, but values must be
+  finite, unique and strictly increasing.
 
 - dw_low, dw_high:
 
@@ -628,7 +630,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.11 s
+#> >> [read_ordered_stack()] elapsed: 0.46 s
 
 # Remove serial autocorrelation before testing for a trend -- only
 # cells that actually show relevant autocorrelation are modified;

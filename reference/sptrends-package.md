@@ -232,14 +232,17 @@ shapes where these form part of the public interface.
 **Release-check protocol**:
 
 - regenerate `NAMESPACE` and all `.Rd` files with
-  `devtools::document()`;
+  [`devtools::document()`](https://devtools.r-lib.org/reference/document.html);
 
 - run `devtools::check(args = "--as-cran")`, with compact vignettes;
 
-- inspect global and per-file coverage with `covr::package_coverage()`
-  and use `covr::zero_coverage()` to locate individual unexercised
-  expressions; each gap is reviewed, because coverage is a diagnostic
-  rather than a substitute for numerical validation;
+- inspect global and per-file coverage with
+  [`covr::package_coverage()`](https://covr.r-lib.org/reference/package_coverage.html)
+  and use
+  [`covr::zero_coverage()`](https://covr.r-lib.org/reference/zero_coverage.html)
+  to locate individual unexercised expressions; each gap is reviewed,
+  because coverage is a diagnostic rather than a substitute for
+  numerical validation;
 
 - check documentation spelling, URLs, code style, and broader package
   practice with `spelling`, `urlchecker`, `lintr`, and `goodpractice`;

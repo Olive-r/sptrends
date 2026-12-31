@@ -32,7 +32,9 @@ slope_estimator(
 
   A
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html);
-  each layer is one time step, in increasing chronological order.
+  each layer is one time step, in increasing chronological order. Cells
+  with a missing or non-finite value in any layer are excluded; their
+  number is reported when `verbose = TRUE`.
 
 - method:
 
@@ -78,9 +80,9 @@ slope_estimator(
 
 - t:
 
-  Numeric vector of time points, one per layer. Defaults to `1:nlyr(x)`.
-  Irregular spacing is supported, but values must be finite, unique and
-  strictly increasing.
+  Numeric vector of time points, one per layer. Defaults to `1:nlyr(x)`,
+  also when `NULL`. Irregular spacing is supported, but values must be
+  finite, unique and strictly increasing.
 
 - max_pairs:
 
@@ -93,7 +95,8 @@ slope_estimator(
 - seed:
 
   Integer or `NULL`. Only used when `method = "TS"` and subsampling
-  actually happens (random seed for the pair sampling).
+  actually happens (random seed for the pair sampling). The caller's own
+  random state is restored on exit.
 
 - n_cores:
 
@@ -532,7 +535,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.12 s
+#> >> [read_ordered_stack()] elapsed: 0.28 s
 
 # The rate of change per cell, in NDVI units per year (the raster's
 # own time unit) -- this is "how fast", not "is it significant" (that

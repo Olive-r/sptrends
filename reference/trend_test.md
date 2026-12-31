@@ -37,7 +37,9 @@ trend_test(
 
   A
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html);
-  each layer is one time step, in increasing chronological order.
+  each layer is one time step, in increasing chronological order. Cells
+  with a missing or non-finite value in any layer are excluded; their
+  number is reported when `verbose = TRUE`.
 
 - method:
 
@@ -896,7 +898,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.12 s
+#> >> [read_ordered_stack()] elapsed: 0.49 s
 
 # Test every cell for a monotonic trend, borrowing strength from each
 # cell's spatial neighbourhood (method = "CMK", the default).
