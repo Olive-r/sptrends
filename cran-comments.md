@@ -5,9 +5,10 @@
   Tests: 2502 passed, 0 failed, 19 skipped (parallel-execution tests,
   run separately with `SPTRENDS_TEST_PARALLEL=true`: 0 failed).
   Not submitted to CRAN.
-* win-builder, 1.6.4: R-oldrelease (4.5.3), 0 errors, 0 warnings,
-  1 NOTE (HTTP 403 from orcid.org to automated requests; both URLs
-  are correct). R-release and R-devel: results pending.
+* win-builder, 1.6.4: R-devel (2026-12-27 r91164) and R-release (4.6.2),
+  0 errors, 0 warnings, 0 notes; R-oldrelease (4.5.3), 0 errors,
+  0 warnings, 1 NOTE (HTTP 403 from orcid.org to automated requests;
+  both URLs are correct).
 * Local: `devtools::check(args = "--as-cran")` run directly against
   1.6.2: 0 errors, 0 warnings, 0 notes. Duration under 10 minutes
   (cloud-sync client paused; longer runs observed with it active
