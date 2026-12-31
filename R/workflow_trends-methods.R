@@ -164,8 +164,8 @@
     slope_sig <- .mask_and_smooth_slope(x$slope, reject, isTRUE(smooth))
     subtitle <- sprintf("Slope, FDR-%s significant cells", method_used)
     range_lim <- .robust_diverging_range(slope_sig)
-    terra::plot(slope_sig, col = .sptrends_diverging_palette(50),
-                range = range_lim, fill_range = TRUE, main = subtitle)
+    .continuous_map(slope_sig, "diverging", range = range_lim,
+                    main = subtitle)
   } else if (which %in% c("slope_map", "slope_direction", "slope_hist",
                            "slope_bar")) {
     if (is.null(x$slope)) {

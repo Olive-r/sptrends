@@ -1331,9 +1331,8 @@ trend_histograms <- function(trend, path = NULL) {
 
 #' @noRd
 .plot_pvalue_map <- function(trend, ...) {
-  pal_seq <- grDevices::hcl.colors(50, "Viridis")
-  terra::plot(trend$p, col = pal_seq, range = c(0, 1),
-              main = "p-value (uncorrected)", ...)
+  .continuous_map(trend$p, "pvalue", range = c(0, 0.1),
+                  main = "p-value (uncorrected)", ...)
   invisible(NULL)
 }
 
@@ -1429,8 +1428,6 @@ trend_maps <- function(trend, alpha = 0.05,
                                    "direction"),
                         path = NULL) {
   panels <- match.arg(panels, several.ok = TRUE)
-  pal_div <- .sptrends_diverging_palette(50)
-  pal_seq <- grDevices::hcl.colors(50, "Viridis")
   Sname <- if ("Sm" %in% names(trend)) {
     "Sm"
   } else if ("S" %in% names(trend)) {
@@ -1447,13 +1444,9 @@ trend_maps <- function(trend, alpha = 0.05,
     # palette start at some *positive* value and visually implying a
     # decrease where there is none.
     range_lim_S <- .robust_diverging_range(trend[[Sname]])
-    # fill_range = TRUE: without it, cells beyond the robust range would
-    # render as blank (NA) instead of saturating to the extreme colour --
-    # see slope_map()'s own comment on this for the full reasoning.
     plot_stat_map <- function() {
-      terra::plot(trend[[Sname]], col = pal_div, range = range_lim_S,
-                  fill_range = TRUE,
-                  main = paste(Sname, "-- trend statistic"))
+      .continuous_map(trend[[Sname]], "diverging", range = range_lim_S,
+                      main = paste(Sname, "-- trend statistic"))
     }
     plot_stat_map()
     if (!is.null(path)) {
@@ -1463,8 +1456,8 @@ trend_maps <- function(trend, alpha = 0.05,
 
   if ("pvalue" %in% panels) {
     plot_p_map <- function() {
-      terra::plot(trend$p, col = pal_seq, range = c(0, 1),
-                  main = "p-value (uncorrected)")
+      .continuous_map(trend$p, "pvalue", range = c(0, 0.1),
+                      main = "p-value (uncorrected)")
     }
     plot_p_map()
     if (!is.null(path)) {

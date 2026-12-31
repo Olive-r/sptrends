@@ -315,6 +315,12 @@ by solving \code{Y_t = a + b*t + X_t} with \code{X_t = rho * X_(t-1) + e_t}
 for \code{W_t = (Y_t - rho * Y_(t-1)) / (1 - rho)} (Wang & Swail, 2001,
 "trend-free prewhitening").
 
+The first observation has no predecessor. In \code{TFPW_WS}, \code{TFPW_Z} and
+\code{VCTFPW} it is retained with the Prais-Winsten (1954) weight
+\code{sqrt(1 - rho^2)} applied to its deviation from the fitted trend, not
+to its whole value, so adding a constant to a series does not change
+the trend test. \code{TFPW_Y} drops it.
+
 This selective, DW-gated approach to prewhitening follows the same
 overall methodology as the Earth Trends Modeler (ETM) module of
 TerrSet (Clark Labs) -- an independent implementation, not a port of
@@ -493,6 +499,12 @@ prewhitening method, the time granularity, and the time
 segmentation on the Mann-Kendall trend detection and the
 associated Sen's slope. Atmospheric Measurement Techniques, 13(12),
 6945-6964. \doi{10.5194/amt-13-6945-2020}
+}
+
+On the weight given to the first observation:
+\itemize{
+\item Prais, S.J. and Winsten, C.B. (1954) Trend Estimators and Serial
+Correlation. Cowles Commission Discussion Paper 383, Chicago.
 }
 
 Primary method reference (\code{method = "TFPW_Y"}):

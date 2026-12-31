@@ -225,6 +225,13 @@ summary.sptrends <- function(object, ...) {
 #' @param ... Passed on to the underlying plotting logic -- see each
 #'   section below for the arguments (typically `which`, and sometimes
 #'   `method`, `smooth`, `alpha`, or `path`) `x`'s own class accepts.
+#' @param legend Character. Position of the map legend: `"right"`
+#'   (default, vertical), `"bottom"` (horizontal) or `"none"`. Used by the
+#'   maps of trend, slope, prewhitening, FDR and workflow results.
+#' @param palette `NULL` (default, blue-white-red) or a vector of at least
+#'   two colours, from negative to positive, for the maps centred on zero:
+#'   slope and trend statistic. For vegetation indices, for example,
+#'   `c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")`.
 #' @return `x`, invisibly.
 #' @section Methodological details:
 #' **Published workflow: `"tst"`.**
@@ -324,6 +331,14 @@ summary.sptrends <- function(object, ...) {
 #' `?slope_estimator`'s "Optional queen-neighbourhood smoothing"
 #' section for why this is a display convenience, not a validated
 #' estimator, and is not applied to the value returned by [workflow_tst()].
+#' **Map display.**
+#' Maps are drawn without axes. Continuous maps (Durbin-Watson, rho,
+#' p-value, slope and trend statistic) are interpolated between cells for
+#' display only; categorical maps never are, since each cell is a yes/no or
+#' a direction. Values outside the legend take its extreme colour, marked
+#' with `<` or `>`: Durbin-Watson is shown from 0 to 2 and the p-value from
+#' 0 to 0.1. Rho is shown from 0 to 1, or from -1 to 1 when more than 1% of
+#' the cells are negative.
 #' **Trend estimation: `"trend_test"`.**
 #' `which`: `"maps"` (default), all four uncorrected diagnostic maps
 #' (trend statistic, p-value, significance, and direction), via
@@ -389,9 +404,26 @@ summary.sptrends <- function(object, ...) {
 #' # The rate of change (not just direction) among significant cells,
 #' # queen-3x3 median smoothed for display (the default for this view).
 #' plot(result, which = "slope")
+#'
+#' # The same map with a horizontal legend and colours for vegetation.
+#' plot(result, which = "slope", legend = "bottom",
+#'      palette = c("saddlebrown", "tan", "grey92", "limegreen",
+#'                  "darkgreen"))
 #' }
 #'
 #' @export
-plot.sptrends <- function(x, ...) {
+plot.sptrends <- function(x, ..., legend = c("right", "bottom", "none"),
+                          palette = NULL) {
+  legend <- if (isFALSE(legend)) "none" else match.arg(legend)
+  if (!is.null(palette)) {
+    valid <- is.character(palette) && length(palette) >= 2L &&
+      !anyNA(palette) &&
+      !inherits(try(grDevices::col2rgb(palette), silent = TRUE), "try-error")
+    if (!valid) {
+      stop("'palette' must be NULL or a vector of at least two colours.")
+    }
+  }
+  old <- .set_map_style(legend, palette)
+  on.exit(do.call(.set_map_style, old), add = TRUE)
   .sptrends_dispatch("plot", x, ...)
 }

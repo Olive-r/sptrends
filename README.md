@@ -145,7 +145,7 @@ browseVignettes("sptrends")
 
 ## Quality assurance
 
-The 1.6.4 local check completed in under 10 minutes with 0 errors,
+The 1.6.6 local check completed in under 10 minutes with 0 errors,
 0 warnings and 0 notes. See `cran-comments.md` for the current
 validation status, including coverage and win-builder. The 19
 parallel-execution tests remain optional to keep routine checks within

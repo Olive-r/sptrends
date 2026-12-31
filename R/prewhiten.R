@@ -104,6 +104,28 @@
                   1.566, 1.585, 1.601, 1.616, 1.629, 1.641, 1.652, 1.662, 1.671,
                   1.679, 1.687, 1.694)
 
+# First prewhitened observation for W_t = (Y_t - rho * Y_(t-1)) / (1 - rho).
+# With Y_t = a + b * t + X_t, the filtered series follows
+# a + b * u_t, where u_t = (t_k - rho * t_(k-1)) / (1 - rho). The
+# Prais-Winsten weight belongs to the deviation X_1 only: applied to the
+# whole Y_1 it also rescales a, so the result would depend on the mean
+# level of the series.
+#' @noRd
+.first_prewhitened <- function(y1, W, rho, slope, t, refit_method = "OLS") {
+  n <- length(t)
+  u <- (outer(rep(1, length(rho)), t[2:n]) - outer(rho, t[1:(n - 1)])) /
+    (1 - rho)
+  detrended <- W - slope * u
+  a <- if (refit_method == "TS") {
+    apply(detrended, 1, stats::median)
+  } else {
+    rowMeans(detrended)
+  }
+  u1 <- t[1] + rho * (t[2] - t[1]) / (1 - rho)
+  deviation <- y1 - (a + slope * t[1])
+  a + slope * u1 + deviation * sqrt(1 - rho^2) / (1 - rho)
+}
+
 #' @noRd
 .dw_critical_values <- function(n, verbose = TRUE) {
   if (verbose && n < min(.dw_table_N)) {
@@ -243,6 +265,12 @@
 #' by solving `Y_t = a + b*t + X_t` with `X_t = rho * X_(t-1) + e_t`
 #' for `W_t = (Y_t - rho * Y_(t-1)) / (1 - rho)` (Wang & Swail, 2001,
 #' "trend-free prewhitening").
+#'
+#' The first observation has no predecessor. In `TFPW_WS`, `TFPW_Z` and
+#' `VCTFPW` it is retained with the Prais-Winsten (1954) weight
+#' `sqrt(1 - rho^2)` applied to its deviation from the fitted trend, not
+#' to its whole value, so adding a constant to a series does not change
+#' the trend test. `TFPW_Y` drops it.
 #'
 #' This selective, DW-gated approach to prewhitening follows the same
 #' overall methodology as the Earth Trends Modeler (ETM) module of
@@ -572,6 +600,10 @@
 #'   associated Sen's slope. Atmospheric Measurement Techniques, 13(12),
 #'   6945-6964. \doi{10.5194/amt-13-6945-2020}
 #'
+#' On the weight given to the first observation:
+#' - Prais, S.J. and Winsten, C.B. (1954) Trend Estimators and Serial
+#'   Correlation. Cowles Commission Discussion Paper 383, Chicago.
+#'
 #' Primary method reference (`method = "TFPW_Y"`):
 #' - Yue, S., Pilon, P., Phinney, B. and Cavadias, G. (2002) The
 #'   influence of autocorrelation on the ability to detect trend in
@@ -735,6 +767,14 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
         detrend_or[modified, 2:n, drop = FALSE] -
         c_VCTFPW[modified] *
         detrend_or[modified, 1:(n - 1), drop = FALSE]
+      # The filter turns a level a into a * (1 - rho), so the retained
+      # first observation is moved to that same level and only its
+      # deviation is weighted (Prais-Winsten). Keeping it at a would add
+      # a level-dependent step, inflating var_resid as well.
+      rho_m <- c_VCTFPW[modified]
+      level <- rowMeans(detrend_or[modified, , drop = FALSE])
+      resid_or[modified, 1] <- level * (1 - rho_m) +
+        (detrend_or[modified, 1] - level) * sqrt(1 - rho_m^2)
     }
 
     if (verbose) {
@@ -1016,9 +1056,10 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
     rho <- c_val
 
     Wg <- matrix(NA_real_, nrow(Xg), n)
-    Wg[, 1] <- Xg[, 1] * sqrt(1 - rho^2)
     Wg[, 2:n] <- (Xg[, 2:n, drop = FALSE] -
                     rho * Xg[, 1:(n - 1), drop = FALSE]) / (1 - rho)
+    Wg[, 1] <- .first_prewhitened(Xg[, 1], Wg[, 2:n, drop = FALSE], rho,
+                                  trend, t, refit_method)
 
     # A clamped cell's rho did not genuinely converge (see the comment
     # above the clamped tracker) -- the correction built from it divides
@@ -1216,12 +1257,10 @@ prewhiten_histograms <- function(diagnostics, path = NULL) {
 #'
 #' @keywords internal
 prewhiten_maps <- function(diagnostics, path = NULL) {
-  pal_seq <- grDevices::hcl.colors(50, "Viridis")
-  pal_div <- .sptrends_diverging_palette(50)
-
+  # 2 means no serial correlation; lower values, positive correlation.
   plot_dw_map <- function() {
-    terra::plot(diagnostics$DW_initial, col = pal_seq,
-                main = "Initial Durbin-Watson")
+    .continuous_map(diagnostics$DW_initial, "dw", range = c(0, 2),
+                    main = "Initial Durbin-Watson")
   }
   if (any(is.finite(terra::values(diagnostics$DW_initial, mat = FALSE)))) {
     plot_dw_map()
@@ -1230,14 +1269,8 @@ prewhiten_maps <- function(diagnostics, path = NULL) {
     }
   }
 
-  # rho is theoretically bounded in [-1, 1] -- fixing the range there
-  # (rather than letting terra::plot() auto-range to whatever rho values
-  # happen to occur) keeps zero exactly at the palette's white midpoint,
-  # so blue always means genuinely negative autocorrelation, not merely
-  # "less positive than the largest rho in this dataset".
   plot_rho_map <- function() {
-    terra::plot(diagnostics$Rho, col = pal_div, range = c(-1, 1),
-                main = "Estimated rho (AR1)")
+    .rho_map(diagnostics$Rho, main = "Estimated rho (AR1)")
   }
   plot_rho_map()
   if (!is.null(path)) {
@@ -1291,20 +1324,10 @@ prewhiten_maps <- function(diagnostics, path = NULL) {
 
 #' @noRd
 .TFPW_Y_maps <- function(diagnostics) {
-  pal_div <- .sptrends_diverging_palette(50)
-
-  # Same reasoning as prewhiten_maps()'s own Rho map: fixing the range
-  # to rho's theoretical bounds keeps zero exactly at the palette's
-  # white midpoint, not merely "less positive than this dataset's max".
-  terra::plot(diagnostics$Rho, col = pal_div, range = c(-1, 1),
-              main = "Estimated rho (lag-1, on detrended residuals)")
-
-  range_lim <- .robust_diverging_range(diagnostics$Beta_TheilSen)
-  # fill_range = TRUE: without it, cells beyond the robust range would
-  # render as blank (NA) instead of saturating to the extreme colour --
-  # see slope_map()'s own comment on this for the full reasoning.
-  terra::plot(diagnostics$Beta_TheilSen, col = pal_div,
-              range = range_lim, fill_range = TRUE,
-              main = "Preserved Theil-Sen slope")
+  .rho_map(diagnostics$Rho,
+           main = "Estimated rho (lag-1, on detrended residuals)")
+  .continuous_map(diagnostics$Beta_TheilSen, "diverging",
+                  range = .robust_diverging_range(diagnostics$Beta_TheilSen),
+                  main = "Preserved Theil-Sen slope")
   invisible(NULL)
 }

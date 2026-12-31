@@ -793,16 +793,9 @@ slope_summary <- function(slope, path = NULL) {
 slope_map <- function(slope, path = NULL) {
   range_lim <- .robust_diverging_range(slope)
 
-  # fill_range = TRUE is essential here, not cosmetic: terra::plot()'s
-  # own default for values outside 'range' is to colour them NA (blank),
-  # not saturate them to the palette's extreme colour -- without this,
-  # any cell whose slope exceeds the robust range (the exact case that
-  # range exists to handle) would silently vanish from the map instead
-  # of showing up as strongly red/blue.
   plot_map <- function() {
-    terra::plot(slope, col = .sptrends_diverging_palette(50),
-                range = range_lim, fill_range = TRUE,
-                main = "Estimated slope")
+    .continuous_map(slope, "diverging", range = range_lim,
+                    main = "Estimated slope")
   }
   plot_map()
   if (!is.null(path)) {

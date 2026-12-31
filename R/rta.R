@@ -489,11 +489,8 @@ workflow_rta <- function(x, cmk_args = list(), theil_sen_args = list(),
     subtitle <- "Theil-Sen slope, FDR-BH significant cells"
 
     range_lim <- .robust_diverging_range(slope_sig)
-    # fill_range = TRUE: without it, cells beyond the robust range would
-    # render as blank (NA) instead of saturating to the extreme colour --
-    # see slope_map()'s own comment on this for the full reasoning.
-    terra::plot(slope_sig, col = .sptrends_diverging_palette(50),
-                range = range_lim, fill_range = TRUE, main = subtitle)
+    .continuous_map(slope_sig, "diverging", range = range_lim,
+                    main = subtitle)
   } else if (which %in% c("slope_map", "slope_direction", "slope_hist",
                            "slope_bar")) {
     if (is.null(x$theil_sen)) {

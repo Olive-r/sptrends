@@ -4,7 +4,7 @@
 \alias{plot.sptrends}
 \title{Plot a sptrends result}
 \usage{
-\method{plot}{sptrends}(x, ...)
+\method{plot}{sptrends}(x, ..., legend = c("right", "bottom", "none"), palette = NULL)
 }
 \arguments{
 \item{x}{An object of class \code{"sptrends"} (also one of \code{"tst"},
@@ -22,6 +22,15 @@ from \code{\link[=workflow_tst]{workflow_tst()}}, \code{\link[=workflow_rta]{wor
 \item{...}{Passed on to the underlying plotting logic -- see each
 section below for the arguments (typically \code{which}, and sometimes
 \code{method}, \code{smooth}, \code{alpha}, or \code{path}) \code{x}'s own class accepts.}
+
+\item{legend}{Character. Position of the map legend: \code{"right"}
+(default, vertical), \code{"bottom"} (horizontal) or \code{"none"}. Used by the
+maps of trend, slope, prewhitening, FDR and workflow results.}
+
+\item{palette}{\code{NULL} (default, blue-white-red) or a vector of at least
+two colours, from negative to positive, for the maps centred on zero:
+slope and trend statistic. For vegetation indices, for example,
+\code{c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")}.}
 }
 \value{
 \code{x}, invisibly.
@@ -143,6 +152,14 @@ the display is never ambiguous about what it shows. See
 \code{?slope_estimator}'s "Optional queen-neighbourhood smoothing"
 section for why this is a display convenience, not a validated
 estimator, and is not applied to the value returned by \code{\link[=workflow_tst]{workflow_tst()}}.
+\strong{Map display.}
+Maps are drawn without axes. Continuous maps (Durbin-Watson, rho,
+p-value, slope and trend statistic) are interpolated between cells for
+display only; categorical maps never are, since each cell is a yes/no or
+a direction. Values outside the legend take its extreme colour, marked
+with \code{<} or \code{>}: Durbin-Watson is shown from 0 to 2 and the p-value from
+0 to 0.1. Rho is shown from 0 to 1, or from -1 to 1 when more than 1\% of
+the cells are negative.
 \strong{Trend estimation: \code{"trend_test"}.}
 \code{which}: \code{"maps"} (default), all four uncorrected diagnostic maps
 (trend statistic, p-value, significance, and direction), via
@@ -207,6 +224,11 @@ plot(result)
 # The rate of change (not just direction) among significant cells,
 # queen-3x3 median smoothed for display (the default for this view).
 plot(result, which = "slope")
+
+# The same map with a horizontal legend and colours for vegetation.
+plot(result, which = "slope", legend = "bottom",
+     palette = c("saddlebrown", "tan", "grey92", "limegreen",
+                 "darkgreen"))
 }
 
 }

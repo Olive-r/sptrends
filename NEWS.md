@@ -10,6 +10,26 @@ It has since grown into a general framework for robust statistical
 inference of trends in gridded time series, of which TST is now one
 of several implemented workflows -- see `vignette("g-workflow-trends")`.
 
+# sptrends 1.6.6
+
+## Improvements
+
+- `plot()`: new map design; no axes, smoother continuous maps, grey where
+  there is nothing to report. Results unchanged.
+- `plot()` gains `legend` (`"right"`, `"bottom"`, `"none"`) and `palette`
+  (slope and trend statistic maps).
+- Workflow vignette: diagram of `workflow_trends()` and comparison of a
+  custom workflow with TST.
+
+# sptrends 1.6.5
+
+## Bug fixes
+
+- `prewhiten()`: the first observation no longer depends on the mean
+  level of the series in `"TFPW_WS"`, `"TFPW_Z"` and `"VCTFPW"`.
+  Results change in prewhitened cells, `workflow_tst()` included.
+  `"TFPW_Y"` unaffected.
+
 # sptrends 1.6.4
 
 ## Bug fixes

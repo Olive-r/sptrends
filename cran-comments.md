@@ -1,5 +1,16 @@
 ## Test environments
 
+* Local, 1.6.6: `R CMD check --as-cran`, R 4.6.2 on Windows 11:
+  0 errors, 0 warnings, 0 notes. Tests: 2697 passed, 0 failed,
+  19 skipped (parallel-execution tests). Not submitted to CRAN.
+* win-builder, 1.6.6: R-devel (2026-12-27 r91164) and R-release (4.6.2),
+  0 errors, 0 warnings, 0 notes; R-oldrelease (4.5.3), 0 errors,
+  0 warnings, 1 NOTE (HTTP 403 from orcid.org to automated requests;
+  both URLs are correct).
+* Local, 1.6.5: `R CMD check --as-cran`, R 4.6.2 on Windows 11:
+  0 errors, 0 warnings, 0 notes. Tests: 2654 passed, 0 failed,
+  19 skipped (parallel-execution tests). win-builder not run.
+  Not submitted to CRAN.
 * Local, 1.6.4: `R CMD check --as-cran`, R 4.6.2 on Windows 11:
   0 errors, 0 warnings, 0 notes. PDF manual checked separately: OK.
   Tests: 2502 passed, 0 failed, 19 skipped (parallel-execution tests,

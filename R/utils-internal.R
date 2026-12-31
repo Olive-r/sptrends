@@ -304,8 +304,102 @@
     ))
     return(invisible(NULL))
   }
-  terra::plot(x, col = colours[idx], main = main,
-              plg = list(legend = labels[idx]), ...)
+  legend <- .map_style$legend
+  args <- utils::modifyList(
+    list(col = colours[idx], main = main, axes = FALSE,
+         mar = .map_margins(legend, categorical = TRUE)),
+    list(...)
+  )
+  if (legend == "right") {
+    args$plg <- utils::modifyList(list(legend = labels[idx]),
+                                  as.list(args$plg))
+    do.call(terra::plot, c(list(x), args))
+  } else {
+    args$legend <- FALSE
+    args$plg <- NULL
+    args$reverse <- NULL
+    do.call(terra::plot, c(list(x), args))
+    if (legend == "bottom") {
+      # Drawn here rather than by terra, whose keywords for a categorical
+      # legend outside the map differ between versions.
+      usr <- graphics::par("usr")
+      graphics::legend(mean(usr[1:2]), usr[3], legend = labels[idx],
+                       fill = colours[idx], horiz = TRUE, bty = "n",
+                       xpd = NA, xjust = 0.5, yjust = 1)
+    }
+  }
+  invisible(NULL)
+}
+
+# Display settings shared by every map. plot.sptrends() sets them for the
+# duration of one call and restores them on exit; report = TRUE uses the
+# defaults. Keeping them here avoids passing two arguments through every
+# plotting function.
+.map_style <- new.env(parent = emptyenv())
+.map_style$legend <- "right"
+.map_style$palette <- NULL
+
+#' @noRd
+.set_map_style <- function(legend = "right", palette = NULL) {
+  old <- list(legend = .map_style$legend, palette = .map_style$palette)
+  .map_style$legend <- legend
+  .map_style$palette <- palette
+  invisible(old)
+}
+
+#' @noRd
+.map_margins <- function(legend, categorical = FALSE) {
+  switch(legend,
+    right = c(1, 1, 2, if (categorical) 7 else 5),
+    bottom = c(3.5, 1, 2, 1),
+    none = c(1, 1, 2, 1)
+  )
+}
+
+# Colours of the continuous maps. Grey always means "nothing to see here":
+# no autocorrelation, no evidence against the null hypothesis, no change.
+#' @noRd
+.map_palette <- function(type, n = 100) {
+  if (type == "diverging") {
+    if (is.null(.map_style$palette)) return(.sptrends_diverging_palette(n))
+    return(grDevices::colorRampPalette(.map_style$palette)(n))
+  }
+  anchors <- switch(type,
+    dw = c("darkred", "red", "grey88"),
+    rho = c("grey88", "dodgerblue", "navy"),
+    rho_signed = c("saddlebrown", "tan", "grey88", "dodgerblue", "navy"),
+    pvalue = c("navy", "dodgerblue", "grey88")
+  )
+  grDevices::colorRampPalette(anchors)(n)
+}
+
+# Draw one continuous map. fill_range = TRUE is essential: by default
+# terra::plot() leaves values outside 'range' blank instead of giving them
+# the extreme colour. smooth = TRUE only interpolates the drawing.
+#' @noRd
+.continuous_map <- function(x, type, range, main, ...) {
+  legend <- .map_style$legend
+  args <- utils::modifyList(
+    list(col = .map_palette(type), range = range, fill_range = TRUE,
+         smooth = TRUE, axes = FALSE, main = main,
+         legend = switch(legend, right = TRUE, none = FALSE, legend),
+         mar = .map_margins(legend)),
+    list(...)
+  )
+  do.call(terra::plot, c(list(x), args))
+  invisible(NULL)
+}
+
+# Positive autocorrelation is what prewhitening usually addresses, so the
+# scale runs from 0 to 1. "TFPW_Z" and "TFPW_Y" also correct negative
+# values: when more than 1% of the cells are negative, both signs are shown.
+#' @noRd
+.rho_map <- function(rho, main) {
+  values <- terra::values(rho, mat = FALSE)
+  values <- values[is.finite(values)]
+  signed <- length(values) > 0L && mean(values < 0) > 0.01
+  .continuous_map(rho, if (signed) "rho_signed" else "rho",
+                  range = c(if (signed) -1 else 0, 1), main = main)
 }
 
 # Save a plot as a PNG at an explicit path. Takes the plotting logic

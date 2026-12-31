@@ -756,8 +756,10 @@ test_that("prewhiten(method = 'VCTFPW') uses the published variance ratio and 95
     })
     beta <- stats::median(slopes)
     detrended <- vals[cell, ] - beta * (seq_len(n) - 1)
+    level <- mean(detrended)
     prewhitened <- c(
-      detrended[1],
+      level * (1 - rho[cell]) +
+        (detrended[1] - level) * sqrt(1 - rho[cell]^2),
       detrended[-1] - rho[cell] * detrended[-n]
     )
     variance_ratio <- stats::var(vals[cell, ]) /

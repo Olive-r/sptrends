@@ -88,6 +88,8 @@ terra::plot(
   col = c("#1f77b4", "#D9D9D9", "#d62728"),
   plg = list(legend = c("Decrease", "No change", "Increase")),
   reverse = TRUE,
+  axes = FALSE,
+  mar = c(1, 1, 2, 7),
   nc = 2
 )
 ```
