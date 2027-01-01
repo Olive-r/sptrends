@@ -1,5 +1,67 @@
 # Changelog
 
+## sptrends 1.8.0
+
+Existing results unchanged.
+
+### New features
+
+- [`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md):
+  tests one change in level per cell and returns its statistic, p-value,
+  position and size. Methods: `"Pettitt"` (default), `"SNHT"`,
+  `"BuishandR"`, `"BuishandU"` and `"CUSUM"`.
+- [`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md):
+  `method = "CUSUM"` tests an abrupt change in addition to a linear or
+  quadratic trend.
+- [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md):
+  `method = "SUPW"` (Serinaldi and Kilsby, 2016) removes serial
+  correlation before Pettitt’s test. It is a prewhitening for changes in
+  level, not for trends. A warning is given if it is combined with
+  another prewhitening method.
+
+## sptrends 1.7.2
+
+Simulation and benchmarking only. Trend, slope and FDR results
+unchanged.
+
+### New features
+
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  `signal_cells` fixes the exact number of cells with a trend, also in
+  random locations; two values in `signal_axis_ratio` give a new shape
+  in each realisation.
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  `reference` simulates from a real raster, resampling its detrended
+  time steps and adding a known trend.
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  `dipole_rho` adds negative correlation between the two halves of the
+  raster.
+- [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  `n_cores` runs replicates in parallel, with identical results.
+- [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  `checkpoint_dir` resumes interrupted benchmarks.
+- [`benchmark_summary()`](https://olive-r.github.io/sptrends/reference/benchmark_summary.md):
+  `measures = "main"` gives FWER with and without signal, FDR, global
+  power and within-image power.
+
+### Improvements
+
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  [`summary()`](https://rdrr.io/r/base/summary.html) shows the spatial
+  and temporal correlation obtained next to those requested.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+  benchmark: numerical axis to scale, rates from 0 to 1, one shared
+  legend, nominal level on FDR and FWER, and binomial intervals for FWER
+  and global power. New metric name: `"FWER"`.
+- [`compare_detections()`](https://olive-r.github.io/sptrends/reference/compare_detections.md)
+  and
+  [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  rasters with different coordinate reference systems are now rejected.
+- [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  methods that draw random numbers use their own seed, so their results
+  differ slightly from 1.7.1.
+- `inst/validation/fdr_spatial_dependence.R` includes the default BKY.
+
 ## sptrends 1.7.1
 
 Simulation and benchmarking only. Trend, slope and FDR results

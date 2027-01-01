@@ -19,7 +19,7 @@ represents."><meta property="og:image" content="https://olive-r.github.io/sptren
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,12 +78,12 @@ represents.</p>
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>An object of class <code>"sptrends"</code> (also one of <code>"tst"</code>,
 <code>"rta"</code>, <code>"workflow_trends"</code>, <code>"trend_test"</code>, <code>"slope"</code>,
-<code>"association_test"</code>, <code>"prewhiten"</code>, <code>"fdr"</code>,
+<code>"association_test"</code>, <code>"changepoint_test"</code>, <code>"prewhiten"</code>, <code>"fdr"</code>,
 <code>"spatial_autocorrelation"</code>, <code>"compare_detections"</code>,
 <code>"sptrends_simulation"</code>, <code>"sptrends_simulation_design"</code>, or
 <code>"sptrends_benchmark"</code>),
 from <code><a href="workflow_tst.html">workflow_tst()</a></code>, <code><a href="workflow_rta.html">workflow_rta()</a></code>, <code><a href="workflow_trends.html">workflow_trends()</a></code>,
-<code><a href="trend_test.html">trend_test()</a></code>, <code><a href="association_test.html">association_test()</a></code>,
+<code><a href="trend_test.html">trend_test()</a></code>, <code><a href="association_test.html">association_test()</a></code>, <code><a href="changepoint_test.html">changepoint_test()</a></code>,
 <code><a href="slope_estimator.html">slope_estimator()</a></code>, <code><a href="prewhiten.html">prewhiten()</a></code>, <code><a href="fdr_correction.html">fdr_correction()</a></code>,
 <code><a href="spatial_autocorrelation.html">spatial_autocorrelation()</a></code>, <code><a href="compare_detections.html">compare_detections()</a></code>,
 <code><a href="sim_trend_stack.html">sim_trend_stack()</a></code>, <code><a href="simulation_design.html">simulation_design()</a></code>, or <code><a href="benchmark_methods.html">benchmark_methods()</a></code>.</p></dd>
@@ -225,6 +225,10 @@ coefficient and p-value. All of them are <strong>uncorrected</strong>: apply
 <code><a href="fdr_correction.html">fdr_correction()</a></code> and plot its result before reporting significant
 cells. <code>alpha</code> defaults to the value used in the test. Two vectors have
 no map.
+<strong>Change points: <code>"changepoint_test"</code>.</strong>
+Maps of the statistic, the direction, the position and the size of the
+change, or a subset through <code>panels = c("statistic", "direction", "changepoint", "magnitude")</code>. Position and size are drawn only in cells
+significant at <code>alpha</code> (default 0.05), <strong>uncorrected</strong>.
 <strong>Diagnostic: <code>"prewhiten"</code>.</strong>
 <code>which</code>: <code>"maps"</code> (default), the four diagnostic maps; <code>"histograms"</code>,
 the two diagnostic histograms.
@@ -256,9 +260,14 @@ Benchmark plots show performance against a varying scenario factor using
 lines with uncertainty, grouped bars, replicate boxplots, two-factor
 heatmaps, or multi-metric profiles. Use <code>metric</code>, <code>scenario</code>, <code>group</code>,
 <code>facet</code>, <code>type</code>, <code>interval</code>, and <code>level</code> to configure these views.
+Numerical factors are drawn to scale, and rates and powers share a scale
+from zero to one (change it with <code>ylim</code>). Panels share one legend.
+<code>nominal</code> draws the nominal level on FDR and FWER (default <code>0.05</code>; <code>NULL</code>
+for none).
 Confidence intervals use the between-replicate standard error and a
-Student-t critical value; intervals for rates and powers are clipped to
-their admissible range from zero to one.</p>
+Student-t critical value, clipped to the range from zero to one; for FWER,
+global power and field power, which are yes or no in each replicate, they
+are exact binomial intervals.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -319,7 +328,7 @@ their admissible range from zero to one.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>              42            2023 VHP_SMN_annual_ndvi_2023.tif</span>
 <span class="r-plt img"><img src="plot.sptrends-1.png" alt="" width="700" height="433"></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stack built: 42 layers, 146 x 338 cells.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.48 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.80 s</span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="workflow_tst.html">workflow_tst</a></span><span class="op">(</span><span class="va">r</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Default map: direction of change (greening/browning/not significant),</span></span></span>

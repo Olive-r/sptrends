@@ -13,7 +13,7 @@ of replicates containing at least one false positive."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +58,7 @@ of replicates containing at least one false positive.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">benchmark_summary</span><span class="op">(</span><span class="va">x</span>, path <span class="op">=</span> <span class="cn">NULL</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">benchmark_summary</span><span class="op">(</span><span class="va">x</span>, path <span class="op">=</span> <span class="cn">NULL</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, measures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"main"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -78,13 +78,20 @@ CSV file at this path.</p></dd>
 <dd><p>Logical. If <code>TRUE</code>, reports progress, elapsed time and the
 estimated time remaining while scenario-method groups are summarised.</p></dd>
 
+
+<dt id="arg-measures">measures<a class="anchor" aria-label="anchor" href="#arg-measures"></a></dt>
+<dd><p><code>"all"</code> (default) for the mean and standard deviation of
+every metric, or <code>"main"</code> for FWER with and without signal, FDR, global
+power and within-image power.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per scenario and method, retained
 scenario factors, the number of
 replicates, means and standard deviations of numerical metrics, and
-<code>EmpiricalFDR</code>/<code>EmpiricalFWER</code> when detection metrics are present.</p>
+<code>EmpiricalFDR</code>/<code>EmpiricalFWER</code> when detection metrics are present. With
+<code>measures = "main"</code>, the five columns described above.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -105,6 +112,15 @@ experiments; it does not perform statistical inference on user data.</p>
 <p>Replicates, rather than raster cells, are the independent Monte Carlo units.
 Therefore FDR and FWER are aggregated across replicate-level false
 discovery proportions and false-positive indicators, respectively.</p>
+<p><strong>Main measures</strong></p>
+<p><code>measures = "main"</code> returns five columns. FWER is the proportion of
+replicates with at least one false positive, kept apart for replicates
+without any signal (<code>FWERWithoutSignal</code>) and with it (<code>FWERWithSignal</code>).
+FDR is the mean proportion of false discoveries; without signal it equals
+FWER. <code>GlobalPower</code> is the proportion of replicates that detect at least
+one cell with a true trend, and <code>WithinImagePower</code> the mean proportion of
+those cells detected. BH, BKY and BY control FDR, not FWER: a high FWER
+with signal does not mean that they fail.</p>
 <p><strong>Computational considerations</strong></p>
 <p>Aggregation operates on the retained benchmark table and does not rerun
 simulations or methods.</p>
@@ -131,17 +147,22 @@ replicates and 33 independent simulation-cycle controls.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"null"</span>, <span class="fl">2</span><span class="op">)</span>, Replicate <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span></span>
-<span class="r-in"><span>             Method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="fl">2</span><span class="op">)</span>, FP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             Method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="fl">2</span><span class="op">)</span>, TP <span class="op">=</span> <span class="fl">0</span>, FP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, FN <span class="op">=</span> <span class="fl">0</span>,</span></span>
 <span class="r-in"><span>             FalseDiscoveryProportion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>             AnyFalsePositive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sptrends_benchmark"</span>, <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">benchmark_summary</span><span class="op">(</span><span class="va">x</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Scenario Method n_replicates FP_mean     FP_sd FalseDiscoveryProportion_mean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     null method            2     0.5 0.7071068                           0.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FalseDiscoveryProportion_sd AnyFalsePositive_mean AnyFalsePositive_sd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   0.7071068                   0.5           0.7071068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   EmpiricalFDR EmpiricalFWER</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1          0.5           0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Scenario Method n_replicates TP_mean TP_sd FP_mean     FP_sd FN_mean FN_sd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     null method            2       0     0     0.5 0.7071068       0     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FalseDiscoveryProportion_mean FalseDiscoveryProportion_sd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           0.5                   0.7071068</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   AnyFalsePositive_mean AnyFalsePositive_sd EmpiricalFDR EmpiricalFWER</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   0.5           0.7071068          0.5           0.5</span>
+<span class="r-in"><span><span class="fu">benchmark_summary</span><span class="op">(</span><span class="va">x</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, measures <span class="op">=</span> <span class="st">"main"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Scenario Method n_replicates FWERWithoutSignal FWERWithSignal FDR GlobalPower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     null method            2               0.5             NA 0.5          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   WithinImagePower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1               NA</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

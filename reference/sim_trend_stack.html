@@ -35,7 +35,7 @@ prose."><meta property="og:image" content="https://olive-r.github.io/sptrends/lo
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,11 @@ prose.</p>
 <span>  signal_location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"centre"</span>, <span class="st">"random"</span><span class="op">)</span>,</span>
 <span>  signal_angle <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  signal_axis_ratio <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  signal_cells <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  custom_mask <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dipole_rho <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  reference <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reference_sampling <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"synchronous"</span>, <span class="st">"independent"</span><span class="op">)</span>,</span>
 <span>  constant_block <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  break_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"mean"</span>, <span class="st">"slope"</span><span class="op">)</span>,</span>
 <span>  break_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -150,7 +154,7 @@ or <code>"custom"</code>; see "How the trend is generated – trend field" above
 <dt id="arg-trend-fraction">trend_fraction<a class="anchor" aria-label="anchor" href="#arg-trend-fraction"></a></dt>
 <dd><p>Numeric in <code>[0, 1]</code>. Proportion of cells that
 keep a non-zero true slope; the rest are forced to exactly <code>0</code>.
-Default <code>0.9</code>. Set to <code>0</code> for a complete null field (no trend
+Default <code>0.9</code>, or <code>1</code> when <code>signal_cells</code> is set. Set to <code>0</code> for a complete null field (no trend
 anywhere), or <code>1</code> for a trend at every cell <code>trend_shape</code> assigns one
 to.</p></dd>
 
@@ -247,7 +251,14 @@ exact geometric regions, or on <code>"custom"</code>, whose mask sets the locati
 
 
 <dt id="arg-signal-axis-ratio">signal_axis_ratio<a class="anchor" aria-label="anchor" href="#arg-signal-axis-ratio"></a></dt>
-<dd><p>Positive width multiplier for an ellipse.</p></dd>
+<dd><p>Positive width multiplier for an ellipse, or two
+numbers to draw a new one between them in each realisation.</p></dd>
+
+
+<dt id="arg-signal-cells">signal_cells<a class="anchor" aria-label="anchor" href="#arg-signal-cells"></a></dt>
+<dd><p>Integer or <code>NULL</code>. Exact number of cells of a block,
+square, rectangular or elliptical signal region. <code>signal_size</code> then sets
+only its proportions.</p></dd>
 
 
 <dt id="arg-custom-mask">custom_mask<a class="anchor" aria-label="anchor" href="#arg-custom-mask"></a></dt>
@@ -257,8 +268,28 @@ different from zero have a trend of size <code>trend_strength</code>; negative
 values reverse its direction.</p></dd>
 
 
+<dt id="arg-dipole-rho">dipole_rho<a class="anchor" aria-label="anchor" href="#arg-dipole-rho"></a></dt>
+<dd><p>Numeric in <code>[0, 1)</code>. Correlation shared by the cells of
+each half of the raster, with opposite sign between halves. Default <code>0</code>:
+no dipole. Requires a formal <code>spatial_model</code>.</p></dd>
+
+
+<dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>
+<dd><p><code>SpatRaster</code> with a real series, or <code>NULL</code>. If supplied,
+its residuals replace the simulated noise and its grid, mean level and
+missing cells are used; leave out <code>nrow</code> and <code>ncol</code>. Choose
+<code>trend_strength</code> in the units of the data.</p></dd>
+
+
+<dt id="arg-reference-sampling">reference_sampling<a class="anchor" aria-label="anchor" href="#arg-reference-sampling"></a></dt>
+<dd><p><code>"synchronous"</code> (default) draws the same time
+steps of <code>reference</code> for every cell; <code>"independent"</code> draws different ones
+in each cell. Used only with <code>reference</code>.</p></dd>
+
+
 <dt id="arg-constant-block">constant_block<a class="anchor" aria-label="anchor" href="#arg-constant-block"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, sets a small block of cells to
+<dd><p>Logical. If <code>TRUE</code> (default, except with
+<code>reference</code>), sets a small block of cells to
 a constant value (zero temporal variance) to exercise degenerate-case
 handling. Independent of <code>trend_shape = "block"</code> above, which is
 about the <em>trend</em> pattern, not a zero-variance edge case.</p></dd>
@@ -360,8 +391,10 @@ field exists.</p></dd>
 realisation for reproducible benchmarking.</p></dd>
 
 <dt>diagnostics</dt>
-<dd><p>Simulation metadata, including the covariance model
-and target unit-lag correlation where applicable.</p></dd>
+<dd><p>Simulation metadata: the covariance model, the
+number of cells with a trend, the target correlation between adjacent
+cells where applicable, and the correlations between adjacent cells and
+between consecutive time steps actually obtained in the noise.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -445,7 +478,12 @@ it has an even number of rows or columns. A region with an odd height or
 width cannot be exactly centred on an even dimension; squares, rectangles
 and blocks are then half a cell off. Rotating a region keeps its number
 of cells. With <code>signal_location = "random"</code>, a region placed near the
-border is cut by it.</p>
+border is cut by it, unless <code>signal_cells</code> is set.</p>
+<p><code>signal_cells</code> fixes the exact number of cells with a trend. The region
+takes the closest cells to its centre, following the shape and angle
+requested, always inside the raster and avoiding missing cells. Combined
+with <code>signal_angle = "random"</code> and two values in <code>signal_axis_ratio</code>, the
+shape changes in every realisation while its size stays the same.</p>
 <p><strong>How spatial autocorrelation is generated – the idea</strong></p>
 <p>For formal benchmarking, choose <code>spatial_model = "gaussian"</code>,
 <code>"exponential"</code>, or <code>"matern"</code>. Independent stationary fields are drawn
@@ -456,6 +494,26 @@ exponential models, <code>spatial_rho</code> is the theoretical correlation betw
 horizontally or vertically adjacent cells. For Matérn fields,
 <code>spatial_range</code> and <code>spatial_smoothness</code> define the covariance. The
 <code>"independent"</code> model provides the exact zero-dependence baseline.</p>
+<p><strong>How spatial autocorrelation is generated – two opposite regions</strong></p>
+<p><code>dipole_rho</code> adds a dipole to a formal spatial model: the left and right
+halves of the raster share a common fluctuation with opposite signs. The
+correlation between two cells becomes <code>(1 - dipole_rho) * r + dipole_rho</code>
+within a half and <code>(1 - dipole_rho) * r - dipole_rho</code> between halves,
+where <code>r</code> is the correlation of the spatial model. With
+<code>spatial_model = "independent"</code> and <code>dipole_rho = 0.5</code>, it is exactly 0.5
+within and -0.5 between halves, the two-class design of Romano et al.
+(2008).</p>
+<p><strong>How noise is taken from real data</strong></p>
+<p>With <code>reference</code>, the noise is not generated but resampled from a real
+series, following the design of Ventura et al. (2004). The linear trend of
+every cell is removed, the time steps of the residuals are drawn at random
+with replacement, and the known trend is added. Drawing the same time step
+for the whole raster (<code>reference_sampling = "synchronous"</code>) keeps the
+spatial dependence of the data; drawing a different one for each cell
+(<code>"independent"</code>) removes it, so the two can be compared. Mean level,
+variability, grid and missing cells are those of <code>reference</code>. Resampling
+removes the temporal autocorrelation of the data; <code>ar1</code> introduces a known
+one. Time steps drawn more than once produce tied values.</p>
 <p><code>spatial_model = "legacy"</code> retains the earlier didactic smoother.
 Independent noise, with standard deviation <code>noise_sd</code>, is drawn per
 cell and per time step (with AR(1) correlation across time, controlled
@@ -537,6 +595,13 @@ See <code><a href="sptrends-package.html">?sptrends</a></code> for the package-w
 stationary Gaussian processes through circulant embedding of the
 covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 1088-1107. <a href="https://doi.org/10.1137/S1064827592240555" class="external-link">doi:10.1137/S1064827592240555</a></p>
+<p>Romano, J.P., Shaikh, A.M. and Wolf, M. (2008). Control of the false
+discovery rate under dependence using the bootstrap and subsampling.
+<em>TEST</em>, 17(3), 417-442. <a href="https://doi.org/10.1007/s11749-008-0126-6" class="external-link">doi:10.1007/s11749-008-0126-6</a></p>
+<p>Ventura, V., Paciorek, C.J. and Risbey, J.S. (2004). Controlling the
+proportion of falsely rejected hypotheses when conducting multiple tests
+with climatological data. <em>Journal of Climate</em>, 17(22), 4343-4356.
+<a href="https://doi.org/10.1175/3199.1" class="external-link">doi:10.1175/3199.1</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -550,7 +615,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="co"># 12x12 grid. terra::global(..., "range") shows the true slope's</span></span></span>
 <span class="r-in"><span><span class="co"># minimum and maximum across all cells.</span></span></span>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">12</span>, n_time <span class="op">=</span> <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.06 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.14 s</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">true_slope</span>, <span class="st">"range"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -560,7 +625,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="co"># A complete null field: every true slope is exactly zero.</span></span></span>
 <span class="r-in"><span><span class="va">sim_null</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">12</span>, n_time <span class="op">=</span> <span class="fl">8</span>,</span></span>
 <span class="r-in"><span>                             trend_fraction <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.06 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.14 s</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">sim_null</span><span class="op">$</span><span class="va">true_slope</span>, <span class="st">"range"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            min max</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> true_slope   0   0</span>
@@ -570,7 +635,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="va">sim_break</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">12</span>, n_time <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>                              trend_fraction <span class="op">=</span> <span class="fl">0</span>, break_type <span class="op">=</span> <span class="st">"mean"</span>,</span></span>
 <span class="r-in"><span>                              break_fraction <span class="op">=</span> <span class="fl">0.3</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.10 s</span>
 <span class="r-in"><span><span class="va">sim_break</span><span class="op">$</span><span class="va">break_time</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">sim_break</span><span class="op">$</span><span class="va">true_break</span>, <span class="st">"sum"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -584,11 +649,11 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="va">r0</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">20</span>, ncol <span class="op">=</span> <span class="fl">20</span>, n_time <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                       smooth_radius <span class="op">=</span> <span class="fl">3</span>, spatial_rho <span class="op">=</span> <span class="fl">0</span>,</span></span>
 <span class="r-in"><span>                       seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">series</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.03 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
 <span class="r-in"><span><span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">20</span>, ncol <span class="op">=</span> <span class="fl">20</span>, n_time <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                       smooth_radius <span class="op">=</span> <span class="fl">3</span>, spatial_rho <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                       seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">series</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.10 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.11 s</span>
 <span class="r-in"><span><span class="fu"><a href="spatial_autocorrelation.html">spatial_autocorrelation</a></span><span class="op">(</span><span class="va">r0</span>, nperm <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>                         report <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">statistic</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.07156812</span>
@@ -601,9 +666,83 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="co"># standard deviation -- for comparing a rank-based method against OLS.</span></span></span>
 <span class="r-in"><span><span class="va">sim_heavy</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">10</span>, ncol <span class="op">=</span> <span class="fl">10</span>, n_time <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>                              noise_dist <span class="op">=</span> <span class="st">"t"</span>, t_df <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.04 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.16 s</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">sim_heavy</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A signal of exactly 20 cells, with a new shape in each realisation.</span></span></span>
+<span class="r-in"><span><span class="va">sim_cells</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">15</span>, ncol <span class="op">=</span> <span class="fl">15</span>, n_time <span class="op">=</span> <span class="fl">8</span>,</span></span>
+<span class="r-in"><span>                             trend_shape <span class="op">=</span> <span class="st">"ellipse"</span>, signal_cells <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>                             signal_angle <span class="op">=</span> <span class="st">"random"</span>,</span></span>
+<span class="r-in"><span>                             signal_axis_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">1</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.12 s</span>
+<span class="r-in"><span><span class="va">sim_cells</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">signal_cells</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 20</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Noise taken from real data, with a known trend in 500 cells.</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">ndvi</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_ordered_stack.html">read_ordered_stack</a></span><span class="op">(</span><span class="fu"><a href="example_data.html">example_data</a></span><span class="op">(</span><span class="st">"vhp_ndvi"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Temporal order auto-detected with pattern '(19[0-9]{2}|20[0-9]{2})'.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Automatic mode: order detected from file names. For higher reliability -- especially if the series is not annual -- supplying 'files' explicitly (with 'time' or 'cycle_type') is recommended. See ?read_ordered_stack.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Temporal order verification (mandatory, cannot be skipped):</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>  stack_position detected_number                         file</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               1            1982 VHP_SMN_annual_ndvi_1982.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               2            1983 VHP_SMN_annual_ndvi_1983.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               3            1984 VHP_SMN_annual_ndvi_1984.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               4            1985 VHP_SMN_annual_ndvi_1985.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               5            1986 VHP_SMN_annual_ndvi_1986.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               6            1987 VHP_SMN_annual_ndvi_1987.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               7            1988 VHP_SMN_annual_ndvi_1988.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               8            1989 VHP_SMN_annual_ndvi_1989.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>               9            1990 VHP_SMN_annual_ndvi_1990.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              10            1991 VHP_SMN_annual_ndvi_1991.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              11            1992 VHP_SMN_annual_ndvi_1992.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              12            1993 VHP_SMN_annual_ndvi_1993.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              13            1994 VHP_SMN_annual_ndvi_1994.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              14            1995 VHP_SMN_annual_ndvi_1995.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              15            1996 VHP_SMN_annual_ndvi_1996.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              16            1997 VHP_SMN_annual_ndvi_1997.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              17            1998 VHP_SMN_annual_ndvi_1998.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              18            1999 VHP_SMN_annual_ndvi_1999.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              19            2000 VHP_SMN_annual_ndvi_2000.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              20            2001 VHP_SMN_annual_ndvi_2001.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              21            2002 VHP_SMN_annual_ndvi_2002.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              22            2003 VHP_SMN_annual_ndvi_2003.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              23            2004 VHP_SMN_annual_ndvi_2004.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              24            2005 VHP_SMN_annual_ndvi_2005.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              25            2006 VHP_SMN_annual_ndvi_2006.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              26            2007 VHP_SMN_annual_ndvi_2007.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              27            2008 VHP_SMN_annual_ndvi_2008.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              28            2009 VHP_SMN_annual_ndvi_2009.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              29            2010 VHP_SMN_annual_ndvi_2010.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              30            2011 VHP_SMN_annual_ndvi_2011.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              31            2012 VHP_SMN_annual_ndvi_2012.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              32            2013 VHP_SMN_annual_ndvi_2013.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              33            2014 VHP_SMN_annual_ndvi_2014.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              34            2015 VHP_SMN_annual_ndvi_2015.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              35            2016 VHP_SMN_annual_ndvi_2016.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              36            2017 VHP_SMN_annual_ndvi_2017.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              37            2018 VHP_SMN_annual_ndvi_2018.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              38            2019 VHP_SMN_annual_ndvi_2019.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              39            2020 VHP_SMN_annual_ndvi_2020.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              40            2021 VHP_SMN_annual_ndvi_2021.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              41            2022 VHP_SMN_annual_ndvi_2022.tif</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>              42            2023 VHP_SMN_annual_ndvi_2023.tif</span>
+<span class="r-plt img"><img src="sim_trend_stack-1.png" alt="" width="700" height="433"></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Stack built: 42 layers, 146 x 338 cells.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.72 s</span>
+<span class="r-in"><span><span class="va">sim_real</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>reference <span class="op">=</span> <span class="va">ndvi</span>, trend_strength <span class="op">=</span> <span class="fl">0.002</span>,</span></span>
+<span class="r-in"><span>                            trend_shape <span class="op">=</span> <span class="st">"ellipse"</span>, signal_cells <span class="op">=</span> <span class="fl">500</span>,</span></span>
+<span class="r-in"><span>                            ar1 <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 1.26 s</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sim_real</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  DomainCells TrueSignals PctTrueSignals TrueNulls       Pi0 MinimumSlope</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        15675         500           3.19     15175 0.9681021            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  MaximumSlope AR1 SpatialModel ObservedAR1 SpatialCorrelation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         0.002   0    reference  0.05375603                 NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ObservedSpatialCorrelation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   0.5155869</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

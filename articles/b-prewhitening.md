@@ -27,7 +27,7 @@ and Wang, 2002](https://doi.org/10.1029/2001WR000861)).
 receives a raster time series and returns a transformed series together
 with cell-level diagnostics. Its default method is selective: only cells
 whose diagnostic indicates relevant serial autocorrelation are modified.
-All prewhitening procedures implemented in sptrends are designed to
+The procedures for trends implemented in sptrends are designed to
 preserve the underlying trend signal. Classical prewhitening is
 deliberately excluded because filtering the raw series directly may
 attenuate the trend being analysed ([Yue et al.,
@@ -100,6 +100,12 @@ transformation is applied selectively or to every valid cell.
 | `TFPW_Z` ([Zhang et al., 2000](https://doi.org/10.1080/07055900.2000.9649654)) | Iterative treatment of every valid cell | Ungated alternative |
 | `VCTFPW` ([Wang et al., 2015](https://doi.org/10.1061/%28ASCE%29HE.1943-5584.0001234)) | Selective, variance-corrected treatment | Published alternative |
 
+A fifth method, `SUPW` ([Serinaldi and Kilsby,
+2016](https://doi.org/10.1007/s00477-015-1041-5)), is not for trends: it
+preserves a change in level and is used before
+[`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md).
+Use it instead of the others, never in addition to them.
+
 Classical prewhitening is deliberately excluded because filtering the
 raw series can attenuate the trend that the analysis seeks to detect
 ([Yue et al., 2002](https://doi.org/10.1002/hyp.1095)).
@@ -149,6 +155,10 @@ limitations, external validation and references.
   <https://doi.org/10.1029/2020WR028886>
 - Prais, S.J. and Winsten, C.B. (1954) *Trend Estimators and Serial
   Correlation*. Cowles Commission Discussion Paper 383, Chicago.
+- Serinaldi, F. and Kilsby, C.G. (2016) The Importance of Prewhitening
+  in Change Point Analysis under Persistence. *Stochastic Environmental
+  Research and Risk Assessment*, 30(2), 763-777.
+  <https://doi.org/10.1007/s00477-015-1041-5>
 - von Storch, H. and Navarra, A. (Eds.) (1995) *Analysis of Climate
   Variability*. Springer, Berlin.
   <https://doi.org/10.1007/978-3-662-03167-4>

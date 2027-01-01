@@ -38,7 +38,11 @@ sim_trend_stack(
   signal_location = c("centre", "random"),
   signal_angle = 0,
   signal_axis_ratio = 1,
+  signal_cells = NULL,
   custom_mask = NULL,
+  dipole_rho = 0,
+  reference = NULL,
+  reference_sampling = c("synchronous", "independent"),
   constant_block = TRUE,
   break_type = c("none", "mean", "slope"),
   break_time = NULL,
@@ -74,9 +78,10 @@ sim_trend_stack(
 - trend_fraction:
 
   Numeric in `[0, 1]`. Proportion of cells that keep a non-zero true
-  slope; the rest are forced to exactly `0`. Default `0.9`. Set to `0`
-  for a complete null field (no trend anywhere), or `1` for a trend at
-  every cell `trend_shape` assigns one to.
+  slope; the rest are forced to exactly `0`. Default `0.9`, or `1` when
+  `signal_cells` is set. Set to `0` for a complete null field (no trend
+  anywhere), or `1` for a trend at every cell `trend_shape` assigns one
+  to.
 
 - ar1:
 
@@ -170,7 +175,14 @@ sim_trend_stack(
 
 - signal_axis_ratio:
 
-  Positive width multiplier for an ellipse.
+  Positive width multiplier for an ellipse, or two numbers to draw a new
+  one between them in each realisation.
+
+- signal_cells:
+
+  Integer or `NULL`. Exact number of cells of a block, square,
+  rectangular or elliptical signal region. `signal_size` then sets only
+  its proportions.
 
 - custom_mask:
 
@@ -179,12 +191,32 @@ sim_trend_stack(
   have a trend of size `trend_strength`; negative values reverse its
   direction.
 
+- dipole_rho:
+
+  Numeric in `[0, 1)`. Correlation shared by the cells of each half of
+  the raster, with opposite sign between halves. Default `0`: no dipole.
+  Requires a formal `spatial_model`.
+
+- reference:
+
+  `SpatRaster` with a real series, or `NULL`. If supplied, its residuals
+  replace the simulated noise and its grid, mean level and missing cells
+  are used; leave out `nrow` and `ncol`. Choose `trend_strength` in the
+  units of the data.
+
+- reference_sampling:
+
+  `"synchronous"` (default) draws the same time steps of `reference` for
+  every cell; `"independent"` draws different ones in each cell. Used
+  only with `reference`.
+
 - constant_block:
 
-  Logical. If `TRUE`, sets a small block of cells to a constant value
-  (zero temporal variance) to exercise degenerate-case handling.
-  Independent of `trend_shape = "block"` above, which is about the
-  *trend* pattern, not a zero-variance edge case.
+  Logical. If `TRUE` (default, except with `reference`), sets a small
+  block of cells to a constant value (zero temporal variance) to
+  exercise degenerate-case handling. Independent of
+  `trend_shape = "block"` above, which is about the *trend* pattern, not
+  a zero-variance edge case.
 
 - break_type:
 
@@ -299,8 +331,10 @@ An object of class `"sptrends_simulation"` and `"sptrends"`, supporting
 
 - diagnostics:
 
-  Simulation metadata, including the covariance model and target
-  unit-lag correlation where applicable.
+  Simulation metadata: the covariance model, the number of cells with a
+  trend, the target correlation between adjacent cells where applicable,
+  and the correlations between adjacent cells and between consecutive
+  time steps actually obtained in the noise.
 
 ## Details
 
@@ -400,7 +434,13 @@ it has an even number of rows or columns. A region with an odd height or
 width cannot be exactly centred on an even dimension; squares,
 rectangles and blocks are then half a cell off. Rotating a region keeps
 its number of cells. With `signal_location = "random"`, a region placed
-near the border is cut by it.
+near the border is cut by it, unless `signal_cells` is set.
+
+`signal_cells` fixes the exact number of cells with a trend. The region
+takes the closest cells to its centre, following the shape and angle
+requested, always inside the raster and avoiding missing cells. Combined
+with `signal_angle = "random"` and two values in `signal_axis_ratio`,
+the shape changes in every realisation while its size stays the same.
 
 **How spatial autocorrelation is generated – the idea**
 
@@ -413,6 +453,31 @@ is the theoretical correlation between horizontally or vertically
 adjacent cells. For Matérn fields, `spatial_range` and
 `spatial_smoothness` define the covariance. The `"independent"` model
 provides the exact zero-dependence baseline.
+
+**How spatial autocorrelation is generated – two opposite regions**
+
+`dipole_rho` adds a dipole to a formal spatial model: the left and right
+halves of the raster share a common fluctuation with opposite signs. The
+correlation between two cells becomes
+`(1 - dipole_rho) * r + dipole_rho` within a half and
+`(1 - dipole_rho) * r - dipole_rho` between halves, where `r` is the
+correlation of the spatial model. With `spatial_model = "independent"`
+and `dipole_rho = 0.5`, it is exactly 0.5 within and -0.5 between
+halves, the two-class design of Romano et al. (2008).
+
+**How noise is taken from real data**
+
+With `reference`, the noise is not generated but resampled from a real
+series, following the design of Ventura et al. (2004). The linear trend
+of every cell is removed, the time steps of the residuals are drawn at
+random with replacement, and the known trend is added. Drawing the same
+time step for the whole raster (`reference_sampling = "synchronous"`)
+keeps the spatial dependence of the data; drawing a different one for
+each cell (`"independent"`) removes it, so the two can be compared. Mean
+level, variability, grid and missing cells are those of `reference`.
+Resampling removes the temporal autocorrelation of the data; `ar1`
+introduces a known one. Time steps drawn more than once produce tied
+values.
 
 `spatial_model = "legacy"` retains the earlier didactic smoother.
 Independent noise, with standard deviation `noise_sd`, is drawn per cell
@@ -518,6 +583,16 @@ covariance matrix. *SIAM Journal on Scientific Computing*, 18(4),
 1088-1107.
 [doi:10.1137/S1064827592240555](https://doi.org/10.1137/S1064827592240555)
 
+Romano, J.P., Shaikh, A.M. and Wolf, M. (2008). Control of the false
+discovery rate under dependence using the bootstrap and subsampling.
+*TEST*, 17(3), 417-442.
+[doi:10.1007/s11749-008-0126-6](https://doi.org/10.1007/s11749-008-0126-6)
+
+Ventura, V., Paciorek, C.J. and Risbey, J.S. (2004). Controlling the
+proportion of falsely rejected hypotheses when conducting multiple tests
+with climatological data. *Journal of Climate*, 17(22), 4343-4356.
+[doi:10.1175/3199.1](https://doi.org/10.1175/3199.1)
+
 ## See also
 
 Other example data functions:
@@ -530,7 +605,7 @@ Other example data functions:
 # 12x12 grid. terra::global(..., "range") shows the true slope's
 # minimum and maximum across all cells.
 sim <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 8, seed = 42)
-#> >> [sim_trend_stack()] elapsed: 0.06 s
+#> >> [sim_trend_stack()] elapsed: 0.14 s
 terra::nlyr(sim$series)
 #> [1] 8
 terra::global(sim$true_slope, "range", na.rm = TRUE)
@@ -540,7 +615,7 @@ terra::global(sim$true_slope, "range", na.rm = TRUE)
 # A complete null field: every true slope is exactly zero.
 sim_null <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 8,
                              trend_fraction = 0, seed = 1)
-#> >> [sim_trend_stack()] elapsed: 0.06 s
+#> >> [sim_trend_stack()] elapsed: 0.14 s
 terra::global(sim_null$true_slope, "range", na.rm = TRUE)
 #>            min max
 #> true_slope   0   0
@@ -550,7 +625,7 @@ terra::global(sim_null$true_slope, "range", na.rm = TRUE)
 sim_break <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 10,
                               trend_fraction = 0, break_type = "mean",
                               break_fraction = 0.3, seed = 2)
-#> >> [sim_trend_stack()] elapsed: 0.08 s
+#> >> [sim_trend_stack()] elapsed: 0.10 s
 sim_break$break_time
 #> [1] 5
 terra::global(sim_break$true_break, "sum", na.rm = TRUE)
@@ -564,11 +639,11 @@ terra::global(sim_break$true_break, "sum", na.rm = TRUE)
 r0 <- sim_trend_stack(nrow = 20, ncol = 20, n_time = 1,
                        smooth_radius = 3, spatial_rho = 0,
                        seed = 1)$series[[1]]
-#> >> [sim_trend_stack()] elapsed: 0.03 s
+#> >> [sim_trend_stack()] elapsed: 0.08 s
 r1 <- sim_trend_stack(nrow = 20, ncol = 20, n_time = 1,
                        smooth_radius = 3, spatial_rho = 1,
                        seed = 1)$series[[1]]
-#> >> [sim_trend_stack()] elapsed: 0.10 s
+#> >> [sim_trend_stack()] elapsed: 0.11 s
 spatial_autocorrelation(r0, nperm = 99, seed = 1, verbose = FALSE,
                          report = FALSE)$statistic
 #> [1] 0.07156812
@@ -581,7 +656,81 @@ spatial_autocorrelation(r1, nperm = 99, seed = 1, verbose = FALSE,
 # standard deviation -- for comparing a rank-based method against OLS.
 sim_heavy <- sim_trend_stack(nrow = 10, ncol = 10, n_time = 10,
                               noise_dist = "t", t_df = 3, seed = 1)
-#> >> [sim_trend_stack()] elapsed: 0.04 s
+#> >> [sim_trend_stack()] elapsed: 0.16 s
 terra::nlyr(sim_heavy$series)
 #> [1] 10
+
+# A signal of exactly 20 cells, with a new shape in each realisation.
+sim_cells <- sim_trend_stack(nrow = 15, ncol = 15, n_time = 8,
+                             trend_shape = "ellipse", signal_cells = 20,
+                             signal_angle = "random",
+                             signal_axis_ratio = c(0.4, 1), seed = 1)
+#> >> [sim_trend_stack()] elapsed: 0.12 s
+sim_cells$diagnostics$signal_cells
+#> [1] 20
+
+# Noise taken from real data, with a known trend in 500 cells.
+# \donttest{
+ndvi <- read_ordered_stack(example_data("vhp_ndvi"))
+#> Temporal order auto-detected with pattern '(19[0-9]{2}|20[0-9]{2})'.
+#> Automatic mode: order detected from file names. For higher reliability -- especially if the series is not annual -- supplying 'files' explicitly (with 'time' or 'cycle_type') is recommended. See ?read_ordered_stack.
+#> Temporal order verification (mandatory, cannot be skipped):
+#>  stack_position detected_number                         file
+#>               1            1982 VHP_SMN_annual_ndvi_1982.tif
+#>               2            1983 VHP_SMN_annual_ndvi_1983.tif
+#>               3            1984 VHP_SMN_annual_ndvi_1984.tif
+#>               4            1985 VHP_SMN_annual_ndvi_1985.tif
+#>               5            1986 VHP_SMN_annual_ndvi_1986.tif
+#>               6            1987 VHP_SMN_annual_ndvi_1987.tif
+#>               7            1988 VHP_SMN_annual_ndvi_1988.tif
+#>               8            1989 VHP_SMN_annual_ndvi_1989.tif
+#>               9            1990 VHP_SMN_annual_ndvi_1990.tif
+#>              10            1991 VHP_SMN_annual_ndvi_1991.tif
+#>              11            1992 VHP_SMN_annual_ndvi_1992.tif
+#>              12            1993 VHP_SMN_annual_ndvi_1993.tif
+#>              13            1994 VHP_SMN_annual_ndvi_1994.tif
+#>              14            1995 VHP_SMN_annual_ndvi_1995.tif
+#>              15            1996 VHP_SMN_annual_ndvi_1996.tif
+#>              16            1997 VHP_SMN_annual_ndvi_1997.tif
+#>              17            1998 VHP_SMN_annual_ndvi_1998.tif
+#>              18            1999 VHP_SMN_annual_ndvi_1999.tif
+#>              19            2000 VHP_SMN_annual_ndvi_2000.tif
+#>              20            2001 VHP_SMN_annual_ndvi_2001.tif
+#>              21            2002 VHP_SMN_annual_ndvi_2002.tif
+#>              22            2003 VHP_SMN_annual_ndvi_2003.tif
+#>              23            2004 VHP_SMN_annual_ndvi_2004.tif
+#>              24            2005 VHP_SMN_annual_ndvi_2005.tif
+#>              25            2006 VHP_SMN_annual_ndvi_2006.tif
+#>              26            2007 VHP_SMN_annual_ndvi_2007.tif
+#>              27            2008 VHP_SMN_annual_ndvi_2008.tif
+#>              28            2009 VHP_SMN_annual_ndvi_2009.tif
+#>              29            2010 VHP_SMN_annual_ndvi_2010.tif
+#>              30            2011 VHP_SMN_annual_ndvi_2011.tif
+#>              31            2012 VHP_SMN_annual_ndvi_2012.tif
+#>              32            2013 VHP_SMN_annual_ndvi_2013.tif
+#>              33            2014 VHP_SMN_annual_ndvi_2014.tif
+#>              34            2015 VHP_SMN_annual_ndvi_2015.tif
+#>              35            2016 VHP_SMN_annual_ndvi_2016.tif
+#>              36            2017 VHP_SMN_annual_ndvi_2017.tif
+#>              37            2018 VHP_SMN_annual_ndvi_2018.tif
+#>              38            2019 VHP_SMN_annual_ndvi_2019.tif
+#>              39            2020 VHP_SMN_annual_ndvi_2020.tif
+#>              40            2021 VHP_SMN_annual_ndvi_2021.tif
+#>              41            2022 VHP_SMN_annual_ndvi_2022.tif
+#>              42            2023 VHP_SMN_annual_ndvi_2023.tif
+
+#> Stack built: 42 layers, 146 x 338 cells.
+#> >> [read_ordered_stack()] elapsed: 0.72 s
+sim_real <- sim_trend_stack(reference = ndvi, trend_strength = 0.002,
+                            trend_shape = "ellipse", signal_cells = 500,
+                            ar1 = 0, seed = 1)
+#> >> [sim_trend_stack()] elapsed: 1.26 s
+summary(sim_real)
+#>  DomainCells TrueSignals PctTrueSignals TrueNulls       Pi0 MinimumSlope
+#>        15675         500           3.19     15175 0.9681021            0
+#>  MaximumSlope AR1 SpatialModel ObservedAR1 SpatialCorrelation
+#>         0.002   0    reference  0.05375603                 NA
+#>  ObservedSpatialCorrelation
+#>                   0.5155869
+# }
 ```

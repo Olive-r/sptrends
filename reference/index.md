@@ -72,7 +72,7 @@ published workflow above is built from – every one of them usable
 standalone, not only as a step inside
 [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md)/[`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md).
 Each function’s own help page traces it back to its original
-publication. The four raster analysis functions return classed results
+publication. The five raster analysis functions return classed results
 with
 [`print()`](https://rdrr.io/r/base/print.html)/[`summary()`](https://rdrr.io/r/base/summary.html)/[`plot()`](https://rdrr.io/r/graphics/plot.default.html)
 methods. The vector FDR helpers and neighbourhood builder return lists
@@ -82,6 +82,8 @@ described in their respective help pages.
   : Trend tests for raster time series
 - [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
   : Temporal association tests for two variables
+- [`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md)
+  : Cell-wise test for an abrupt change
 - [`prepare_cmk_neighbourhood()`](https://olive-r.github.io/sptrends/reference/prepare_cmk_neighbourhood.md)
   : Precompute a CMK spatial neighbourhood
 - [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md)

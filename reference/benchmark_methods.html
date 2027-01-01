@@ -13,7 +13,7 @@ simulated realisations and truth fields."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,8 @@ simulated realisations and truth fields.</p>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"type_i"</span>, <span class="st">"type_ii"</span>, <span class="st">"type_iii"</span>, <span class="st">"field_power"</span>, <span class="st">"global_power"</span>,</span>
 <span>    <span class="st">"within_image_power"</span>, <span class="st">"directional_power"</span>, <span class="st">"fdr"</span><span class="op">)</span>,</span>
 <span>  evaluation_mask <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_cores <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  checkpoint_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -134,6 +136,15 @@ returning one. The same mask is applied to every method so all methods
 are compared on exactly the same cells.</p></dd>
 
 
+<dt id="arg-n-cores">n_cores<a class="anchor" aria-label="anchor" href="#arg-n-cores"></a></dt>
+<dd><p>Positive integer number of R processes. Default <code>1</code>.</p></dd>
+
+
+<dt id="arg-checkpoint-dir">checkpoint_dir<a class="anchor" aria-label="anchor" href="#arg-checkpoint-dir"></a></dt>
+<dd><p>Folder where finished scenarios are saved, so that an
+interrupted benchmark can be resumed, or <code>NULL</code> (default).</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, report method-level progress, elapsed
 duration and estimated time remaining across the complete Monte Carlo
@@ -187,6 +198,15 @@ the independent units used to estimate repeated-sampling behaviour.</p>
 <p>Runtime grows with scenarios, replicates and methods. Scenario results are
 retained at replicate level so expensive experiments can be summarised or
 plotted without rerunning the methods.</p>
+<p><code>n_cores</code> shares the replicates among several R processes. Every replicate
+has its own seeds, one for the simulation and one for the methods, so the
+results do not depend on the number of cores. Starting the processes takes
+a few seconds: it pays off in long experiments, not in short ones. Loaded
+packages and the workspace objects the methods use are sent to them, except
+rasters, which must come from the scenarios or <code>evaluation_mask</code>.</p>
+<p><code>checkpoint_dir</code> saves each finished scenario. Repeating an interrupted call
+with the same folder continues from the last one; a folder that holds a
+different experiment is rejected.</p>
 <p><strong>Limitations</strong></p>
 <p>Built-in scorers require the documented truth components. Method-specific
 objects or cluster-level targets require a custom <code>evaluator</code>; incompatible
@@ -229,7 +249,7 @@ it does not imply that every method compared by future users is equivalent.</p>
 <span class="r-in"><span><span class="va">result</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;sptrends benchmark&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Stage: trend_test | scenarios: 1 | methods: 1 | replicates: 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Rows: 2 | elapsed method time: 0.100 s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rows: 2 | elapsed method time: 0.270 s</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

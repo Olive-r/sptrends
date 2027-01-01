@@ -20,6 +20,8 @@ benchmark_methods(
   metrics = c("type_i", "type_ii", "type_iii", "field_power", "global_power",
     "within_image_power", "directional_power", "fdr"),
   evaluation_mask = NULL,
+  n_cores = 1,
+  checkpoint_dir = NULL,
   verbose = TRUE
 )
 ```
@@ -83,6 +85,15 @@ benchmark_methods(
   same mask is applied to every method so all methods are compared on
   exactly the same cells.
 
+- n_cores:
+
+  Positive integer number of R processes. Default `1`.
+
+- checkpoint_dir:
+
+  Folder where finished scenarios are saved, so that an interrupted
+  benchmark can be resumed, or `NULL` (default).
+
 - verbose:
 
   Logical. If `TRUE`, report method-level progress, elapsed duration and
@@ -141,6 +152,18 @@ Runtime grows with scenarios, replicates and methods. Scenario results
 are retained at replicate level so expensive experiments can be
 summarised or plotted without rerunning the methods.
 
+`n_cores` shares the replicates among several R processes. Every
+replicate has its own seeds, one for the simulation and one for the
+methods, so the results do not depend on the number of cores. Starting
+the processes takes a few seconds: it pays off in long experiments, not
+in short ones. Loaded packages and the workspace objects the methods use
+are sent to them, except rasters, which must come from the scenarios or
+`evaluation_mask`.
+
+`checkpoint_dir` saves each finished scenario. Repeating an interrupted
+call with the same folder continues from the last one; a folder that
+holds a different experiment is rejected.
+
 **Limitations**
 
 Built-in scorers require the documented truth components.
@@ -192,5 +215,5 @@ result <- benchmark_methods(scenarios, methods, n_replicates = 2,
 result
 #> <sptrends benchmark>
 #> Stage: trend_test | scenarios: 1 | methods: 1 | replicates: 2
-#> Rows: 2 | elapsed method time: 0.100 s
+#> Rows: 2 | elapsed method time: 0.270 s
 ```

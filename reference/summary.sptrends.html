@@ -15,7 +15,7 @@ rather than duplicating what print() already shows."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,12 +72,12 @@ rather than duplicating what <code><a href="https://rdrr.io/r/base/print.html" c
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
 <dd><p>An object of class <code>"sptrends"</code> (also one of <code>"tst"</code>,
 <code>"rta"</code>, <code>"workflow_trends"</code>, <code>"trend_test"</code>, <code>"slope"</code>,
-<code>"association_test"</code>, <code>"prewhiten"</code>, <code>"fdr"</code>,
+<code>"association_test"</code>, <code>"changepoint_test"</code>, <code>"prewhiten"</code>, <code>"fdr"</code>,
 <code>"spatial_autocorrelation"</code>, <code>"compare_detections"</code>,
 <code>"sptrends_simulation"</code>, <code>"sptrends_simulation_design"</code>, or
 <code>"sptrends_benchmark"</code>),
 from <code><a href="workflow_tst.html">workflow_tst()</a></code>, <code><a href="workflow_rta.html">workflow_rta()</a></code>, <code><a href="workflow_trends.html">workflow_trends()</a></code>,
-<code><a href="trend_test.html">trend_test()</a></code>, <code><a href="association_test.html">association_test()</a></code>,
+<code><a href="trend_test.html">trend_test()</a></code>, <code><a href="association_test.html">association_test()</a></code>, <code><a href="changepoint_test.html">changepoint_test()</a></code>,
 <code><a href="slope_estimator.html">slope_estimator()</a></code>, <code><a href="prewhiten.html">prewhiten()</a></code>, <code><a href="fdr_correction.html">fdr_correction()</a></code>,
 <code><a href="spatial_autocorrelation.html">spatial_autocorrelation()</a></code>, <code><a href="compare_detections.html">compare_detections()</a></code>,
 <code><a href="sim_trend_stack.html">sim_trend_stack()</a></code>, <code><a href="simulation_design.html">simulation_design()</a></code>, or <code><a href="benchmark_methods.html">benchmark_methods()</a></code>.</p></dd>
@@ -129,6 +129,9 @@ breakdown; calls <code><a href="slope_summary.html">slope_summary()</a></code> i
 The <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> overview plus valid pairs, range of the coefficient,
 diagnostics and a table of positive and negative uncorrected
 significant cells for each value of <code>alpha</code>.
+<strong>Change points: <code>"changepoint_test"</code>.</strong>
+Uncorrected significant cells for each value of <code>alpha</code>, how many increase
+and decrease, and their median position.
 <strong>Diagnostic: <code>"prewhiten"</code>.</strong>
 Valid cells, cells prewhitened, mean rho among them, and median
 Durbin-Watson; calls <code><a href="prewhiten_summary.html">prewhiten_summary()</a></code> internally.
@@ -209,7 +212,7 @@ Carlo replicates, including empirical FDR and FWER where available.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>              42            2023 VHP_SMN_annual_ndvi_2023.tif</span>
 <span class="r-plt img"><img src="summary.sptrends-1.png" alt="" width="700" height="433"></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stack built: 42 layers, 146 x 338 cells.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.37 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.71 s</span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="workflow_tst.html">workflow_tst</a></span><span class="op">(</span><span class="va">r</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>  <span class="co"># dispatches to the "tst" case above</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> === FDR correction (the actual TST result) ===</span>

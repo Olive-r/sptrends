@@ -116,6 +116,8 @@ type", but as an index:
 [`print.sptrends()`](https://olive-r.github.io/sptrends/reference/print.sptrends.md)),
 [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
 (the equivalent step for two variables, not part of TST or RTA),
+[`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md)
+(a change in level, not part of them either),
 [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)
 (with its own
 [`print()`](https://rdrr.io/r/base/print.html)/[`summary()`](https://rdrr.io/r/base/summary.html)/[`plot()`](https://rdrr.io/r/graphics/plot.default.html)

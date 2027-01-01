@@ -23,14 +23,16 @@ plot(x, ..., legend = c("right", "bottom", "none"), palette = NULL)
 
   An object of class `"sptrends"` (also one of `"tst"`, `"rta"`,
   `"workflow_trends"`, `"trend_test"`, `"slope"`, `"association_test"`,
-  `"prewhiten"`, `"fdr"`, `"spatial_autocorrelation"`,
-  `"compare_detections"`, `"sptrends_simulation"`,
-  `"sptrends_simulation_design"`, or `"sptrends_benchmark"`), from
+  `"changepoint_test"`, `"prewhiten"`, `"fdr"`,
+  `"spatial_autocorrelation"`, `"compare_detections"`,
+  `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
+  `"sptrends_benchmark"`), from
   [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md),
   [`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md),
   [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md),
   [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
   [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md),
+  [`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md),
   [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
   [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md),
   [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md),
@@ -216,11 +218,16 @@ through `panels = c("estimate", "pvalue", "significance", "direction")`;
 are **uncorrected**: apply
 [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)
 and plot its result before reporting significant cells. `alpha` defaults
-to the value used in the test. Two vectors have no map. **Diagnostic:
-`"prewhiten"`.** `which`: `"maps"` (default), the four diagnostic maps;
-`"histograms"`, the two diagnostic histograms. **Diagnostic: `"fdr"`.**
-`which`: `"significance"` (default), significance maps (raster input
-only); `"pvalue_histogram"`, histogram of the raw input p-values;
+to the value used in the test. Two vectors have no map. **Change points:
+`"changepoint_test"`.** Maps of the statistic, the direction, the
+position and the size of the change, or a subset through
+`panels = c("statistic", "direction", "changepoint", "magnitude")`.
+Position and size are drawn only in cells significant at `alpha`
+(default 0.05), **uncorrected**. **Diagnostic: `"prewhiten"`.** `which`:
+`"maps"` (default), the four diagnostic maps; `"histograms"`, the two
+diagnostic histograms. **Diagnostic: `"fdr"`.** `which`:
+`"significance"` (default), significance maps (raster input only);
+`"pvalue_histogram"`, histogram of the raw input p-values;
 `"comparison"`, bar chart comparing significant counts across whichever
 of raw/BH/BKY/BY were actually requested; `"threshold"`, the BH vs. BKY
 step-up threshold plot (only if BKY was requested). **Diagnostic:
@@ -244,10 +251,14 @@ Design plots show the number of levels per factor. Benchmark plots show
 performance against a varying scenario factor using lines with
 uncertainty, grouped bars, replicate boxplots, two-factor heatmaps, or
 multi-metric profiles. Use `metric`, `scenario`, `group`, `facet`,
-`type`, `interval`, and `level` to configure these views. Confidence
-intervals use the between-replicate standard error and a Student-t
-critical value; intervals for rates and powers are clipped to their
-admissible range from zero to one.
+`type`, `interval`, and `level` to configure these views. Numerical
+factors are drawn to scale, and rates and powers share a scale from zero
+to one (change it with `ylim`). Panels share one legend. `nominal` draws
+the nominal level on FDR and FWER (default `0.05`; `NULL` for none).
+Confidence intervals use the between-replicate standard error and a
+Student-t critical value, clipped to the range from zero to one; for
+FWER, global power and field power, which are yes or no in each
+replicate, they are exact binomial intervals.
 
 ## See also
 
@@ -310,7 +321,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.48 s
+#> >> [read_ordered_stack()] elapsed: 0.80 s
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 
 # Default map: direction of change (greening/browning/not significant),

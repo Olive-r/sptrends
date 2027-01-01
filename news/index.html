@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,51 @@
       <small>Source: <a href="https://github.com/Olive-r/sptrends/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.8.0" id="sptrends-180">sptrends 1.8.0<a class="anchor" aria-label="anchor" href="#sptrends-180"></a></h2>
+<p>Existing results unchanged.</p>
+<div class="section level3">
+<h3 id="new-features-1-8-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-8-0"></a></h3>
+<ul><li>
+<code><a href="../reference/changepoint_test.html">changepoint_test()</a></code>: tests one change in level per cell and returns its statistic, p-value, position and size. Methods: <code>"Pettitt"</code> (default), <code>"SNHT"</code>, <code>"BuishandR"</code>, <code>"BuishandU"</code> and <code>"CUSUM"</code>.</li>
+<li>
+<code><a href="../reference/changepoint_test.html">changepoint_test()</a></code>: <code>method = "CUSUM"</code> tests an abrupt change in addition to a linear or quadratic trend.</li>
+<li>
+<code><a href="../reference/prewhiten.html">prewhiten()</a></code>: <code>method = "SUPW"</code> (Serinaldi and Kilsby, 2016) removes serial correlation before Pettitt’s test. It is a prewhitening for changes in level, not for trends. A warning is given if it is combined with another prewhitening method.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.7.2" id="sptrends-172">sptrends 1.7.2<a class="anchor" aria-label="anchor" href="#sptrends-172"></a></h2>
+<p>Simulation and benchmarking only. Trend, slope and FDR results unchanged.</p>
+<div class="section level3">
+<h3 id="new-features-1-7-2">New features<a class="anchor" aria-label="anchor" href="#new-features-1-7-2"></a></h3>
+<ul><li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: <code>signal_cells</code> fixes the exact number of cells with a trend, also in random locations; two values in <code>signal_axis_ratio</code> give a new shape in each realisation.</li>
+<li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: <code>reference</code> simulates from a real raster, resampling its detrended time steps and adding a known trend.</li>
+<li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: <code>dipole_rho</code> adds negative correlation between the two halves of the raster.</li>
+<li>
+<code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: <code>n_cores</code> runs replicates in parallel, with identical results.</li>
+<li>
+<code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: <code>checkpoint_dir</code> resumes interrupted benchmarks.</li>
+<li>
+<code><a href="../reference/benchmark_summary.html">benchmark_summary()</a></code>: <code>measures = "main"</code> gives FWER with and without signal, FDR, global power and within-image power.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-1-7-2">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-7-2"></a></h3>
+<ul><li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows the spatial and temporal correlation obtained next to those requested.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a benchmark: numerical axis to scale, rates from 0 to 1, one shared legend, nominal level on FDR and FWER, and binomial intervals for FWER and global power. New metric name: <code>"FWER"</code>.</li>
+<li>
+<code><a href="../reference/compare_detections.html">compare_detections()</a></code> and <code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: rasters with different coordinate reference systems are now rejected.</li>
+<li>
+<code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: methods that draw random numbers use their own seed, so their results differ slightly from 1.7.1.</li>
+<li>
+<code>inst/validation/fdr_spatial_dependence.R</code> includes the default BKY.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.1" id="sptrends-171">sptrends 1.7.1<a class="anchor" aria-label="anchor" href="#sptrends-171"></a></h2>
 <p>Simulation and benchmarking only. Trend, slope and FDR results unchanged.</p>

@@ -844,6 +844,9 @@ for multiplicity across valid cells;
 [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md)
 combines these stages in one configurable workflow.
 
+Other Trend test functions:
+[`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md)
+
 ## Examples
 
 ``` r
@@ -898,7 +901,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.44 s
+#> >> [read_ordered_stack()] elapsed: 0.89 s
 
 # Test every cell for a monotonic trend, borrowing strength from each
 # cell's spatial neighbourhood (method = "CMK", the default).

@@ -2,20 +2,22 @@
 
 Removes temporal (serial) autocorrelation from each cell's time series
 while preserving its linear trend, using one of four published methods
-(see the `method` argument below for the choice). The default,
-`"TFPW_WS"`: for each cell, fit an OLS trend, compute the Durbin-Watson
-statistic of the residuals, and – **only** for cells where DW indicates
-relevant serial autocorrelation – iteratively estimate the AR(1)
-coefficient `rho` and apply a trend-preserving transformation (with a
-Prais-Winsten correction for the first observation). Cells that pass the
-DW check are left untouched.
+(see the `method` argument below for the choice). A fifth one, `"SUPW"`,
+preserves an abrupt change instead, for
+[`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md).
+The default, `"TFPW_WS"`: for each cell, fit an OLS trend, compute the
+Durbin-Watson statistic of the residuals, and – **only** for cells where
+DW indicates relevant serial autocorrelation – iteratively estimate the
+AR(1) coefficient `rho` and apply a trend-preserving transformation
+(with a Prais-Winsten correction for the first observation). Cells that
+pass the DW check are left untouched.
 
 ## Usage
 
 ``` r
 prewhiten(
   x,
-  method = c("TFPW_WS", "TFPW_Y", "TFPW_Z", "VCTFPW"),
+  method = c("TFPW_WS", "TFPW_Y", "TFPW_Z", "VCTFPW", "SUPW"),
   t,
   dw_low = 1.4,
   dw_high = 2.6,
@@ -41,7 +43,7 @@ prewhiten(
 
 - method:
 
-  Which prewhitening method to use, sharing one interface between four
+  Which prewhitening method to use, sharing one interface between five
   related procedures (see "Methodological details" below for the full
   comparison and citations).
 
@@ -106,6 +108,17 @@ prewhiten(
     trend-free methods – their own reduced variance biases the slope and
     its significance – at the cost of a substantially more involved
     procedure.
+
+  `"SUPW"` (prewhitening by simultaneous estimation):
+
+  - **Description**: Serinaldi and Kilsby (2016), for Pettitt's test in
+    [`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md).
+    Not for trends.
+
+  - **Characteristics**: estimates `rho` and an abrupt change together;
+    every valid cell is processed. Requires at least 10 layers.
+
+  - **Advantage**: the change is not taken for serial correlation.
 
   **Comparison**: `TFPW_WS` uses a Durbin-Watson gate, `TFPW_Z` and
   `TFPW_Y` process every valid cell unconditionally, and `VCTFPW` uses
@@ -206,7 +219,10 @@ Returns a list of class `"prewhiten"`, with:
   iterative transformation used by `TFPW_WS`, but without the
   Durbin-Watson gate. For `method = "VCTFPW"`: the same number of layers
   as `x`; significantly autocorrelated cells contain the published
-  VCTFPW transformation and other valid cells remain unchanged.
+  VCTFPW transformation and other valid cells remain unchanged. For
+  `method = "SUPW"`: **one fewer layer than `x`**, as in `TFPW_Y`, with
+  every valid cell prewhitened and its change in level preserved; layer
+  names get a `"_SUPW_prewhitened"` suffix.
 
 - diagnostics:
 
@@ -248,12 +264,14 @@ Returns a list of class `"prewhiten"`, with:
   meanings described above. For `method = "VCTFPW"`: 3 layers, `Rho`
   (lag-1 autocorrelation of the detrended series), `Beta_corrected`, and
   `Modified` (0/1, indicating whether the 95% autocorrelation gate was
-  crossed).
+  crossed). For `method = "SUPW"`: 2 layers, `Rho` (corrected for bias)
+  and `Changepoint` (the last time before the possible change, in the
+  units of `t`; it does not indicate significance).
 
 - method:
 
   The selected method, recorded as one of `"TFPW_WS"`, `"TFPW_Y"`,
-  `"TFPW_Z"`, or `"VCTFPW"`.
+  `"TFPW_Z"`, `"VCTFPW"`, or `"SUPW"`.
 
 ## Details
 
@@ -332,11 +350,58 @@ modified and remains available under the name supplied by the caller.
   suspected serial autocorrelation, applied before a Mann-Kendall-family
   trend test to avoid inflating its false positive rate.
 
-Classical prewhitening is deliberately not provided as a fifth method
-because filtering the observed series directly can remove or attenuate
-part of the trend and reduce the power of the subsequent test. The four
-implemented procedures explicitly preserve or restore the trend, or
-otherwise correct the transformation.
+**For abrupt changes, not for trends: `method = "SUPW"`**
+
+`"SUPW"` (Serinaldi and Kilsby, 2016) is the prewhitening to use before
+Pettitt's test in
+[`changepoint_test()`](https://olive-r.github.io/sptrends/reference/changepoint_test.md),
+not before
+[`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md).
+The other four methods preserve a linear trend; this one preserves a
+change in level. In every valid cell:
+
+1.  Pettitt's statistic locates the possible change.
+
+2.  `rho` and the step at that position are estimated together, by OLS
+    regression of each value on the previous one and the step. This
+    matters because a real change also makes consecutive values similar:
+    estimated alone, `rho` would include part of the change.
+
+3.  `rho`, underestimated in short series, is corrected for bias,
+    `(n * rho + 2) / (n - 4)`, and limited to 0.99 in absolute value.
+
+4.  The series becomes `(Y_t - rho * Y_(t-1)) / (1 - rho)`, without its
+    first time step. The change is still in it. The division, absent
+    from the original paper, keeps the level and the size of the change
+    in the units of the data, and does not alter Pettitt's test.
+
+What distinguishes `"SUPW"` is step 2: the change and the serial
+correlation are estimated at the same time, so that one is not taken for
+the other.
+
+**Use only one prewhitening method.** `"SUPW"` is already a complete
+prewhitening: do not apply it to a series prewhitened by another method,
+nor another method after it. The correlation would be removed twice, and
+its estimate would no longer be valid. This function gives a warning in
+both cases, recognised by the layer names. Choose one method, then test
+the change and, finally, apply
+[`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md).
+
+Where the change is much larger than the variability of the series,
+`rho` is somewhat underestimated. Where `rho` reaches its limit, the
+size of the change is not reliable, because of the division by
+`1 - rho`.
+
+It requires equally spaced time steps. It assumes at most one change and
+no gradual trend: it does not prevent a trend from being reported as a
+change.
+
+**Classical prewhitening**
+
+It is deliberately not provided because filtering the observed series
+directly can remove or attenuate part of the trend and reduce the power
+of the subsequent test. The four procedures for trends explicitly
+preserve or restore the trend, or otherwise correct the transformation.
 
 **How it works**
 
@@ -430,8 +495,8 @@ expensive as the number of time points increases.
 
 **Statistical assumptions**
 
-All four methods assume an AR(1) noise process (no higher orders) and an
-approximately linear trend.
+All the methods assume an AR(1) noise process (no higher orders), and
+the four methods for trends, an approximately linear trend.
 
 **Limitations**
 
@@ -462,8 +527,13 @@ follows the published positive-autocorrelation rule.
 Automated tests compare the transformed series and diagnostics with
 hand-calculated references, verify method-specific gates and first-year
 retention, exercise constant/invalid series and boundary cases, and
-require identical sequential and parallel results. Yue-Pilon trend-free
-prewhitening is additionally compared with
+require identical sequential and parallel results. The regression of
+`SUPW` is compared with
+[`stats::lm()`](https://rdrr.io/r/stats/lm.html), and the complete
+sequence with
+[`trend::pettitt.test()`](https://rdrr.io/pkg/trend/man/pettitt.test.html);
+no other R package was found with the whole procedure. Yue-Pilon
+trend-free prewhitening is additionally compared with
 [`modifiedmk::tfpwmk()`](https://rdrr.io/pkg/modifiedmk/man/tfpwmk.html)
 for the quantities both implementations define identically. See
 [`?sptrends`](https://olive-r.github.io/sptrends/reference/sptrends-package.md)
@@ -534,6 +604,13 @@ Primary method reference (`method = "VCTFPW"`):
   Prewhitening Method for Trend Detection in Autocorrelated Data.
   Journal of Hydrologic Engineering, 20(12), 04015033.
   [doi:10.1061/(ASCE)HE.1943-5584.0001234](https://doi.org/10.1061/%28ASCE%29HE.1943-5584.0001234)
+
+Primary method reference (`method = "SUPW"`):
+
+- Serinaldi, F. and Kilsby, C.G. (2016) The importance of prewhitening
+  in change point analysis under persistence. Stochastic Environmental
+  Research and Risk Assessment, 30(2), 763-777.
+  [doi:10.1007/s00477-015-1041-5](https://doi.org/10.1007/s00477-015-1041-5)
 
 `VCTFPW`'s own implementation here was adapted from the logic of (not
 copied verbatim from – see "Implementation notes" above for this
@@ -641,7 +718,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.41 s
+#> >> [read_ordered_stack()] elapsed: 1.76 s
 
 # Remove serial autocorrelation before testing for a trend -- only
 # cells that actually show relevant autocorrelation are modified;
@@ -674,5 +751,11 @@ terra::nlyr(result_yp$series)
 terra::plot(result_yp$diagnostics$Beta_TheilSen,
             main = "Preserved Theil-Sen slope (Yue-Pilon)")
 
+
+# Before a change-point test, not a trend test.
+result_supw <- prewhiten(r, method = "SUPW", report = FALSE,
+                         verbose = FALSE)
+change <- changepoint_test(result_supw$series, t = 1983:2023,
+                           report = FALSE, verbose = FALSE)
 # }
 ```
