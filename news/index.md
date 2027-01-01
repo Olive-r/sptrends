@@ -1,5 +1,45 @@
 # Changelog
 
+## sptrends 1.7.1
+
+Simulation and benchmarking only. Trend, slope and FDR results
+unchanged.
+
+### Corrections
+
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  `"block"`, `"square"`, `"rectangle"` and `"ellipse"` are now exactly
+  centred on grids with even dimensions, and keep their number of cells
+  when rotated. In those cases, the same seed gives different data than
+  in 1.7.0.
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  negative values in `custom_mask` now give a negative trend; they were
+  treated as positive.
+- [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  `DomainCells`, `TrueNulls`, `Pi0` and `SignalProportion` now describe
+  the cells actually scored.
+- [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  `verbose = FALSE` no longer prints messages.
+- [`compare_detections()`](https://olive-r.github.io/sptrends/reference/compare_detections.md)
+  and
+  [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md):
+  rasters with different extent, rows or columns are now rejected.
+- [`compare_detections()`](https://olive-r.github.io/sptrends/reference/compare_detections.md):
+  `GlobalPower` is `NA`, not 0, when there is no true signal.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+  benchmark accepts `ylim`, `main`, `xlab`, `ylab` and `col`.
+
+### Improvements
+
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md)
+  warns about options without effect, `spatial_rho = 1` in Gaussian and
+  exponential models, signal lost through the default `trend_fraction`,
+  and regions cut by the border.
+  [`benchmark_methods()`](https://olive-r.github.io/sptrends/reference/benchmark_methods.md)
+  shows each warning once.
+- [`sim_trend_stack()`](https://olive-r.github.io/sptrends/reference/sim_trend_stack.md):
+  faster, with identical results.
+
 ## sptrends 1.7.0
 
 ### New features

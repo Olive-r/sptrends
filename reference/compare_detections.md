@@ -114,7 +114,8 @@ compare_detections(
   Optional logical vector/raster selecting one common evaluation domain
   for every method. Missing and `FALSE` cells are not scored.
   Method-specific masks are rejected because methods must be compared
-  against the same cells and the same ground truth.
+  against the same cells and the same ground truth. All rasters supplied
+  must share the same extent, rows and columns.
 
 - verbose:
 
@@ -151,7 +152,8 @@ calls nothing significant, or `MCC` when any confusion-matrix margin is
 zero) are returned as `NA`, not `NaN` or `0`. `FieldPower`,
 `GlobalPower`, and `WithinImagePower` distinguish, respectively, whether
 any cell was rejected, whether at least one true signal cell was
-detected, and the fraction of true signal cells detected.
+detected, and the fraction of true signal cells detected. The last two
+are `NA` when there is no true signal to detect.
 
 **When `replicates = TRUE`**: a data frame with one row per method:
 `Method`, `n_replicates`, and `<column>_mean`/`<column>_sd` for every
@@ -299,7 +301,7 @@ Other validation functions:
 # data has no equivalent "true" answer to compare a detection against.
 # \donttest{
 sim <- sim_trend_stack(nrow = 15, ncol = 15, n_time = 15, seed = 1)
-#> >> [sim_trend_stack()] elapsed: 0.12 s
+#> >> [sim_trend_stack()] elapsed: 0.08 s
 
 # Two variants of the same test: classic Mann-Kendall (no
 # neighbourhood averaging) vs. the Contextual version.
@@ -339,16 +341,16 @@ for (s in 1:10) {
                                 CMK = cmk_s$stats$p <= 0.05)
   truths_list[[s]] <- sim_s$true_slope
 }
-#> >> [sim_trend_stack()] elapsed: 0.11 s
-#> >> [sim_trend_stack()] elapsed: 0.09 s
-#> >> [sim_trend_stack()] elapsed: 0.09 s
-#> >> [sim_trend_stack()] elapsed: 0.27 s
-#> >> [sim_trend_stack()] elapsed: 0.08 s
 #> >> [sim_trend_stack()] elapsed: 0.06 s
-#> >> [sim_trend_stack()] elapsed: 0.08 s
-#> >> [sim_trend_stack()] elapsed: 0.08 s
-#> >> [sim_trend_stack()] elapsed: 0.08 s
+#> >> [sim_trend_stack()] elapsed: 0.05 s
 #> >> [sim_trend_stack()] elapsed: 0.10 s
+#> >> [sim_trend_stack()] elapsed: 0.06 s
+#> >> [sim_trend_stack()] elapsed: 0.07 s
+#> >> [sim_trend_stack()] elapsed: 0.06 s
+#> >> [sim_trend_stack()] elapsed: 0.05 s
+#> >> [sim_trend_stack()] elapsed: 0.06 s
+#> >> [sim_trend_stack()] elapsed: 0.07 s
+#> >> [sim_trend_stack()] elapsed: 0.04 s
 compare_detections(detections_list, truths_list, replicates = TRUE,
                    verbose = FALSE)
 #>   Method n_replicates TP_mean     TP_sd FP_mean    FP_sd TN_mean    TN_sd

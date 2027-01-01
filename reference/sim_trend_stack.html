@@ -35,7 +35,7 @@ prose."><meta property="og:image" content="https://olive-r.github.io/sptrends/lo
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,7 +204,9 @@ the cost of more computation.</p></dd>
 assigned to focal-smoothed noise; this is not a target Moran's I. For
 Gaussian and exponential covariance models, the adjacent-cell
 correlation of the latent Gaussian field. It must be positive for these
-formal models. It is ignored by the independent and Matérn models.</p></dd>
+formal models. It is ignored by the independent and Matérn models. With
+the Gaussian and exponential models, the default <code>1</code> gives every cell
+the same noise: choose a value below 1.</p></dd>
 
 
 <dt id="arg-spatial-model">spatial_model<a class="anchor" aria-label="anchor" href="#arg-spatial-model"></a></dt>
@@ -215,11 +217,13 @@ model simulated by circulant embedding and FFT.</p></dd>
 
 
 <dt id="arg-spatial-range">spatial_range<a class="anchor" aria-label="anchor" href="#arg-spatial-range"></a></dt>
-<dd><p>Positive covariance scale for the Matérn model.</p></dd>
+<dd><p>Positive covariance scale for the Matérn model. It
+has no effect on the other models.</p></dd>
 
 
 <dt id="arg-spatial-smoothness">spatial_smoothness<a class="anchor" aria-label="anchor" href="#arg-spatial-smoothness"></a></dt>
-<dd><p>Positive Matérn smoothness parameter.</p></dd>
+<dd><p>Positive Matérn smoothness parameter. It has no
+effect on the other models.</p></dd>
 
 
 <dt id="arg-signal-size">signal_size<a class="anchor" aria-label="anchor" href="#arg-signal-size"></a></dt>
@@ -232,9 +236,9 @@ regions. Defaults to half the raster in each dimension for <code>"block"</code>
 
 <dt id="arg-signal-location">signal_location<a class="anchor" aria-label="anchor" href="#arg-signal-location"></a></dt>
 <dd><p><code>"centre"</code> or <code>"random"</code>; location of an exact
-geometric signal region (<code>"block"</code>, <code>"square"</code>, <code>"rectangle"</code>,
-<code>"ellipse"</code> or <code>"custom"</code>). Has no effect on <code>"radial"</code> or <code>"gradient"</code>,
-which are not exact geometric regions.</p></dd>
+geometric signal region (<code>"block"</code>, <code>"square"</code>, <code>"rectangle"</code> or
+<code>"ellipse"</code>). Has no effect on <code>"radial"</code> or <code>"gradient"</code>, which are not
+exact geometric regions, or on <code>"custom"</code>, whose mask sets the location.</p></dd>
 
 
 <dt id="arg-signal-angle">signal_angle<a class="anchor" aria-label="anchor" href="#arg-signal-angle"></a></dt>
@@ -248,7 +252,9 @@ which are not exact geometric regions.</p></dd>
 
 <dt id="arg-custom-mask">custom_mask<a class="anchor" aria-label="anchor" href="#arg-custom-mask"></a></dt>
 <dd><p>Logical/numeric matrix, vector, or single-layer
-<code>SpatRaster</code> defining the signal when <code>trend_shape = "custom"</code>.</p></dd>
+<code>SpatRaster</code> defining the signal when <code>trend_shape = "custom"</code>. Cells
+different from zero have a trend of size <code>trend_strength</code>; negative
+values reverse its direction.</p></dd>
 
 
 <dt id="arg-constant-block">constant_block<a class="anchor" aria-label="anchor" href="#arg-constant-block"></a></dt>
@@ -430,6 +436,16 @@ Among the blocks that do keep a trend, a random 10% have their sign
 flipped as a whole block, so the field is not purely "everything
 increases" even within the trending region, while still keeping each
 flipped patch spatially coherent.</p>
+<p>The exact shapes (<code>"square"</code>, <code>"rectangle"</code>, <code>"ellipse"</code> and <code>"custom"</code>)
+are never flipped, but <code>trend_fraction &lt; 1</code> still removes blocks from
+them: use <code>trend_fraction = 1</code> to keep the whole region.</p>
+<p><strong>How the trend is generated – exact signal regions</strong></p>
+<p>Centred regions are placed at the exact centre of the raster, also when
+it has an even number of rows or columns. A region with an odd height or
+width cannot be exactly centred on an even dimension; squares, rectangles
+and blocks are then half a cell off. Rotating a region keeps its number
+of cells. With <code>signal_location = "random"</code>, a region placed near the
+border is cut by it.</p>
 <p><strong>How spatial autocorrelation is generated – the idea</strong></p>
 <p>For formal benchmarking, choose <code>spatial_model = "gaussian"</code>,
 <code>"exponential"</code>, or <code>"matern"</code>. Independent stationary fields are drawn
@@ -534,7 +550,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="co"># 12x12 grid. terra::global(..., "range") shows the true slope's</span></span></span>
 <span class="r-in"><span><span class="co"># minimum and maximum across all cells.</span></span></span>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">12</span>, n_time <span class="op">=</span> <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.11 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.06 s</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">true_slope</span>, <span class="st">"range"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -544,7 +560,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="co"># A complete null field: every true slope is exactly zero.</span></span></span>
 <span class="r-in"><span><span class="va">sim_null</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">12</span>, n_time <span class="op">=</span> <span class="fl">8</span>,</span></span>
 <span class="r-in"><span>                             trend_fraction <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.06 s</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">sim_null</span><span class="op">$</span><span class="va">true_slope</span>, <span class="st">"range"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            min max</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> true_slope   0   0</span>
@@ -554,7 +570,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="va">sim_break</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">12</span>, n_time <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>                              trend_fraction <span class="op">=</span> <span class="fl">0</span>, break_type <span class="op">=</span> <span class="st">"mean"</span>,</span></span>
 <span class="r-in"><span>                              break_fraction <span class="op">=</span> <span class="fl">0.3</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.09 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
 <span class="r-in"><span><span class="va">sim_break</span><span class="op">$</span><span class="va">break_time</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">sim_break</span><span class="op">$</span><span class="va">true_break</span>, <span class="st">"sum"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -572,7 +588,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">20</span>, ncol <span class="op">=</span> <span class="fl">20</span>, n_time <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                       smooth_radius <span class="op">=</span> <span class="fl">3</span>, spatial_rho <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                       seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">series</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.05 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.10 s</span>
 <span class="r-in"><span><span class="fu"><a href="spatial_autocorrelation.html">spatial_autocorrelation</a></span><span class="op">(</span><span class="va">r0</span>, nperm <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>                         report <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">statistic</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.07156812</span>
@@ -585,7 +601,7 @@ covariance matrix. <em>SIAM Journal on Scientific Computing</em>, 18(4),
 <span class="r-in"><span><span class="co"># standard deviation -- for comparing a rank-based method against OLS.</span></span></span>
 <span class="r-in"><span><span class="va">sim_heavy</span> <span class="op">&lt;-</span> <span class="fu">sim_trend_stack</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">10</span>, ncol <span class="op">=</span> <span class="fl">10</span>, n_time <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>                              noise_dist <span class="op">=</span> <span class="st">"t"</span>, t_df <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.09 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.04 s</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">sim_heavy</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10</span>
 <span class="r-in"><span></span></span>

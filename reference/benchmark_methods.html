@@ -13,7 +13,7 @@ simulated realisations and truth fields."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,7 +148,10 @@ it.</p></dd>
 including explicit scenario factors, known-truth composition, elapsed
 time and stage-appropriate accuracy metrics. It has classes
 <code>"sptrends_benchmark"</code> and <code>"sptrends"</code>, providing unified
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and scenario-performance <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</p>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and scenario-performance <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.
+<code>DomainCells</code>, <code>TrueNulls</code>, <code>Pi0</code> and <code>SignalProportion</code> describe the
+cells actually scored, without those the methods left missing; with a
+custom <code>evaluator</code>, the cells inside <code>evaluation_mask</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -223,12 +226,10 @@ it does not imply that every method compared by future users is equivalent.</p>
 <span class="r-in"><span>                              trend_fraction <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">benchmark_methods</span><span class="op">(</span><span class="va">scenarios</span>, <span class="va">methods</span>, n_replicates <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>                            seed <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [compare_detections()] elapsed: 0.02 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [compare_detections()] elapsed: 0.02 s</span>
 <span class="r-in"><span><span class="va">result</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;sptrends benchmark&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Stage: trend_test | scenarios: 1 | methods: 1 | replicates: 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Rows: 2 | elapsed method time: 0.060 s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rows: 2 | elapsed method time: 0.100 s</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

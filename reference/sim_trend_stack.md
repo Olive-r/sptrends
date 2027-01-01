@@ -127,7 +127,9 @@ sim_trend_stack(
   focal-smoothed noise; this is not a target Moran's I. For Gaussian and
   exponential covariance models, the adjacent-cell correlation of the
   latent Gaussian field. It must be positive for these formal models. It
-  is ignored by the independent and Matérn models.
+  is ignored by the independent and Matérn models. With the Gaussian and
+  exponential models, the default `1` gives every cell the same noise:
+  choose a value below 1.
 
 - spatial_model:
 
@@ -138,11 +140,13 @@ sim_trend_stack(
 
 - spatial_range:
 
-  Positive covariance scale for the Matérn model.
+  Positive covariance scale for the Matérn model. It has no effect on
+  the other models.
 
 - spatial_smoothness:
 
-  Positive Matérn smoothness parameter.
+  Positive Matérn smoothness parameter. It has no effect on the other
+  models.
 
 - signal_size:
 
@@ -155,9 +159,9 @@ sim_trend_stack(
 - signal_location:
 
   `"centre"` or `"random"`; location of an exact geometric signal region
-  (`"block"`, `"square"`, `"rectangle"`, `"ellipse"` or `"custom"`). Has
-  no effect on `"radial"` or `"gradient"`, which are not exact geometric
-  regions.
+  (`"block"`, `"square"`, `"rectangle"` or `"ellipse"`). Has no effect
+  on `"radial"` or `"gradient"`, which are not exact geometric regions,
+  or on `"custom"`, whose mask sets the location.
 
 - signal_angle:
 
@@ -171,7 +175,9 @@ sim_trend_stack(
 - custom_mask:
 
   Logical/numeric matrix, vector, or single-layer `SpatRaster` defining
-  the signal when `trend_shape = "custom"`.
+  the signal when `trend_shape = "custom"`. Cells different from zero
+  have a trend of size `trend_strength`; negative values reverse its
+  direction.
 
 - constant_block:
 
@@ -383,6 +389,19 @@ whole block, so the field is not purely "everything increases" even
 within the trending region, while still keeping each flipped patch
 spatially coherent.
 
+The exact shapes (`"square"`, `"rectangle"`, `"ellipse"` and `"custom"`)
+are never flipped, but `trend_fraction < 1` still removes blocks from
+them: use `trend_fraction = 1` to keep the whole region.
+
+**How the trend is generated – exact signal regions**
+
+Centred regions are placed at the exact centre of the raster, also when
+it has an even number of rows or columns. A region with an odd height or
+width cannot be exactly centred on an even dimension; squares,
+rectangles and blocks are then half a cell off. Rotating a region keeps
+its number of cells. With `signal_location = "random"`, a region placed
+near the border is cut by it.
+
 **How spatial autocorrelation is generated – the idea**
 
 For formal benchmarking, choose `spatial_model = "gaussian"`,
@@ -511,7 +530,7 @@ Other example data functions:
 # 12x12 grid. terra::global(..., "range") shows the true slope's
 # minimum and maximum across all cells.
 sim <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 8, seed = 42)
-#> >> [sim_trend_stack()] elapsed: 0.11 s
+#> >> [sim_trend_stack()] elapsed: 0.06 s
 terra::nlyr(sim$series)
 #> [1] 8
 terra::global(sim$true_slope, "range", na.rm = TRUE)
@@ -521,7 +540,7 @@ terra::global(sim$true_slope, "range", na.rm = TRUE)
 # A complete null field: every true slope is exactly zero.
 sim_null <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 8,
                              trend_fraction = 0, seed = 1)
-#> >> [sim_trend_stack()] elapsed: 0.08 s
+#> >> [sim_trend_stack()] elapsed: 0.06 s
 terra::global(sim_null$true_slope, "range", na.rm = TRUE)
 #>            min max
 #> true_slope   0   0
@@ -531,7 +550,7 @@ terra::global(sim_null$true_slope, "range", na.rm = TRUE)
 sim_break <- sim_trend_stack(nrow = 12, ncol = 12, n_time = 10,
                               trend_fraction = 0, break_type = "mean",
                               break_fraction = 0.3, seed = 2)
-#> >> [sim_trend_stack()] elapsed: 0.09 s
+#> >> [sim_trend_stack()] elapsed: 0.08 s
 sim_break$break_time
 #> [1] 5
 terra::global(sim_break$true_break, "sum", na.rm = TRUE)
@@ -549,7 +568,7 @@ r0 <- sim_trend_stack(nrow = 20, ncol = 20, n_time = 1,
 r1 <- sim_trend_stack(nrow = 20, ncol = 20, n_time = 1,
                        smooth_radius = 3, spatial_rho = 1,
                        seed = 1)$series[[1]]
-#> >> [sim_trend_stack()] elapsed: 0.05 s
+#> >> [sim_trend_stack()] elapsed: 0.10 s
 spatial_autocorrelation(r0, nperm = 99, seed = 1, verbose = FALSE,
                          report = FALSE)$statistic
 #> [1] 0.07156812
@@ -562,7 +581,7 @@ spatial_autocorrelation(r1, nperm = 99, seed = 1, verbose = FALSE,
 # standard deviation -- for comparing a rank-based method against OLS.
 sim_heavy <- sim_trend_stack(nrow = 10, ncol = 10, n_time = 10,
                               noise_dist = "t", t_df = 3, seed = 1)
-#> >> [sim_trend_stack()] elapsed: 0.09 s
+#> >> [sim_trend_stack()] elapsed: 0.04 s
 terra::nlyr(sim_heavy$series)
 #> [1] 10
 ```

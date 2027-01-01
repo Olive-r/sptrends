@@ -100,6 +100,9 @@ stage-appropriate accuracy metrics. It has classes
 [`summary()`](https://rdrr.io/r/base/summary.html), and
 scenario-performance
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+`DomainCells`, `TrueNulls`, `Pi0` and `SignalProportion` describe the
+cells actually scored, without those the methods left missing; with a
+custom `evaluator`, the cells inside `evaluation_mask`.
 
 ## Details
 
@@ -186,10 +189,8 @@ scenarios <- list(null = list(nrow = 6, ncol = 6, n_time = 8,
                               trend_fraction = 0))
 result <- benchmark_methods(scenarios, methods, n_replicates = 2,
                             seed = 1, verbose = FALSE)
-#> >> [compare_detections()] elapsed: 0.02 s
-#> >> [compare_detections()] elapsed: 0.02 s
 result
 #> <sptrends benchmark>
 #> Stage: trend_test | scenarios: 1 | methods: 1 | replicates: 2
-#> Rows: 2 | elapsed method time: 0.060 s
+#> Rows: 2 | elapsed method time: 0.100 s
 ```

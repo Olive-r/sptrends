@@ -476,7 +476,7 @@ ndvi <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE)
 #>              41            2022 VHP_SMN_annual_ndvi_2022.tif
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.32 s
+#> >> [read_ordered_stack()] elapsed: 0.49 s
 mei <- read.csv(example_data("mei_v2/mei_v2_annual.csv"))
 enso <- association_test(mei$mei, ndvi, method = "pearson",
                          t = mei$year, lag = 1, detrend = TRUE,

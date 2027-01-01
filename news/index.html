@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,34 @@
       <small>Source: <a href="https://github.com/Olive-r/sptrends/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.7.1" id="sptrends-171">sptrends 1.7.1<a class="anchor" aria-label="anchor" href="#sptrends-171"></a></h2>
+<p>Simulation and benchmarking only. Trend, slope and FDR results unchanged.</p>
+<div class="section level3">
+<h3 id="corrections-1-7-1">Corrections<a class="anchor" aria-label="anchor" href="#corrections-1-7-1"></a></h3>
+<ul><li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: <code>"block"</code>, <code>"square"</code>, <code>"rectangle"</code> and <code>"ellipse"</code> are now exactly centred on grids with even dimensions, and keep their number of cells when rotated. In those cases, the same seed gives different data than in 1.7.0.</li>
+<li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: negative values in <code>custom_mask</code> now give a negative trend; they were treated as positive.</li>
+<li>
+<code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: <code>DomainCells</code>, <code>TrueNulls</code>, <code>Pi0</code> and <code>SignalProportion</code> now describe the cells actually scored.</li>
+<li>
+<code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: <code>verbose = FALSE</code> no longer prints messages.</li>
+<li>
+<code><a href="../reference/compare_detections.html">compare_detections()</a></code> and <code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code>: rasters with different extent, rows or columns are now rejected.</li>
+<li>
+<code><a href="../reference/compare_detections.html">compare_detections()</a></code>: <code>GlobalPower</code> is <code>NA</code>, not 0, when there is no true signal.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a benchmark accepts <code>ylim</code>, <code>main</code>, <code>xlab</code>, <code>ylab</code> and <code>col</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-1-7-1">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-7-1"></a></h3>
+<ul><li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code> warns about options without effect, <code>spatial_rho = 1</code> in Gaussian and exponential models, signal lost through the default <code>trend_fraction</code>, and regions cut by the border. <code><a href="../reference/benchmark_methods.html">benchmark_methods()</a></code> shows each warning once.</li>
+<li>
+<code><a href="../reference/sim_trend_stack.html">sim_trend_stack()</a></code>: faster, with identical results.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.0" id="sptrends-170">sptrends 1.7.0<a class="anchor" aria-label="anchor" href="#sptrends-170"></a></h2>
 <div class="section level3">
