@@ -77,8 +77,9 @@
 #' quick start, or `vignette("b-prewhitening")`,
 #' `vignette("c-trend-test")`,
 #' `vignette("d-slope-estimation")`,
-#' `vignette("e-fdr-correction")`, and
-#' `vignette("g-workflow-trends")` for concise introductory guides.
+#' `vignette("e-fdr-correction")`,
+#' `vignette("g-workflow-trends")`, and
+#' `vignette("h-association-test")` for concise introductory guides.
 #' `workflow_rta()`
 #' runs its own,
 #' shorter three-step workflow the same way:
@@ -92,7 +93,8 @@
 #' [read_ordered_stack()]/[read_netcdf_stack()],
 #' [trend_test()] (with its own
 #' `print()`/`summary()`/`plot()` -- see [print.sptrends()]),
-#' [fdr_correction()] (with its own
+#' [association_test()] (the equivalent step for two variables, not part of
+#' TST or RTA), [fdr_correction()] (with its own
 #' `print()`/`summary()`/`plot()` -- see [print.sptrends()]),
 #' [workflow_tst()] (which
 #' chains preprocessing, the previous two, and [slope_estimator()]) and
@@ -184,6 +186,8 @@
 #' only where they calculate the same estimand:
 #'
 #' - classic Mann-Kendall against `Kendall` and `trend`;
+#' - association tests against `stats::cor.test()`, `stats::lm()` and
+#'   `Kendall`;
 #' - CMK against its published RAMK equations and the open-source
 #'   `ConMK` implementation;
 #' - regional score aggregation against `rkt`, without requiring its

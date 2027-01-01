@@ -1254,7 +1254,7 @@ trend_summary <- function(trend, alpha = c(0.1, 0.05, 0.01), path = NULL,
   if (verbose) {
     message(sprintf(
       paste0("At alpha=%.2g -- increase: %d (%.1f%%) | decrease: %d (%.1f%%) ",
-             "| no change: %d (%.1f%%)"),
+             "| not significant: %d (%.1f%%)"),
       a_ref, n_inc, 100 * n_inc / n_tot, n_dec, 100 * n_dec / n_tot,
       n_ns, 100 * n_ns / n_tot))
   }
@@ -1492,7 +1492,8 @@ trend_maps <- function(trend, alpha = 0.05,
     plot_dir_map <- function() {
       .safe_categorical_plot(cls, values = c(-1, 0, 1),
                               colours = c("#1f77b4", "#D9D9D9", "#d62728"),
-                              labels = c("Decrease", "No change", "Increase"),
+                              labels = c("Decrease", "Not significant",
+                                         "Increase"),
                               main = sprintf(
                                 paste0("Direction of significant change ",
                                      "(alpha=%.2f, uncorrected)"),

@@ -18,6 +18,12 @@
 #' is also the motivating application of the True Significant Trends
 #' workflow itself -- see the primary reference in `?workflow_tst`.
 #'
+#' A second, very small file accompanies it for [association_test()]:
+#' `"mei_v2/mei_v2_annual.csv"`, annual means of the Multivariate ENSO
+#' Index Version 2 (MEI.v2, NOAA Physical Sciences Laboratory) for the same
+#' years, 1982-2023. Positive values indicate El Niño; negative values, La
+#' Niña. See `example_data("mei_v2/Readme.txt")` for its provenance.
+#'
 #' **Function type:** **Support function** -- locates package example
 #' files; it performs no statistical analysis.
 #'
@@ -109,6 +115,9 @@
 #' NOAA Center for Satellite Applications and Research (STAR). Blended
 #' Vegetation Health Product (Blended-VHP).
 #' \url{https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/vh_ftp.php}
+#'
+#' NOAA Physical Sciences Laboratory (PSL). Multivariate ENSO Index
+#' Version 2 (MEI.v2). \url{https://psl.noaa.gov/enso/mei/}
 #' @family example data functions
 #' @export
 example_data <- function(path = NULL) {

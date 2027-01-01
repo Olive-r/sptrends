@@ -12,15 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
                       fig.width = 6, fig.height = 4.5)
 ```
 
-```{r setup, include = FALSE}
+```{r setup}
 library(sptrends)
-r <- terra::rast(
-  sort(list.files(
-    example_data("vhp_ndvi"),
-    pattern = "\\.tif$",
-    full.names = TRUE
-  ))
-)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
 ```
 
 ## Why this matters

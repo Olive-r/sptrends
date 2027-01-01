@@ -13,7 +13,7 @@ message: >-
   cite the component methods actually used.
 type: software
 title: "sptrends: Statistical Inference for Spatiotemporal Trends in Gridded Data"
-version: 1.6.6
+version: 1.7.0
 doi: 10.5281/zenodo.21822842
 license: GPL-3.0-or-later
 authors:

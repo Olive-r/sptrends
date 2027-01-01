@@ -6,11 +6,11 @@
   readLines(path, warn = FALSE)
 }
 
-test_that("six introductory vignettes share the teaching architecture", {
+test_that("introductory vignettes share the teaching architecture", {
   files <- c(
     "a-getting-started.Rmd", "b-prewhitening.Rmd", "c-trend-test.Rmd",
     "d-slope-estimation.Rmd", "e-fdr-correction.Rmd",
-    "g-workflow-trends.Rmd"
+    "h-association-test.Rmd", "g-workflow-trends.Rmd"
   )
   headings <- c(
     "## Why this matters", "## Basic workflow",
@@ -82,6 +82,7 @@ test_that("local spatial autocorrelation retains its public API", {
 })
 
 .public_help_topics <- c(
+  "association_test",
   "benchmark_methods", "benchmark_summary", "compare_detections",
   "compute_anomalies",
   "example_data",
@@ -93,20 +94,25 @@ test_that("local spatial autocorrelation retains its public API", {
   "print.sptrends", "summary.sptrends", "plot.sptrends"
 )
 
-.rd_for_alias <- function(alias) {
-  database <- tools::Rd_db("sptrends")
-  matches <- vapply(database, function(topic) {
-    text <- paste(as.character(topic), collapse = "")
-    grepl(paste0("\\alias{", alias, "}"), text, fixed = TRUE)
-  }, logical(1))
-  if (sum(matches) != 1L) {
-    stop("Expected exactly one help topic for alias: ", alias)
+# The text of every help topic, read once: reading the help database again
+# for each topic took most of the running time of this file.
+.rd_cache <- new.env(parent = emptyenv())
+.rd_texts <- function() {
+  if (is.null(.rd_cache$texts)) {
+    .rd_cache$texts <- vapply(tools::Rd_db("sptrends"), function(topic) {
+      paste(as.character(topic), collapse = "")
+    }, character(1))
   }
-  database[[which(matches)]]
+  .rd_cache$texts
 }
 
 .rd_text <- function(alias) {
-  paste(as.character(.rd_for_alias(alias)), collapse = "")
+  texts <- .rd_texts()
+  matches <- grepl(paste0("\\alias{", alias, "}"), texts, fixed = TRUE)
+  if (sum(matches) != 1L) {
+    stop("Expected exactly one help topic for alias: ", alias)
+  }
+  texts[[which(matches)]]
 }
 
 test_that("public help follows the common documentation architecture", {
@@ -138,9 +144,7 @@ test_that("public help follows the common documentation architecture", {
 })
 
 test_that("Function type is never rendered as a late custom section", {
-  database <- tools::Rd_db("sptrends")
-  for (topic in database) {
-    text <- paste(as.character(topic), collapse = "")
+  for (text in .rd_texts()) {
     expect_false(grepl("\\section{Function type}", text, fixed = TRUE))
   }
 })

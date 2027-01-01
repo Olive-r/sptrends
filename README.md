@@ -119,6 +119,8 @@ or BY control.
 - `prewhiten()` — serial-correlation treatment, trend-preserving.
 - `trend_test()` — CMK with configurable odd neighbourhoods (3 by 3 by
   default), MK, OLS and modified MK.
+- `association_test()` — temporal association between two variables
+  (Pearson, Spearman, Kendall), with lag and optional trend removal.
 - `slope_estimator()` — Theil-Sen, OLS and Siegel repeated median.
 - `fdr_correction()` — BH, adaptive BKY and BY.
 - `spatial_autocorrelation()` — permutation-based spatial diagnostics.
@@ -137,7 +139,7 @@ representative dimensions before processing very large datasets.
 The function help pages describe assumptions, alternatives, computational
 trade-offs, references and method-specific quality assurance. The vignettes
 provide concise guides to preprocessing, trend tests, slope estimation, FDR
-correction and complete workflows:
+correction, association between variables and complete workflows:
 
 ```r
 browseVignettes("sptrends")
@@ -145,9 +147,9 @@ browseVignettes("sptrends")
 
 ## Quality assurance
 
-The 1.6.6 local check completed in under 10 minutes with 0 errors,
-0 warnings and 0 notes. See `cran-comments.md` for the current
-validation status, including coverage and win-builder. The 19
+The 1.7.0 local check completed with 0 errors, 0 warnings and 0 notes.
+See `cran-comments.md` for the current validation status, including
+coverage and win-builder. The 20
 parallel-execution tests remain optional to keep routine checks within
 CRAN's time limit. Website building is a separate step. Style,
 spelling and link integrity are checked periodically with `lintr`,

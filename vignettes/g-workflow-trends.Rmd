@@ -12,15 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
                       fig.width = 6, fig.height = 4.5)
 ```
 
-```{r setup, include = FALSE}
+```{r setup}
 library(sptrends)
-r <- terra::rast(
-  sort(list.files(
-    example_data("vhp_ndvi"),
-    pattern = "\\.tif$",
-    full.names = TRUE
-  ))
-)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
 ```
 
 ## Why this matters
@@ -45,9 +40,9 @@ challenges above.
 
 `workflow_trends()` coordinates the selected stages and returns one
 `sptrends` object compatible with `print()`, `summary()` and `plot()`.
-Unlike TST itself, it is fully configurable: any stage can be swapped for
-an alternative method or omitted, to match the analysis the user actually
-needs -- so not every configuration it can build should be called TST.
+Unlike TST itself, it is configurable: the method of every stage can be
+changed, and every stage except the trend test can be omitted, with
+`prewhiten_method = "none"`, `slope_method = NULL` or `fdr_method = NULL` -- so not every configuration it can build should be called TST.
 
 ## Basic workflow
 

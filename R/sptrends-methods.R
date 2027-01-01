@@ -15,7 +15,7 @@
 #' A quick, one-line-per-detail overview of any classed object this
 #' package returns -- `workflow_tst()`, `workflow_rta()`,
 #' [workflow_trends()],
-#' [trend_test()], [slope_estimator()],
+#' [trend_test()], [association_test()], [slope_estimator()],
 #' [prewhiten()], and [fdr_correction()] all return an object
 #' with `"sptrends"` as (one of) its classes, and `print()`,
 #' [summary.sptrends()], and [plot.sptrends()] all work the same way
@@ -47,12 +47,12 @@
 #'
 #' @param x An object of class `"sptrends"` (also one of `"tst"`,
 #'   `"rta"`, `"workflow_trends"`, `"trend_test"`, `"slope"`,
-#'   `"prewhiten"`, `"fdr"`,
+#'   `"association_test"`, `"prewhiten"`, `"fdr"`,
 #'   `"spatial_autocorrelation"`, `"compare_detections"`,
 #'   `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
 #'   `"sptrends_benchmark"`),
 #'   from [workflow_tst()], [workflow_rta()], [workflow_trends()],
-#'   [trend_test()],
+#'   [trend_test()], [association_test()],
 #'   [slope_estimator()], [prewhiten()], [fdr_correction()],
 #'   [spatial_autocorrelation()], [compare_detections()],
 #'   [sim_trend_stack()], [simulation_design()], or [benchmark_methods()].
@@ -74,6 +74,11 @@
 #' conventional alpha=0.05 threshold, uncorrected.
 #' **Trend estimation: `"slope"`.**
 #' How many cells have a valid slope, and its range.
+#' **Association: `"association_test"`.**
+#' Method, lag and interval; cells tested and cells significant at `alpha`,
+#' uncorrected, followed by the route to [fdr_correction()]. Two vectors
+#' show the single result instead. Notes on shared trend and
+#' autocorrelation appear when they apply.
 #' **Diagnostic: `"prewhiten"`.**
 #' How many cells were prewhitened, out of how many valid cells.
 #' **Diagnostic: `"fdr"`.**
@@ -127,12 +132,12 @@ print.sptrends <- function(x, ...) {
 #'
 #' @param object An object of class `"sptrends"` (also one of `"tst"`,
 #'   `"rta"`, `"workflow_trends"`, `"trend_test"`, `"slope"`,
-#'   `"prewhiten"`, `"fdr"`,
+#'   `"association_test"`, `"prewhiten"`, `"fdr"`,
 #'   `"spatial_autocorrelation"`, `"compare_detections"`,
 #'   `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
 #'   `"sptrends_benchmark"`),
 #'   from [workflow_tst()], [workflow_rta()], [workflow_trends()],
-#'   [trend_test()],
+#'   [trend_test()], [association_test()],
 #'   [slope_estimator()], [prewhiten()], [fdr_correction()],
 #'   [spatial_autocorrelation()], [compare_detections()],
 #'   [sim_trend_stack()], [simulation_design()], or [benchmark_methods()].
@@ -158,6 +163,10 @@ print.sptrends <- function(x, ...) {
 #' **Trend estimation: `"slope"`.**
 #' Valid cells, range, median, mean, and the increasing/decreasing/flat
 #' breakdown; calls `slope_summary()` internally.
+#' **Association: `"association_test"`.**
+#' The `print()` overview plus valid pairs, range of the coefficient,
+#' diagnostics and a table of positive and negative uncorrected
+#' significant cells for each value of `alpha`.
 #' **Diagnostic: `"prewhiten"`.**
 #' Valid cells, cells prewhitened, mean rho among them, and median
 #' Durbin-Watson; calls `prewhiten_summary()` internally.
@@ -213,12 +222,12 @@ summary.sptrends <- function(object, ...) {
 #'
 #' @param x An object of class `"sptrends"` (also one of `"tst"`,
 #'   `"rta"`, `"workflow_trends"`, `"trend_test"`, `"slope"`,
-#'   `"prewhiten"`, `"fdr"`,
+#'   `"association_test"`, `"prewhiten"`, `"fdr"`,
 #'   `"spatial_autocorrelation"`, `"compare_detections"`,
 #'   `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
 #'   `"sptrends_benchmark"`),
 #'   from [workflow_tst()], [workflow_rta()], [workflow_trends()],
-#'   [trend_test()],
+#'   [trend_test()], [association_test()],
 #'   [slope_estimator()], [prewhiten()], [fdr_correction()],
 #'   [spatial_autocorrelation()], [compare_detections()],
 #'   [sim_trend_stack()], [simulation_design()], or [benchmark_methods()].
@@ -230,7 +239,7 @@ summary.sptrends <- function(object, ...) {
 #'   maps of trend, slope, prewhitening, FDR and workflow results.
 #' @param palette `NULL` (default, blue-white-red) or a vector of at least
 #'   two colours, from negative to positive, for the maps centred on zero:
-#'   slope and trend statistic. For vegetation indices, for example,
+#'   slope, trend statistic and association. For vegetation indices, for example,
 #'   `c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")`.
 #' @return `x`, invisibly.
 #' @section Methodological details:
@@ -352,6 +361,14 @@ summary.sptrends <- function(object, ...) {
 #' **Trend estimation: `"slope"`.**
 #' Draws the zero-centred diverging slope map; no `which` argument (only
 #' one view exists for this class).
+#' **Association: `"association_test"`.**
+#' `which`: `"maps"` (default), the coefficient, p-value, significance and
+#' direction maps, or a subset through `panels = c("estimate", "pvalue",
+#' "significance", "direction")`; `"histograms"`, histograms of the
+#' coefficient and p-value. All of them are **uncorrected**: apply
+#' [fdr_correction()] and plot its result before reporting significant
+#' cells. `alpha` defaults to the value used in the test. Two vectors have
+#' no map.
 #' **Diagnostic: `"prewhiten"`.**
 #' `which`: `"maps"` (default), the four diagnostic maps; `"histograms"`,
 #' the two diagnostic histograms.
@@ -396,7 +413,7 @@ summary.sptrends <- function(object, ...) {
 #' r <- read_ordered_stack(example_data("vhp_ndvi"))
 #' result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 #'
-#' # Default map: direction of change (greening/browning/no change),
+#' # Default map: direction of change (greening/browning/not significant),
 #' # masked by FDR-BKY significance -- cells with grey are not
 #' # significant, so they are left out of the coloured pattern.
 #' plot(result)

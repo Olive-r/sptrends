@@ -40,6 +40,12 @@ object. NDVI trend analysis (vegetation "greening" and "browning")
 is also the motivating application of the True Significant Trends
 workflow itself -- see the primary reference in \code{?workflow_tst}.
 
+A second, very small file accompanies it for \code{\link[=association_test]{association_test()}}:
+\code{"mei_v2/mei_v2_annual.csv"}, annual means of the Multivariate ENSO
+Index Version 2 (MEI.v2, NOAA Physical Sciences Laboratory) for the same
+years, 1982-2023. Positive values indicate El Niño; negative values, La
+Niña. See \code{example_data("mei_v2/Readme.txt")} for its provenance.
+
 \strong{Function type:} \strong{Support function} -- locates package example
 files; it performs no statistical analysis.
 }
@@ -125,6 +131,9 @@ terra::plot(r[[1]], col = rev(grDevices::hcl.colors(50, "Greens 3")))
 NOAA Center for Satellite Applications and Research (STAR). Blended
 Vegetation Health Product (Blended-VHP).
 \url{https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/vh_ftp.php}
+
+NOAA Physical Sciences Laboratory (PSL). Multivariate ENSO Index
+Version 2 (MEI.v2). \url{https://psl.noaa.gov/enso/mei/}
 }
 \seealso{
 Other example data functions:

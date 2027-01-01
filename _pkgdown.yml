@@ -62,6 +62,7 @@ reference:
     respective help pages.
   contents:
   - trend_test
+  - association_test
   - prepare_cmk_neighbourhood
   - slope_estimator
   - fdr_correction
@@ -118,3 +119,4 @@ articles:
   - d-slope-estimation
   - e-fdr-correction
   - g-workflow-trends
+  - h-association-test

@@ -12,15 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
                       fig.width = 6, fig.height = 4.5)
 ```
 
-```{r setup, include = FALSE}
+```{r setup}
 library(sptrends)
-r <- terra::rast(
-  sort(list.files(
-    example_data("vhp_ndvi"),
-    pattern = "\\.tif$",
-    full.names = TRUE
-  ))
-)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
 ```
 
 ## Why this matters
@@ -38,7 +33,10 @@ reached statistical significance.
 
 Trend magnitude describes how rapidly a variable changes over time. In
 `sptrends`, it is quantified through slope estimation and expressed in the
-units of the input variable per unit of time. `slope_estimator()` estimates one
+units of the input variable per unit of time. That unit is set by `t`: by
+default it is one time step (`t = 1, 2, 3...`), even if the raster has dates,
+so the slope is per year only when the layers are annual or `t` is given in
+years. `slope_estimator()` estimates one
 temporal slope for each valid raster cell and returns a raster representing the
 rate of change across the study area. Theil-Sen (`TS`) ([Theil,
 1950](https://doi.org/10.1007/978-94-011-2546-8_20); [Sen,
@@ -49,8 +47,9 @@ computational efficiency and resistance to outliers.
 ## Basic workflow
 
 The example below applies the recommended Theil-Sen estimator to the complete
-annual NDVI raster series at its original spatial resolution. The map shows raw
-slope estimates without filtering by statistical significance.
+annual NDVI raster series, at the 100 km resolution of the example data (the
+original NOAA product is finer). Here `t` contains years, so slopes are in NDVI
+units per year. The map shows raw slope estimates without filtering by statistical significance.
 
 ```{r theil-sen-map, fig.alt = "Global map of raw Theil-Sen NDVI slopes"}
 years <- 1982:2023

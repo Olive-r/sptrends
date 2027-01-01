@@ -85,8 +85,9 @@ Run them one at a time, or all together with \code{\link[=workflow_tst]{workflow
 quick start, or \code{vignette("b-prewhitening")},
 \code{vignette("c-trend-test")},
 \code{vignette("d-slope-estimation")},
-\code{vignette("e-fdr-correction")}, and
-\code{vignette("g-workflow-trends")} for concise introductory guides.
+\code{vignette("e-fdr-correction")},
+\code{vignette("g-workflow-trends")}, and
+\code{vignette("h-association-test")} for concise introductory guides.
 \code{workflow_rta()}
 runs its own,
 shorter three-step workflow the same way:
@@ -102,7 +103,8 @@ type", but as an index:
 \code{\link[=read_ordered_stack]{read_ordered_stack()}}/\code{\link[=read_netcdf_stack]{read_netcdf_stack()}},
 \code{\link[=trend_test]{trend_test()}} (with its own
 \code{print()}/\code{summary()}/\code{plot()} -- see \code{\link[=print.sptrends]{print.sptrends()}}),
-\code{\link[=fdr_correction]{fdr_correction()}} (with its own
+\code{\link[=association_test]{association_test()}} (the equivalent step for two variables, not part of
+TST or RTA), \code{\link[=fdr_correction]{fdr_correction()}} (with its own
 \code{print()}/\code{summary()}/\code{plot()} -- see \code{\link[=print.sptrends]{print.sptrends()}}),
 \code{\link[=workflow_tst]{workflow_tst()}} (which
 chains preprocessing, the previous two, and \code{\link[=slope_estimator]{slope_estimator()}}) and
@@ -196,6 +198,8 @@ of this protocol.
 only where they calculate the same estimand:
 \itemize{
 \item classic Mann-Kendall against \code{Kendall} and \code{trend};
+\item association tests against \code{stats::cor.test()}, \code{stats::lm()} and
+\code{Kendall};
 \item CMK against its published RAMK equations and the open-source
 \code{ConMK} implementation;
 \item regional score aggregation against \code{rkt}, without requiring its

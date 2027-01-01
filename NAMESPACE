@@ -3,6 +3,7 @@
 S3method(plot,sptrends)
 S3method(print,sptrends)
 S3method(summary,sptrends)
+export(association_test)
 export(benchmark_methods)
 export(benchmark_summary)
 export(compare_detections)

@@ -25,7 +25,8 @@ problem. Because these challenges interact to affect statistical inference,
 sptrends keeps the main analytical stages explicit and separate:
 serial-correlation assessment and treatment, trend testing, slope estimation
 and multiple-testing correction. These stages may be used independently or
-combined within complete analytical workflows.
+combined within complete analytical workflows. `association_test()` extends the
+same approach to two variables, such as vegetation and a climate index.
 
 This is not simply a sequence of steps assembled for convenience. True
 Significant Trends (TST), introduced by [Gutiérrez-Hernández and García
@@ -153,6 +154,7 @@ box.
 | How large is the change? | [Slope-estimation vignette](d-slope-estimation.html) |
 | Which findings survive multiple testing? | [Multiple-testing vignette](e-fdr-correction.html) |
 | How do I combine the stages? | [Trend-workflows vignette](g-workflow-trends.html) |
+| Is the variable related to another one? | [Association vignette](h-association-test.html) |
 
 ## Common mistakes
 

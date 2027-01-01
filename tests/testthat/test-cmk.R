@@ -51,6 +51,8 @@ test_that("trend_summary's reference alpha is 0.05, not the strictest value, wit
   # default alpha = c(0.1, 0.05, 0.01) -- the printed reference message
   # must use 0.05, not min(alpha) = 0.01 (regression test for a real bug).
   expect_message(trend_summary(trend$stats), "At alpha=0\\.05")
+  # Not detecting a trend does not show that there is none.
+  expect_message(trend_summary(trend$stats), "not significant: [0-9]+")
 })
 
 test_that(".reference_alpha falls back to the strictest value when 0.05 is absent", {

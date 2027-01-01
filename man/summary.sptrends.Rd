@@ -9,12 +9,12 @@
 \arguments{
 \item{object}{An object of class \code{"sptrends"} (also one of \code{"tst"},
 \code{"rta"}, \code{"workflow_trends"}, \code{"trend_test"}, \code{"slope"},
-\code{"prewhiten"}, \code{"fdr"},
+\code{"association_test"}, \code{"prewhiten"}, \code{"fdr"},
 \code{"spatial_autocorrelation"}, \code{"compare_detections"},
 \code{"sptrends_simulation"}, \code{"sptrends_simulation_design"}, or
 \code{"sptrends_benchmark"}),
 from \code{\link[=workflow_tst]{workflow_tst()}}, \code{\link[=workflow_rta]{workflow_rta()}}, \code{\link[=workflow_trends]{workflow_trends()}},
-\code{\link[=trend_test]{trend_test()}},
+\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}},
 \code{\link[=slope_estimator]{slope_estimator()}}, \code{\link[=prewhiten]{prewhiten()}}, \code{\link[=fdr_correction]{fdr_correction()}},
 \code{\link[=spatial_autocorrelation]{spatial_autocorrelation()}}, \code{\link[=compare_detections]{compare_detections()}},
 \code{\link[=sim_trend_stack]{sim_trend_stack()}}, \code{\link[=simulation_design]{simulation_design()}}, or \code{\link[=benchmark_methods]{benchmark_methods()}}.}
@@ -61,6 +61,10 @@ alpha levels; calls \code{trend_summary()} internally.
 \strong{Trend estimation: \code{"slope"}.}
 Valid cells, range, median, mean, and the increasing/decreasing/flat
 breakdown; calls \code{slope_summary()} internally.
+\strong{Association: \code{"association_test"}.}
+The \code{print()} overview plus valid pairs, range of the coefficient,
+diagnostics and a table of positive and negative uncorrected
+significant cells for each value of \code{alpha}.
 \strong{Diagnostic: \code{"prewhiten"}.}
 Valid cells, cells prewhitened, mean rho among them, and median
 Durbin-Watson; calls \code{prewhiten_summary()} internally.

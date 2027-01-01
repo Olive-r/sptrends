@@ -9,12 +9,12 @@
 \arguments{
 \item{x}{An object of class \code{"sptrends"} (also one of \code{"tst"},
 \code{"rta"}, \code{"workflow_trends"}, \code{"trend_test"}, \code{"slope"},
-\code{"prewhiten"}, \code{"fdr"},
+\code{"association_test"}, \code{"prewhiten"}, \code{"fdr"},
 \code{"spatial_autocorrelation"}, \code{"compare_detections"},
 \code{"sptrends_simulation"}, \code{"sptrends_simulation_design"}, or
 \code{"sptrends_benchmark"}),
 from \code{\link[=workflow_tst]{workflow_tst()}}, \code{\link[=workflow_rta]{workflow_rta()}}, \code{\link[=workflow_trends]{workflow_trends()}},
-\code{\link[=trend_test]{trend_test()}},
+\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}},
 \code{\link[=slope_estimator]{slope_estimator()}}, \code{\link[=prewhiten]{prewhiten()}}, \code{\link[=fdr_correction]{fdr_correction()}},
 \code{\link[=spatial_autocorrelation]{spatial_autocorrelation()}}, \code{\link[=compare_detections]{compare_detections()}},
 \code{\link[=sim_trend_stack]{sim_trend_stack()}}, \code{\link[=simulation_design]{simulation_design()}}, or \code{\link[=benchmark_methods]{benchmark_methods()}}.}
@@ -29,7 +29,7 @@ maps of trend, slope, prewhitening, FDR and workflow results.}
 
 \item{palette}{\code{NULL} (default, blue-white-red) or a vector of at least
 two colours, from negative to positive, for the maps centred on zero:
-slope and trend statistic. For vegetation indices, for example,
+slope, trend statistic and association. For vegetation indices, for example,
 \code{c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")}.}
 }
 \value{
@@ -173,6 +173,13 @@ correction (see \code{\link[=fdr_correction]{fdr_correction()}} and the \code{"f
 \strong{Trend estimation: \code{"slope"}.}
 Draws the zero-centred diverging slope map; no \code{which} argument (only
 one view exists for this class).
+\strong{Association: \code{"association_test"}.}
+\code{which}: \code{"maps"} (default), the coefficient, p-value, significance and
+direction maps, or a subset through \code{panels = c("estimate", "pvalue", "significance", "direction")}; \code{"histograms"}, histograms of the
+coefficient and p-value. All of them are \strong{uncorrected}: apply
+\code{\link[=fdr_correction]{fdr_correction()}} and plot its result before reporting significant
+cells. \code{alpha} defaults to the value used in the test. Two vectors have
+no map.
 \strong{Diagnostic: \code{"prewhiten"}.}
 \code{which}: \code{"maps"} (default), the four diagnostic maps; \code{"histograms"},
 the two diagnostic histograms.
@@ -216,7 +223,7 @@ their admissible range from zero to one.
 r <- read_ordered_stack(example_data("vhp_ndvi"))
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 
-# Default map: direction of change (greening/browning/no change),
+# Default map: direction of change (greening/browning/not significant),
 # masked by FDR-BKY significance -- cells with grey are not
 # significant, so they are left out of the coloured pattern.
 plot(result)

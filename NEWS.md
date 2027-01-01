@@ -10,6 +10,24 @@ It has since grown into a general framework for robust statistical
 inference of trends in gridded time series, of which TST is now one
 of several implemented workflows -- see `vignette("g-workflow-trends")`.
 
+# sptrends 1.7.0
+
+## New features
+
+- `association_test()`: temporal association between two variables (raster
+  or vector); Pearson, Spearman and Kendall, with `lag` and optional
+  `detrend`. p-values uncorrected: use `fdr_correction()`.
+- New vignette: association between two variables.
+- Example data: annual MEI.v2 index, 1982-2023.
+
+## Improvements
+
+- `trend_test()`: cells without a significant trend are labelled "Not
+  significant" instead of "No change". Results unchanged.
+- Vignettes: data loading is now shown, so examples can be copied.
+- Vignettes: clarified FDR assumptions, CMK p-values, slope units and which
+  stages of `workflow_trends()` can be omitted.
+
 # sptrends 1.6.6
 
 ## Improvements

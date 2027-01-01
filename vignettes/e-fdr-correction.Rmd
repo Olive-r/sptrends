@@ -12,15 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
                       fig.width = 6, fig.height = 4.5)
 ```
 
-```{r setup, include = FALSE}
+```{r setup}
 library(sptrends)
-r <- terra::rast(
-  sort(list.files(
-    example_data("vhp_ndvi"),
-    pattern = "\\.tif$",
-    full.names = TRUE
-  ))
-)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
 ```
 
 ## Why this matters
@@ -194,12 +189,12 @@ analyst.
 BH ([Benjamini and Hochberg, 1995](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x))
 and BKY ([Benjamini, Krieger and Yekutieli,
 2006](https://doi.org/10.1093/biomet/93.3.491)) assume that the trend
-tests are independent or positively dependent. Positive spatial dependence
-is often expected in gridded environmental data because neighbouring cells
-tend to share similar conditions, but it should be examined rather than
-assumed.
-`spatial_autocorrelation()` can be used to assess whether the spatial pattern
-is consistent with positive dependence. BH and BKY are the recommended
+tests are independent or positively dependent. Positive spatial dependence, as
+indicated by a positive Moran's *I* (see `spatial_autocorrelation()`), is the
+usual situation in gridded data. BH and BKY kept the FDR below its target in
+simulations under this kind of dependence, even when it was strong.
+
+BH and BKY are the recommended
 procedures: BH provides a standard and reliable starting point ([Gutiérrez-Hernández
 and García, 2025c](https://doi.org/10.1080/2150704X.2025.2478664)), whereas BKY is
 particularly attractive when its adaptive estimation is expected to increase

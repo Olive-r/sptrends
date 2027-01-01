@@ -13,8 +13,10 @@ package is unavailable.
 | Repeated-median slope | direct Siegel repeated-median formula | `test-rm-slope.R` |
 | TFPW-Y | `modifiedmk::tfpwmk()` | `test-external-validation.R` |
 | MMK | equations and source behaviour of `modifiedmk` | `test-mmk.R` |
+| Association tests | `stats::cor.test()`, `stats::lm()` and `Kendall::Kendall()`; false positives in `association_false_positives.R` | `test-association-test.R`, `inst/validation/` |
 | BH and BY | `stats::p.adjust()` | FDR test files |
 | BKY | published two-stage step-up equations | FDR test files |
+| FDR under spatial dependence | 240,000 simulated maps with known true effects | `fdr_spatial_dependence.R` |
 | Spatial covariance simulation | analytical covariance plus `fields::Matern()` | `test-simulation-formal.R` |
 | Detection, FDR and FWER metrics | hand-calculated confusion matrices and replicate experiments | `test-validation.R` |
 | Complete simulation cycle | 33-control external run; 1,000 fields per spatial model and paired `Kendall` MK benchmarks | `SIMULATION_CYCLE_0.96.3.md` |
