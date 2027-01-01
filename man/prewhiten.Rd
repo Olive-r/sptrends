@@ -6,7 +6,7 @@
 \usage{
 prewhiten(
   x,
-  method = c("TFPW_WS", "TFPW_Y", "TFPW_Z", "VCTFPW"),
+  method = c("TFPW_WS", "TFPW_Y", "TFPW_Z", "VCTFPW", "SUPW"),
   t,
   dw_low = 1.4,
   dw_high = 2.6,
@@ -26,7 +26,7 @@ Cells with a missing or non-finite value in any layer are excluded;
 their number is reported when \code{verbose = TRUE}.}
 
 \item{method}{Which prewhitening method to use, sharing one
-interface between four related procedures (see "Methodological
+interface between five related procedures (see "Methodological
 details" below for the full comparison and citations).
 
 \code{"TFPW_WS"} (default; TFPW-WS, also seen as "Wang-Swail
@@ -88,6 +88,15 @@ the gate retain their original series.
 simpler trend-free methods -- their own reduced variance biases
 the slope and its significance -- at the cost of a
 substantially more involved procedure.
+}
+
+\code{"SUPW"} (prewhitening by simultaneous estimation):
+\itemize{
+\item \strong{Description}: Serinaldi and Kilsby (2016), for Pettitt's test in
+\code{\link[=changepoint_test]{changepoint_test()}}. Not for trends.
+\item \strong{Characteristics}: estimates \code{rho} and an abrupt change together;
+every valid cell is processed. Requires at least 10 layers.
+\item \strong{Advantage}: the change is not taken for serial correlation.
 }
 
 \strong{Comparison}: \code{TFPW_WS} uses a Durbin-Watson gate, \code{TFPW_Z}
@@ -174,7 +183,10 @@ valid cell enters the same iterative transformation used by
 \code{TFPW_WS}, but without the Durbin-Watson gate. For
 \code{method = "VCTFPW"}: the same number of layers as \code{x};
 significantly autocorrelated cells contain the published VCTFPW
-transformation and other valid cells remain unchanged.}
+transformation and other valid cells remain unchanged. For
+\code{method = "SUPW"}: \strong{one fewer layer than \code{x}}, as in \code{TFPW_Y}, with
+every valid cell prewhitened and its change in level preserved; layer
+names get a \code{"_SUPW_prewhitened"} suffix.}
 \item{diagnostics}{A \code{SpatRaster}. For \code{method = "TFPW_WS"}:
 4 layers, \code{DW_initial}, \code{Rho}, \code{Modified} (0/1), and \code{Clamped}
 (0/1) -- \code{Clamped} is \code{1} for a gated cell whose iterative
@@ -215,14 +227,18 @@ and \code{Clamped} retain the meanings described above.
 For \code{method = "VCTFPW"}: 3 layers, \code{Rho} (lag-1
 autocorrelation of the detrended series), \code{Beta_corrected}, and
 \code{Modified} (0/1, indicating whether the 95\% autocorrelation gate
-was crossed).}
+was crossed).
+For \code{method = "SUPW"}: 2 layers, \code{Rho} (corrected for bias) and
+\code{Changepoint} (the last time before the possible change, in the units
+of \code{t}; it does not indicate significance).}
 \item{method}{The selected method, recorded as one of \code{"TFPW_WS"},
-\code{"TFPW_Y"}, \code{"TFPW_Z"}, or \code{"VCTFPW"}.}
+\code{"TFPW_Y"}, \code{"TFPW_Z"}, \code{"VCTFPW"}, or \code{"SUPW"}.}
 }
 \description{
 Removes temporal (serial) autocorrelation from each cell's time
 series while preserving its linear trend, using one of four published
-methods (see the \code{method} argument below for the choice). The
+methods (see the \code{method} argument below for the choice). A fifth one,
+\code{"SUPW"}, preserves an abrupt change instead, for \code{\link[=changepoint_test]{changepoint_test()}}. The
 default, \code{"TFPW_WS"}: for each cell, fit an OLS trend, compute
 the Durbin-Watson statistic of the residuals, and -- \strong{only} for
 cells where DW indicates relevant serial autocorrelation --
@@ -297,11 +313,49 @@ Mann-Kendall-family trend test to avoid inflating its false
 positive rate.
 }
 
-Classical prewhitening is deliberately not provided as a fifth
-method because filtering the observed series directly can remove or
-attenuate part of the trend and reduce the power of the subsequent
-test. The four implemented procedures explicitly preserve or restore
-the trend, or otherwise correct the transformation.
+\strong{For abrupt changes, not for trends: \code{method = "SUPW"}}
+
+\code{"SUPW"} (Serinaldi and Kilsby, 2016) is the prewhitening to use before
+Pettitt's test in \code{\link[=changepoint_test]{changepoint_test()}}, not before \code{\link[=trend_test]{trend_test()}}. The
+other four methods preserve a linear trend; this one preserves a change in
+level. In every valid cell:
+\enumerate{
+\item Pettitt's statistic locates the possible change.
+\item \code{rho} and the step at that position are estimated together, by OLS
+regression of each value on the previous one and the step. This matters
+because a real change also makes consecutive values similar: estimated
+alone, \code{rho} would include part of the change.
+\item \code{rho}, underestimated in short series, is corrected for bias,
+\code{(n * rho + 2) / (n - 4)}, and limited to 0.99 in absolute value.
+\item The series becomes \code{(Y_t - rho * Y_(t-1)) / (1 - rho)}, without its
+first time step. The change is still in it. The division, absent from
+the original paper, keeps the level and the size of the change in the
+units of the data, and does not alter Pettitt's test.
+}
+
+What distinguishes \code{"SUPW"} is step 2: the change and the serial correlation
+are estimated at the same time, so that one is not taken for the other.
+
+\strong{Use only one prewhitening method.} \code{"SUPW"} is already a complete
+prewhitening: do not apply it to a series prewhitened by another method, nor
+another method after it. The correlation would be removed twice, and its
+estimate would no longer be valid. This function gives a warning in both
+cases, recognised by the layer names. Choose one method, then test the
+change and, finally, apply \code{\link[=fdr_correction]{fdr_correction()}}.
+
+Where the change is much larger than the variability of the series, \code{rho}
+is somewhat underestimated. Where \code{rho} reaches its limit, the size of the
+change is not reliable, because of the division by \code{1 - rho}.
+
+It requires equally spaced time steps. It assumes at most one change and no
+gradual trend: it does not prevent a trend from being reported as a change.
+
+\strong{Classical prewhitening}
+
+It is deliberately not provided because filtering the observed series
+directly can remove or attenuate part of the trend and reduce the power of
+the subsequent test. The four procedures for trends explicitly preserve or
+restore the trend, or otherwise correct the transformation.
 
 \strong{How it works}
 
@@ -398,8 +452,8 @@ become more expensive as the number of time points increases.
 
 \strong{Statistical assumptions}
 
-All four methods assume an AR(1) noise process (no higher orders)
-and an approximately linear trend.
+All the methods assume an AR(1) noise process (no higher orders), and the
+four methods for trends, an approximately linear trend.
 
 \strong{Limitations}
 
@@ -432,10 +486,13 @@ Automated tests compare the transformed series and diagnostics with
 hand-calculated references, verify method-specific gates and
 first-year retention, exercise constant/invalid series and boundary
 cases, and require identical sequential and parallel results.
-Yue-Pilon trend-free prewhitening is additionally compared with
-\code{modifiedmk::tfpwmk()} for the quantities both implementations define
-identically. See \code{?sptrends} for the package-wide release-check
-protocol; current check results belong only in \code{cran-comments.md}.
+The regression of \code{SUPW} is compared with \code{\link[stats:lm]{stats::lm()}}, and the complete
+sequence with \code{trend::pettitt.test()}; no other R package was found with
+the whole procedure. Yue-Pilon trend-free prewhitening is additionally
+compared with \code{modifiedmk::tfpwmk()} for the quantities both
+implementations define identically. See \code{?sptrends} for the package-wide
+release-check protocol; current check results belong only in
+\code{cran-comments.md}.
 }
 
 \examples{
@@ -464,6 +521,12 @@ result_yp <- prewhiten(r, method = "TFPW_Y", report = FALSE,
 terra::nlyr(result_yp$series)
 terra::plot(result_yp$diagnostics$Beta_TheilSen,
             main = "Preserved Theil-Sen slope (Yue-Pilon)")
+
+# Before a change-point test, not a trend test.
+result_supw <- prewhiten(r, method = "SUPW", report = FALSE,
+                         verbose = FALSE)
+change <- changepoint_test(result_supw$series, t = 1983:2023,
+                           report = FALSE, verbose = FALSE)
 }
 
 }
@@ -531,6 +594,14 @@ Primary method reference (\code{method = "VCTFPW"}):
 Correction Prewhitening Method for Trend Detection in
 Autocorrelated Data. Journal of Hydrologic Engineering, 20(12),
 04015033. \doi{10.1061/(ASCE)HE.1943-5584.0001234}
+}
+
+Primary method reference (\code{method = "SUPW"}):
+\itemize{
+\item Serinaldi, F. and Kilsby, C.G. (2016) The importance of prewhitening in
+change point analysis under persistence. Stochastic Environmental
+Research and Risk Assessment, 30(2), 763-777.
+\doi{10.1007/s00477-015-1041-5}
 }
 
 \code{VCTFPW}'s own implementation here was adapted from the logic of

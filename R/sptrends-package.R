@@ -94,7 +94,8 @@
 #' [trend_test()] (with its own
 #' `print()`/`summary()`/`plot()` -- see [print.sptrends()]),
 #' [association_test()] (the equivalent step for two variables, not part of
-#' TST or RTA), [fdr_correction()] (with its own
+#' TST or RTA), [changepoint_test()] (a change in level, not part of them
+#' either), [fdr_correction()] (with its own
 #' `print()`/`summary()`/`plot()` -- see [print.sptrends()]),
 #' [workflow_tst()] (which
 #' chains preprocessing, the previous two, and [slope_estimator()]) and

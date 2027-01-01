@@ -103,7 +103,13 @@
 #' width cannot be exactly centred on an even dimension; squares, rectangles
 #' and blocks are then half a cell off. Rotating a region keeps its number
 #' of cells. With `signal_location = "random"`, a region placed near the
-#' border is cut by it.
+#' border is cut by it, unless `signal_cells` is set.
+#'
+#' `signal_cells` fixes the exact number of cells with a trend. The region
+#' takes the closest cells to its centre, following the shape and angle
+#' requested, always inside the raster and avoiding missing cells. Combined
+#' with `signal_angle = "random"` and two values in `signal_axis_ratio`, the
+#' shape changes in every realisation while its size stays the same.
 #'
 #' **How spatial autocorrelation is generated -- the idea**
 #'
@@ -116,6 +122,30 @@
 #' horizontally or vertically adjacent cells. For Matérn fields,
 #' `spatial_range` and `spatial_smoothness` define the covariance. The
 #' `"independent"` model provides the exact zero-dependence baseline.
+#'
+#' **How spatial autocorrelation is generated -- two opposite regions**
+#'
+#' `dipole_rho` adds a dipole to a formal spatial model: the left and right
+#' halves of the raster share a common fluctuation with opposite signs. The
+#' correlation between two cells becomes `(1 - dipole_rho) * r + dipole_rho`
+#' within a half and `(1 - dipole_rho) * r - dipole_rho` between halves,
+#' where `r` is the correlation of the spatial model. With
+#' `spatial_model = "independent"` and `dipole_rho = 0.5`, it is exactly 0.5
+#' within and -0.5 between halves, the two-class design of Romano et al.
+#' (2008).
+#'
+#' **How noise is taken from real data**
+#'
+#' With `reference`, the noise is not generated but resampled from a real
+#' series, following the design of Ventura et al. (2004). The linear trend of
+#' every cell is removed, the time steps of the residuals are drawn at random
+#' with replacement, and the known trend is added. Drawing the same time step
+#' for the whole raster (`reference_sampling = "synchronous"`) keeps the
+#' spatial dependence of the data; drawing a different one for each cell
+#' (`"independent"`) removes it, so the two can be compared. Mean level,
+#' variability, grid and missing cells are those of `reference`. Resampling
+#' removes the temporal autocorrelation of the data; `ar1` introduces a known
+#' one. Time steps drawn more than once produce tied values.
 #'
 #' `spatial_model = "legacy"` retains the earlier didactic smoother.
 #' Independent noise, with standard deviation `noise_sd`, is drawn per
@@ -213,7 +243,7 @@
 #'   or `"custom"`; see "How the trend is generated -- trend field" above.
 #' @param trend_fraction Numeric in `[0, 1]`. Proportion of cells that
 #'   keep a non-zero true slope; the rest are forced to exactly `0`.
-#'   Default `0.9`. Set to `0` for a complete null field (no trend
+#'   Default `0.9`, or `1` when `signal_cells` is set. Set to `0` for a complete null field (no trend
 #'   anywhere), or `1` for a trend at every cell `trend_shape` assigns one
 #'   to.
 #' @param ar1 Numeric in `(-1, 1)`. AR(1) autocorrelation coefficient of the
@@ -271,12 +301,27 @@
 #'   exact geometric regions, or on `"custom"`, whose mask sets the location.
 #' @param signal_angle Rotation of a geometric signal region in degrees, or
 #'   `"random"` to draw a new orientation in each realisation.
-#' @param signal_axis_ratio Positive width multiplier for an ellipse.
+#' @param signal_axis_ratio Positive width multiplier for an ellipse, or two
+#'   numbers to draw a new one between them in each realisation.
+#' @param signal_cells Integer or `NULL`. Exact number of cells of a block,
+#'   square, rectangular or elliptical signal region. `signal_size` then sets
+#'   only its proportions.
 #' @param custom_mask Logical/numeric matrix, vector, or single-layer
 #'   `SpatRaster` defining the signal when `trend_shape = "custom"`. Cells
 #'   different from zero have a trend of size `trend_strength`; negative
 #'   values reverse its direction.
-#' @param constant_block Logical. If `TRUE`, sets a small block of cells to
+#' @param dipole_rho Numeric in `[0, 1)`. Correlation shared by the cells of
+#'   each half of the raster, with opposite sign between halves. Default `0`:
+#'   no dipole. Requires a formal `spatial_model`.
+#' @param reference `SpatRaster` with a real series, or `NULL`. If supplied,
+#'   its residuals replace the simulated noise and its grid, mean level and
+#'   missing cells are used; leave out `nrow` and `ncol`. Choose
+#'   `trend_strength` in the units of the data.
+#' @param reference_sampling `"synchronous"` (default) draws the same time
+#'   steps of `reference` for every cell; `"independent"` draws different ones
+#'   in each cell. Used only with `reference`.
+#' @param constant_block Logical. If `TRUE` (default, except with
+#'   `reference`), sets a small block of cells to
 #'   a constant value (zero temporal variance) to exercise degenerate-case
 #'   handling. Independent of `trend_shape = "block"` above, which is
 #'   about the *trend* pattern, not a zero-variance edge case.
@@ -342,8 +387,10 @@
 #'     `break_fraction = 0` (no cell actually got a break).}
 #'   \item{parameters}{The data-generating parameters retained with the
 #'     realisation for reproducible benchmarking.}
-#'   \item{diagnostics}{Simulation metadata, including the covariance model
-#'     and target unit-lag correlation where applicable.}
+#'   \item{diagnostics}{Simulation metadata: the covariance model, the
+#'     number of cells with a trend, the target correlation between adjacent
+#'     cells where applicable, and the correlations between adjacent cells and
+#'     between consecutive time steps actually obtained in the noise.}
 #'
 #' @examples
 #' # A small synthetic dataset with a known trend -- 8 time steps on a
@@ -388,11 +435,36 @@
 #'                               noise_dist = "t", t_df = 3, seed = 1)
 #' terra::nlyr(sim_heavy$series)
 #'
+#' # A signal of exactly 20 cells, with a new shape in each realisation.
+#' sim_cells <- sim_trend_stack(nrow = 15, ncol = 15, n_time = 8,
+#'                              trend_shape = "ellipse", signal_cells = 20,
+#'                              signal_angle = "random",
+#'                              signal_axis_ratio = c(0.4, 1), seed = 1)
+#' sim_cells$diagnostics$signal_cells
+#'
+#' # Noise taken from real data, with a known trend in 500 cells.
+#' \donttest{
+#' ndvi <- read_ordered_stack(example_data("vhp_ndvi"))
+#' sim_real <- sim_trend_stack(reference = ndvi, trend_strength = 0.002,
+#'                             trend_shape = "ellipse", signal_cells = 500,
+#'                             ar1 = 0, seed = 1)
+#' summary(sim_real)
+#' }
+#'
 #' @references
 #' Dietrich, C.R. and Newsam, G.N. (1997). Fast and exact simulation of
 #' stationary Gaussian processes through circulant embedding of the
 #' covariance matrix. *SIAM Journal on Scientific Computing*, 18(4),
 #' 1088-1107. \doi{10.1137/S1064827592240555}
+#'
+#' Romano, J.P., Shaikh, A.M. and Wolf, M. (2008). Control of the false
+#' discovery rate under dependence using the bootstrap and subsampling.
+#' *TEST*, 17(3), 417-442. \doi{10.1007/s11749-008-0126-6}
+#'
+#' Ventura, V., Paciorek, C.J. and Risbey, J.S. (2004). Controlling the
+#' proportion of falsely rejected hypotheses when conducting multiple tests
+#' with climatological data. *Journal of Climate*, 17(22), 4343-4356.
+#' \doi{10.1175/3199.1}
 #'
 #' @family example data functions
 #' @export
@@ -412,7 +484,12 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
                              signal_size = NULL,
                              signal_location = c("centre", "random"),
                              signal_angle = 0, signal_axis_ratio = 1,
+                             signal_cells = NULL,
                              custom_mask = NULL,
+                             dipole_rho = 0,
+                             reference = NULL,
+                             reference_sampling = c("synchronous",
+                                                    "independent"),
                              constant_block = TRUE,
                              break_type = c("none", "mean", "slope"),
                              break_time = NULL, break_fraction = 0.3,
@@ -425,7 +502,24 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   break_type <- match.arg(break_type)
   spatial_model <- match.arg(spatial_model)
   signal_location <- match.arg(signal_location)
+  reference_sampling <- match.arg(reference_sampling)
   default_fraction <- missing(trend_fraction)
+  reference_data <- NULL
+  if (!is.null(reference)) {
+    if (!inherits(reference, "SpatRaster") || terra::nlyr(reference) < 3L) {
+      stop("'reference' must be a SpatRaster with at least three layers.")
+    }
+    if ((!missing(nrow) && !identical(as.numeric(nrow),
+                                      as.numeric(terra::nrow(reference)))) ||
+        (!missing(ncol) && !identical(as.numeric(ncol),
+                                      as.numeric(terra::ncol(reference))))) {
+      stop("'nrow' and 'ncol' are taken from 'reference': leave them out.")
+    }
+    nrow <- terra::nrow(reference)
+    ncol <- terra::ncol(reference)
+    if (missing(n_time)) n_time <- terra::nlyr(reference)
+    if (missing(constant_block)) constant_block <- FALSE
+  }
   if (!is.numeric(nrow) || length(nrow) != 1L || is.na(nrow) ||
       !is.finite(nrow) || nrow < 1 || nrow != floor(nrow)) {
     stop("'nrow' must be one positive integer.")
@@ -492,7 +586,34 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
       !is.finite(spatial_smoothness) || spatial_smoothness <= 0) {
     stop("'spatial_smoothness' must be one positive finite number.")
   }
+  if (!is.numeric(dipole_rho) || length(dipole_rho) != 1L ||
+      !is.finite(dipole_rho) || dipole_rho < 0 || dipole_rho >= 1) {
+    stop("'dipole_rho' must be one number in [0, 1).")
+  }
+  if (dipole_rho > 0 && is.null(reference)) {
+    if (spatial_model == "legacy") {
+      stop("'dipole_rho' requires a formal 'spatial_model' (\"independent\", ",
+           "\"gaussian\", \"exponential\" or \"matern\").")
+    }
+    if (ncol < 2) stop("'dipole_rho' requires at least two columns.")
+  }
+  region_shape <- trend_shape %in% c("block", "square", "rectangle", "ellipse")
+  if (!is.null(signal_cells)) {
+    if (!is.numeric(signal_cells) || length(signal_cells) != 1L ||
+        !is.finite(signal_cells) || signal_cells < 1 ||
+        signal_cells != floor(signal_cells)) {
+      stop("'signal_cells' must be NULL or one positive integer.")
+    }
+    if (region_shape) {
+      if (default_fraction) trend_fraction <- 1
+      if (!trend_fraction %in% c(0, 1)) {
+        stop("'signal_cells' fixes the number of cells with a trend, so ",
+             "'trend_fraction' must be 1 (or 0 for no signal).")
+      }
+    }
+  }
   if (!is.null(seed)) withr::local_seed(seed)
+  if (!is.null(reference)) reference_data <- .simulation_reference(reference)
   if (is.character(signal_angle)) {
     if (length(signal_angle) != 1L || signal_angle != "random") {
       stop("Character 'signal_angle' must be 'random'.")
@@ -503,9 +624,15 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
       !is.finite(signal_angle)) {
     stop("'signal_angle' must be one finite number or 'random'.")
   }
-  if (!is.numeric(signal_axis_ratio) || length(signal_axis_ratio) != 1L ||
-      !is.finite(signal_axis_ratio) || signal_axis_ratio <= 0) {
-    stop("'signal_axis_ratio' must be one positive finite number.")
+  if (!is.numeric(signal_axis_ratio) ||
+      !length(signal_axis_ratio) %in% c(1L, 2L) ||
+      any(!is.finite(signal_axis_ratio)) || any(signal_axis_ratio <= 0)) {
+    stop("'signal_axis_ratio' must be one positive finite number, or two ",
+         "giving the limits of a random ratio.")
+  }
+  if (length(signal_axis_ratio) == 2L) {
+    signal_axis_ratio <- stats::runif(1, min(signal_axis_ratio),
+                                      max(signal_axis_ratio))
   }
   if (!is.null(signal_size) &&
       (!is.numeric(signal_size) || !length(signal_size) %in% c(1L, 2L) ||
@@ -525,7 +652,10 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
     signal_location = signal_location, signal_angle = signal_angle,
     signal_axis_ratio = signal_axis_ratio, custom_mask = custom_mask,
     break_type = break_type, break_time = break_time,
-    break_fraction = break_fraction, break_magnitude = break_magnitude)
+    break_fraction = break_fraction, break_magnitude = break_magnitude,
+    signal_cells = signal_cells, noise_sd = noise_sd,
+    dipole_rho = dipole_rho, reference = !is.null(reference),
+    reference_sampling = reference_sampling)
 
   slope <- switch(trend_shape,
     radial = {
@@ -561,7 +691,10 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   )
 
   if (trend_shape %in% c("block", "square", "rectangle", "ellipse", "custom")) {
-    if (is.null(signal_size)) {
+    if (is.null(signal_size) && !is.null(signal_cells)) {
+      # Only the proportions matter when the number of cells is fixed.
+      signal_size <- c(1, 1)
+    } else if (is.null(signal_size)) {
       # "block" keeps its own historical default (half the raster in each
       # dimension) so existing calls that never touched signal_size are
       # unaffected by this fix -- only signal_location/signal_angle/
@@ -572,9 +705,14 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
         c(max(1, round(nrow / 3)), max(1, round(ncol / 3)))
       }
     }
+    # Cells that can hold a trend: not the missing ones of the reference, nor
+    # those replaced by constant values.
+    available <- rep(TRUE, ncell_)
+    if (!is.null(reference_data)) available <- reference_data$valid
+    if (constant_block) available[rows <= 2 & cols <= 2] <- FALSE
     exact_signal <- .simulation_signal_mask(
       nrow, ncol, trend_shape, signal_size, signal_location,
-      signal_angle, signal_axis_ratio, custom_mask)
+      signal_angle, signal_axis_ratio, custom_mask, signal_cells, available)
     if (trend_shape == "custom") {
       # A signed numeric mask carries the direction of the trend.
       slope <- slope * attr(exact_signal, "sign")
@@ -644,12 +782,18 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
     }
   }
 
+  # Left and right halves of the raster, with opposite signs in a dipole.
+  pole <- ifelse(cols <= ncol / 2, 1, -1)
   noise <- matrix(0, ncell_, n_time)
   progress <- .sptrends_progress(
     n_time, "Simulating temporal layers", verbose
   )
   on.exit(.sptrends_progress_close(progress), add = TRUE)
-  if (spatial_model == "legacy") {
+  if (!is.null(reference_data)) {
+    spatial_model <- "reference"
+    noise <- .simulation_resample(reference_data, n_time, reference_sampling,
+                                  ar1, progress)
+  } else if (spatial_model == "legacy") {
     noise[, 1] <- .sim_noise(ncell_, noise_sd, noise_dist, t_df)
     .sptrends_progress_step(progress, 1L)
     if (n_time > 1) {
@@ -671,7 +815,8 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
       innovation <- .simulate_spatial_innovation(
         nrow, ncol, spatial_model, spatial_rho, spatial_range,
         spatial_smoothness, current_sd, noise_dist, t_df,
-        spectrum = spectrum)
+        spectrum = spectrum, dipole_rho = dipole_rho,
+        pole = matrix(pole, nrow, ncol, byrow = TRUE))
       innovation <- as.vector(t(innovation))
       noise[, k] <- if (k == 1L) {
         innovation
@@ -683,8 +828,12 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   }
   .sptrends_progress_close(progress)
 
-  r <- terra::rast(nrows = nrow, ncols = ncol, xmin = 0, xmax = ncol,
-                    ymin = 0, ymax = nrow)
+  r <- if (is.null(reference)) {
+    terra::rast(nrows = nrow, ncols = ncol, xmin = 0, xmax = ncol,
+                ymin = 0, ymax = nrow)
+  } else {
+    terra::rast(reference, nlyrs = 1)
+  }
 
   if (spatial_model == "legacy" && isTRUE(smooth_radius > 0) &&
       spatial_rho > 0) {
@@ -739,7 +888,10 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   }
 
   t <- seq_len(n_time)
-  X <- outer(slope, t) + noise + 10
+  level <- if (is.null(reference_data)) 10 else reference_data$level
+  X <- outer(slope, t) + noise + level
+  observed <- .simulation_observed(noise, nrow, ncol,
+                                   if (dipole_rho > 0) pole else NULL)
 
   if (any(has_break)) {
     after_break <- t > break_time_used
@@ -767,10 +919,20 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
     slope[block] <- 0
     has_break[block] <- FALSE
   }
+  if (!is.null(reference_data)) {
+    # Cells missing in the reference have neither data nor known truth.
+    X[!reference_data$valid, ] <- NA_real_
+    slope[!reference_data$valid] <- NA_real_
+    has_break[!reference_data$valid] <- NA
+  }
   # NULL specifically when no cell ends up with a break -- either
   # break_fraction rounded down to 0 active blocks, or constant_block
   # happened to remove every break-affected cell above.
-  break_time_returned <- if (any(has_break)) break_time_used else NULL
+  break_time_returned <- if (any(has_break, na.rm = TRUE)) {
+    break_time_used
+  } else {
+    NULL
+  }
 
   series <- terra::setValues(terra::rast(r, nlyrs = n_time), X)
   names(series) <- paste0("t", seq_len(n_time))
@@ -796,13 +958,20 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
     spatial_smoothness = spatial_smoothness,
     signal_size = signal_size, signal_location = signal_location,
     signal_angle = signal_angle, signal_axis_ratio = signal_axis_ratio,
-    custom_mask = custom_mask, constant_block = constant_block,
+    signal_cells = signal_cells, custom_mask = custom_mask,
+    dipole_rho = dipole_rho, reference = reference,
+    reference_sampling = reference_sampling, constant_block = constant_block,
     break_type = break_type, break_time = break_time_returned,
     break_fraction = break_fraction, break_magnitude = break_magnitude,
     seed = seed)
   diagnostics <- list(
     target_lag1_correlation = if (spatial_model %in%
-      c("gaussian", "exponential")) spatial_rho else NA_real_,
+      c("gaussian", "exponential")) {
+        (1 - dipole_rho) * spatial_rho + dipole_rho
+      } else NA_real_,
+    observed_lag1_correlation = observed$spatial,
+    observed_ar1 = observed$temporal,
+    signal_cells = sum(slope != 0, na.rm = TRUE),
     covariance_model = spatial_model,
     one_call_is_one_replicate = TRUE)
 

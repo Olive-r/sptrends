@@ -1,5 +1,24 @@
 ## Test environments
 
+* Local, 1.8.0: `R CMD check --as-cran --no-tests`, R 4.6.2 on Windows 11:
+  0 errors, 0 warnings, 1 NOTE (one example took 5.07 s while the tests
+  were running; 3.9 s on its own). Tests, run separately on the installed
+  package: 3942 passed, 0 failed, 25 skipped (parallel-execution tests, run
+  separately: 0 failed). Run before a final wording change in the help of
+  `changepoint_test()` and the addition of one test, which passes.
+  win-builder, 2027-01-01: R-release 4.6.2 and R-devel OK; R-oldrelease
+  4.5.3, 1 NOTE (ORCID URL, error 403). Not submitted to CRAN.
+* Local, 1.7.2: `R CMD check --as-cran`, R 4.6.2 on Windows 11:
+  0 errors, 0 warnings, 1 NOTE (one example took 5.98 s while other jobs
+  were running; 3.6 s on its own, and the examples check repeated without
+  that load was OK). Tests: 3830 passed, 0 failed, 22 skipped
+  (parallel-execution tests, run separately: 0 failed). Not submitted to
+  CRAN.
+* win-builder, 1.7.2: R-release (4.6.2), 0 errors, 0 warnings, 0 notes;
+  R-devel (2026-12-27 r91164), 0 errors, 0 warnings, 1 NOTE (time-out
+  from gnu.org; the URL is correct); R-oldrelease (4.5.3), 0 errors,
+  0 warnings, 1 NOTE (HTTP 403 from orcid.org to automated requests;
+  both URLs are correct).
 * Local, 1.7.1: `R CMD check --as-cran`, R 4.6.2 on Windows 11:
   0 errors, 0 warnings, 0 notes. Tests: 3718 passed, 0 failed,
   20 skipped (parallel-execution tests). Not submitted to CRAN.

@@ -369,7 +369,7 @@ fdr_bky <- function(p, q = 0.05, implementation = c("multtest", "original")) {
 #' not compute p-values itself -- it is the final inferential step of
 #' the standard sptrends workflow, applied once one raw p-value has
 #' already been obtained for every spatial cell (e.g. with
-#' [trend_test()], [association_test()] or local
+#' [trend_test()], [association_test()], [changepoint_test()] or local
 #' [spatial_autocorrelation()]), and it controls
 #' the expected false discovery rate
 #' across the complete set of simultaneous tests.
@@ -382,7 +382,7 @@ fdr_bky <- function(p, q = 0.05, implementation = c("multtest", "original")) {
 #' ```
 #' raster time series or one spatial field
 #'     |
-#' trend_test(), association_test() or
+#' trend_test(), association_test(), changepoint_test() or
 #' spatial_autocorrelation(scope = "local")
 #'     |
 #' raw *p*-values (`trend$stats$p` or `local$p`)

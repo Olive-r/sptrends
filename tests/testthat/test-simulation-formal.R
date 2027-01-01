@@ -132,8 +132,8 @@ test_that("simulation objects retain the complete generating specification", {
     "trend_fraction", "ar1", "noise_sd", "noise_dist", "t_df",
     "smooth_radius", "spatial_model", "spatial_rho", "spatial_range",
     "spatial_smoothness", "signal_size", "signal_location",
-    "signal_angle", "signal_axis_ratio", "custom_mask",
-    "constant_block", "break_type", "break_time", "break_fraction",
+    "signal_angle", "signal_axis_ratio", "signal_cells", "custom_mask",
+    "dipole_rho", "reference", "reference_sampling", "constant_block", "break_type", "break_time", "break_fraction",
     "break_magnitude", "seed")
   expect_identical(names(simulation$parameters), expected)
   expect_identical(simulation$parameters$custom_mask, mask)

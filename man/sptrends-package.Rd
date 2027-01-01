@@ -104,7 +104,8 @@ type", but as an index:
 \code{\link[=trend_test]{trend_test()}} (with its own
 \code{print()}/\code{summary()}/\code{plot()} -- see \code{\link[=print.sptrends]{print.sptrends()}}),
 \code{\link[=association_test]{association_test()}} (the equivalent step for two variables, not part of
-TST or RTA), \code{\link[=fdr_correction]{fdr_correction()}} (with its own
+TST or RTA), \code{\link[=changepoint_test]{changepoint_test()}} (a change in level, not part of them
+either), \code{\link[=fdr_correction]{fdr_correction()}} (with its own
 \code{print()}/\code{summary()}/\code{plot()} -- see \code{\link[=print.sptrends]{print.sptrends()}}),
 \code{\link[=workflow_tst]{workflow_tst()}} (which
 chains preprocessing, the previous two, and \code{\link[=slope_estimator]{slope_estimator()}}) and

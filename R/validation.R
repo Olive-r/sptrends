@@ -548,6 +548,16 @@ compare_detections <- function(detections, ground_truth,
 #' @noRd
 .check_same_grid <- function(x) {
   rasters <- Filter(function(element) inherits(element, "SpatRaster"), x)
+  # A raster without a coordinate reference system is not contradictory.
+  georeferenced <- Filter(function(element) nzchar(terra::crs(element)),
+                          rasters)
+  same_crs <- vapply(georeferenced[-1L], function(element) {
+    terra::same.crs(georeferenced[[1L]], element)
+  }, logical(1))
+  if (!all(same_crs)) {
+    stop("The rasters being compared must have the same coordinate ",
+         "reference system.", call. = FALSE)
+  }
   same <- vapply(rasters[-1L], function(element) {
     terra::compareGeom(rasters[[1L]], element, crs = FALSE,
                        stopOnError = FALSE, messages = FALSE)

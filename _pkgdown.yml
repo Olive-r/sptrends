@@ -56,13 +56,14 @@ reference:
     published workflow above is built from -- every one of them usable
     standalone, not only as a step inside `workflow_tst()`/`workflow_rta()`. Each
     function's own help page traces it back to its original
-    publication. The four raster analysis functions return classed
+    publication. The five raster analysis functions return classed
     results with `print()`/`summary()`/`plot()` methods. The vector FDR
     helpers and neighbourhood builder return lists described in their
     respective help pages.
   contents:
   - trend_test
   - association_test
+  - changepoint_test
   - prepare_cmk_neighbourhood
   - slope_estimator
   - fdr_correction

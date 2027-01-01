@@ -782,5 +782,8 @@ Remote Sensing, 18(12), 2052. \doi{10.3390/rs18122052}
 \code{\link[=slope_estimator]{slope_estimator()}} for trend magnitude, and \code{\link[=fdr_correction]{fdr_correction()}} for
 multiplicity across valid cells; \code{\link[=workflow_trends]{workflow_trends()}} combines these
 stages in one configurable workflow.
+
+Other Trend test functions:
+\code{\link[=changepoint_test]{changepoint_test()}}
 }
 \concept{Trend test functions}

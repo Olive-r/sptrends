@@ -1,4 +1,6 @@
-# FDR of BH, BKY and BY under positive spatial dependence.
+# FDR of BH, BKY and BY under positive spatial dependence. BKY is run in its
+# two versions: the default of sptrends (also that of multtest) and the one
+# in the original paper.
 # Each scenario has 10,000 maps of 60 x 60 cells. Errors are Gaussian with
 # exponential spatial correlation of the given range (in cells; 0 is
 # independence). "dipole" adds a component of opposite sign in each half of
@@ -7,7 +9,7 @@
 # Output per scenario: mean Moran's I of the errors, mean FDR, and share of
 # maps where more than 20% of the discoveries are false (all in %, except
 # Moran's I).
-# Run time: about 15 minutes. Does not need the package: the three rules are
+# Run time: about 15 minutes. Does not need the package: the four rules are
 # written here from their published definitions.
 
 n_maps <- 10000L
@@ -57,14 +59,15 @@ rejections <- function(sorted, q = 0.05) {
   bky <- if (first %in% c(0L, m)) first else {
     step_up(sorted, q / (1 + q) * m / (m - first))
   }
-  c(BH = step_up(sorted, q), BKY = bky,
+  default <- if (first == m) m else step_up(sorted, q * m / (m - first))
+  c(BH = step_up(sorted, q), BKY = default, BKY_original = bky,
     BY = step_up(sorted, q / sum(1 / seq_len(m))))
 }
 
 run_scenario <- function(dependence, share) {
   signal <- cell$x <= round(n * share)
   half <- ifelse(cell$y <= n / 2, 1, -1)
-  fdp <- matrix(0, n_maps, 3L)
+  fdp <- matrix(0, n_maps, 4L)
   i_moran <- numeric(0)
   for (k in seq_len(n_maps / 2)) {
     errors <- if (dependence == "dipole") {
@@ -83,7 +86,7 @@ run_scenario <- function(dependence, share) {
         found > 0, false[pmax(found, 1)] / pmax(found, 1), 0)
     }
   }
-  data.frame(dependence, share, method = c("BH", "BKY", "BY"),
+  data.frame(dependence, share, method = c("BH", "BKY", "BKY_original", "BY"),
              moran = round(mean(i_moran), 2),
              fdr = round(100 * colMeans(fdp), 1),
              over_20 = round(100 * colMeans(fdp > 0.2), 1))

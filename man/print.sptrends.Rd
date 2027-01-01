@@ -9,12 +9,12 @@
 \arguments{
 \item{x}{An object of class \code{"sptrends"} (also one of \code{"tst"},
 \code{"rta"}, \code{"workflow_trends"}, \code{"trend_test"}, \code{"slope"},
-\code{"association_test"}, \code{"prewhiten"}, \code{"fdr"},
+\code{"association_test"}, \code{"changepoint_test"}, \code{"prewhiten"}, \code{"fdr"},
 \code{"spatial_autocorrelation"}, \code{"compare_detections"},
 \code{"sptrends_simulation"}, \code{"sptrends_simulation_design"}, or
 \code{"sptrends_benchmark"}),
 from \code{\link[=workflow_tst]{workflow_tst()}}, \code{\link[=workflow_rta]{workflow_rta()}}, \code{\link[=workflow_trends]{workflow_trends()}},
-\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}},
+\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}}, \code{\link[=changepoint_test]{changepoint_test()}},
 \code{\link[=slope_estimator]{slope_estimator()}}, \code{\link[=prewhiten]{prewhiten()}}, \code{\link[=fdr_correction]{fdr_correction()}},
 \code{\link[=spatial_autocorrelation]{spatial_autocorrelation()}}, \code{\link[=compare_detections]{compare_detections()}},
 \code{\link[=sim_trend_stack]{sim_trend_stack()}}, \code{\link[=simulation_design]{simulation_design()}}, or \code{\link[=benchmark_methods]{benchmark_methods()}}.}
@@ -28,7 +28,8 @@ from \code{\link[=workflow_tst]{workflow_tst()}}, \code{\link[=workflow_rta]{wor
 A quick, one-line-per-detail overview of any classed object this
 package returns -- \code{workflow_tst()}, \code{workflow_rta()},
 \code{\link[=workflow_trends]{workflow_trends()}},
-\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}}, \code{\link[=slope_estimator]{slope_estimator()}},
+\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}}, \code{\link[=changepoint_test]{changepoint_test()}},
+\code{\link[=slope_estimator]{slope_estimator()}},
 \code{\link[=prewhiten]{prewhiten()}}, and \code{\link[=fdr_correction]{fdr_correction()}} all return an object
 with \code{"sptrends"} as (one of) its classes, and \code{print()},
 \code{\link[=summary.sptrends]{summary.sptrends()}}, and \code{\link[=plot.sptrends]{plot.sptrends()}} all work the same way
@@ -85,6 +86,9 @@ Method, lag and interval; cells tested and cells significant at \code{alpha},
 uncorrected, followed by the route to \code{\link[=fdr_correction]{fdr_correction()}}. Two vectors
 show the single result instead. Notes on shared trend and
 autocorrelation appear when they apply.
+\strong{Change points: \code{"changepoint_test"}.}
+The test and its trend, cells tested and cells significant at
+the conventional alpha=0.05 threshold, uncorrected.
 \strong{Diagnostic: \code{"prewhiten"}.}
 How many cells were prewhitened, out of how many valid cells.
 \strong{Diagnostic: \code{"fdr"}.}

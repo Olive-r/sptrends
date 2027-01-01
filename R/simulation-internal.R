@@ -107,9 +107,17 @@
                                          smoothness, sd, dist, df,
                                          spectrum = .simulation_spectrum(
                                            nrow, ncol, model, rho, range,
-                                           smoothness, sd = 1)) {
+                                           smoothness, sd = 1),
+                                         dipole_rho = 0, pole = NULL) {
   gaussian <- .simulate_gaussian_field(
     nrow, ncol, model, rho, range, smoothness, sd = 1, spectrum = spectrum)
+  if (dipole_rho > 0) {
+    # One value shared by the whole field, with opposite sign in each half:
+    # it adds dipole_rho to the correlation within a half and subtracts it
+    # between halves, keeping unit variance.
+    gaussian <- sqrt(1 - dipole_rho) * gaussian +
+      sqrt(dipole_rho) * stats::rnorm(1) * pole
+  }
   if (dist == "gaussian") return(sd * gaussian)
   if (df <= 2) {
     stop("'t_df' must be > 2 for the t-distribution to have finite variance.")
@@ -123,7 +131,8 @@
 #' Build an exact geometric signal mask
 #' @noRd
 .simulation_signal_mask <- function(nrow, ncol, shape, size, location,
-                                    angle, axis_ratio, custom_mask = NULL) {
+                                    angle, axis_ratio, custom_mask = NULL,
+                                    cells = NULL, available = NULL) {
   ncell <- nrow * ncol
   if (shape == "custom") {
     if (is.null(custom_mask)) {
@@ -159,11 +168,36 @@
     # dimension, so it keeps a cell as its centre.
     centre_row <- (nrow + 1) / 2
     centre_col <- (ncol + 1) / 2
-    if (height < 2) centre_row <- floor(centre_row)
-    if (width < 2) centre_col <- floor(centre_col)
+    if (is.null(cells) && height < 2) centre_row <- floor(centre_row)
+    if (is.null(cells) && width < 2) centre_col <- floor(centre_col)
   } else {
     centre_row <- sample.int(nrow, 1L)
     centre_col <- sample.int(ncol, 1L)
+  }
+
+  # Distance to the centre along the axes of the rotated region.
+  region_order <- function(row_offset, col_offset) {
+    theta <- angle * pi / 180
+    along_col <- abs(col_offset * cos(theta) + row_offset * sin(theta))
+    along_row <- abs(-col_offset * sin(theta) + row_offset * cos(theta))
+    distance <- if (shape == "ellipse") {
+      (along_row / height)^2 + (along_col / width)^2
+    } else {
+      pmax(along_row / height, along_col / width)
+    }
+    # Later keys keep each cell next to its opposite one when distances tie.
+    order(round(distance, 9), abs(row_offset), abs(col_offset),
+          abs(row_offset + col_offset))
+  }
+  if (!is.null(cells)) {
+    # Exact number of cells: the closest available ones inside the raster.
+    if (cells > sum(available)) {
+      stop("'signal_cells' is larger than the number of available cells (",
+           sum(available), ").", call. = FALSE)
+    }
+    closest <- region_order(rows - centre_row, cols - centre_col)
+    closest <- closest[available[closest]]
+    return(seq_len(ncell) %in% closest[seq_len(cells)])
   }
 
   upright <- function(rows, cols) {
@@ -190,20 +224,8 @@
   region <- upright(all_rows, all_cols)
   if (angle %% 180 != 0) {
     # Rotation keeps the number of cells: the cells closest to the centre,
-    # measured along the axes of the rotated region. Later keys keep each
-    # cell next to its opposite one when distances are tied.
-    theta <- angle * pi / 180
-    row_offset <- all_rows - centre_row
-    col_offset <- all_cols - centre_col
-    along_col <- abs(col_offset * cos(theta) + row_offset * sin(theta))
-    along_row <- abs(-col_offset * sin(theta) + row_offset * cos(theta))
-    distance <- if (shape == "ellipse") {
-      (along_row / height)^2 + (along_col / width)^2
-    } else {
-      pmax(along_row / height, along_col / width)
-    }
-    closest <- order(round(distance, 9), abs(row_offset), abs(col_offset),
-                     abs(row_offset + col_offset))
+    # measured along the axes of the rotated region.
+    closest <- region_order(all_rows - centre_row, all_cols - centre_col)
     n_cells <- sum(region)
     region[] <- FALSE
     region[closest[seq_len(n_cells)]] <- TRUE
@@ -223,7 +245,18 @@
     trend_shape, noise_dist, t_df, smooth_radius, spatial_rho, spatial_model,
     spatial_range, spatial_smoothness, signal_size, signal_location,
     signal_angle, signal_axis_ratio, custom_mask, break_type, break_time,
-    break_fraction, break_magnitude) {
+    break_fraction, break_magnitude, signal_cells = NULL, noise_sd = 1,
+    dipole_rho = 0, reference = FALSE, reference_sampling = "synchronous") {
+  if (reference) {
+    # The noise comes from the data, so nothing that shapes it applies.
+    ignored <- c(
+      noise_sd = noise_sd != 1, noise_dist = noise_dist != "gaussian",
+      spatial_model = spatial_model != "legacy", dipole_rho = dipole_rho > 0)
+    noise_dist <- "gaussian"
+    spatial_model <- "reference"
+  } else {
+    ignored <- c(reference_sampling = reference_sampling != "synchronous")
+  }
   covariance <- spatial_model %in% c("gaussian", "exponential")
   if (covariance && spatial_rho == 1) {
     warning("spatial_rho = 1 gives every cell the same noise when ",
@@ -237,11 +270,13 @@
   # Only values that differ from the default are reported, so an option the
   # user never touched is not mentioned.
   unused <- c(
+    ignored,
     spatial_range = !matern && spatial_range != 1,
     spatial_smoothness = !matern && spatial_smoothness != 0.5,
     spatial_rho = !(covariance || legacy) && !spatial_rho %in% c(0, 1),
     smooth_radius = !legacy && !smooth_radius %in% c(0, 1),
     signal_size = !region && !is.null(signal_size),
+    signal_cells = !region && !is.null(signal_cells),
     signal_location = !region && signal_location != "centre",
     signal_angle = !region && signal_angle != 0,
     signal_axis_ratio = trend_shape != "ellipse" && signal_axis_ratio != 1,
@@ -256,4 +291,71 @@
             call. = FALSE)
   }
   invisible(NULL)
+}
+
+#' Residuals of a real series around its own linear trend
+#' @noRd
+.simulation_reference <- function(reference) {
+  values <- terra::values(reference, mat = TRUE)
+  valid <- rowSums(!is.finite(values)) == 0L
+  if (!any(valid)) {
+    stop("'reference' has no cell with complete data.")
+  }
+  values[!valid, ] <- 0
+  n <- ncol(values)
+  centred_time <- seq_len(n) - (n + 1) / 2
+  level <- rowMeans(values)
+  slope <- as.vector(values %*% centred_time) / sum(centred_time^2)
+  residuals <- values - level - outer(slope, centred_time)
+  # Two degrees of freedom went into the trend line.
+  list(residuals = unname(residuals) * sqrt(n / (n - 2)),
+       level = unname(level), valid = unname(valid))
+}
+
+#' Resample the time steps of a real series
+#' @noRd
+.simulation_resample <- function(reference, n_time, sampling, ar1, progress) {
+  residuals <- reference$residuals
+  n_cells <- nrow(residuals)
+  n_source <- ncol(residuals)
+  noise <- matrix(0, n_cells, n_time)
+  for (k in seq_len(n_time)) {
+    innovation <- if (sampling == "synchronous") {
+      # The same time step in every cell keeps the spatial dependence.
+      residuals[, sample.int(n_source, 1L)]
+    } else {
+      # A different one in each cell removes it.
+      residuals[cbind(seq_len(n_cells),
+                      sample.int(n_source, n_cells, replace = TRUE))]
+    }
+    noise[, k] <- if (k == 1L) {
+      innovation
+    } else {
+      ar1 * noise[, k - 1L] + sqrt(1 - ar1^2) * innovation
+    }
+    .sptrends_progress_step(progress, k)
+  }
+  noise
+}
+
+#' Correlation between adjacent cells and time steps actually simulated
+#' @noRd
+.simulation_observed <- function(noise, nrow, ncol, pole = NULL) {
+  # The noise has zero mean by construction, so it is not centred again.
+  correlation <- function(x, y) {
+    scale <- sqrt(sum(x^2) * sum(y^2))
+    if (scale == 0) NA_real_ else sum(x * y) / scale
+  }
+  index <- matrix(seq_len(nrow * ncol), nrow, ncol, byrow = TRUE)
+  first <- c(index[, -ncol], index[-nrow, ])
+  second <- c(index[, -1L], index[-1L, ])
+  if (!is.null(pole)) {
+    same <- pole[first] == pole[second]
+    first <- first[same]
+    second <- second[same]
+  }
+  n_time <- ncol(noise)
+  list(
+    spatial = correlation(noise[first, ], noise[second, ]),
+    temporal = correlation(noise[, -n_time], noise[, -1L]))
 }

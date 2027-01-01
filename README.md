@@ -116,11 +116,14 @@ or BY control.
   temporal-order checks.
 - `compute_anomalies()` — deseasonalising, when the series has a
   known cycle.
-- `prewhiten()` — serial-correlation treatment, trend-preserving.
+- `prewhiten()` — serial-correlation treatment, trend-preserving; `SUPW`
+  preserves a change in level instead, for `changepoint_test()`.
 - `trend_test()` — CMK with configurable odd neighbourhoods (3 by 3 by
   default), MK, OLS and modified MK.
 - `association_test()` — temporal association between two variables
   (Pearson, Spearman, Kendall), with lag and optional trend removal.
+- `changepoint_test()` — one change per series (Pettitt, SNHT, Buishand and
+  CUSUM with a trend).
 - `slope_estimator()` — Theil-Sen, OLS and Siegel repeated median.
 - `fdr_correction()` — BH, adaptive BKY and BY.
 - `spatial_autocorrelation()` — permutation-based spatial diagnostics.
@@ -147,9 +150,10 @@ browseVignettes("sptrends")
 
 ## Quality assurance
 
-The 1.7.1 local check completed with 0 errors, 0 warnings and 0 notes.
+The 1.8.0 local check completed with 0 errors, 0 warnings and 1 note on
+the running time of one example, under the limit when run on its own.
 See `cran-comments.md` for the current validation status, including
-coverage and win-builder. The 20
+coverage and win-builder. The 25
 parallel-execution tests remain optional to keep routine checks within
 CRAN's time limit. Website building is a separate step. Style,
 spelling and link integrity are checked periodically with `lintr`,

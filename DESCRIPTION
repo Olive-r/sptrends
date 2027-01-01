@@ -1,6 +1,6 @@
 Package: sptrends
 Title: Statistical Inference for Spatiotemporal Trends in Gridded Data
-Version: 1.7.1
+Version: 1.8.0
 Language: en-GB
 Authors@R: c(
     person("Oliver", "Gutiérrez-Hernández", , "olivergh@uma.es", role = c("aut", "cre"),
@@ -17,7 +17,8 @@ Description: Provides a unified and reproducible framework for statistical
     multiple-testing correction. These methods may be applied independently or
     integrated within configurable analytical workflows. Temporal association
     between two variables can also be tested, cell by cell or against a single
-    series such as a climate index. Dedicated workflows
+    series such as a climate index, and a change point can be tested in every
+    cell. Dedicated workflows
     are also provided to reproduce methodologies published in the scientific
     literature: Gutiérrez-Hernández and García (2025)
     <doi:10.1016/j.rsase.2024.101377> for the True Significant Trends

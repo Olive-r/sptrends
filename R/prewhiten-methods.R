@@ -5,6 +5,10 @@
     rho <- terra::values(x$diagnostics$Rho, mat = FALSE)
     n_total <- sum(!is.na(rho))
     cat(sprintf("Prewhitened: all %d valid cells (no DW gate)\n", n_total))
+  } else if (identical(x$method, "SUPW")) {
+    cat("<Serinaldi & Kilsby (2016) prewhitening result (SUPW)>\n")
+    cat(sprintf("Prewhitened: all %d valid cells, for changepoint_test()\n",
+                sum(!is.na(terra::values(x$diagnostics$Rho)))))
   } else if (x$method %in% c("TFPW_WS", "TFPW_Z")) {
     label <- if (identical(x$method, "TFPW_Z")) {
       "<Zhang, Vincent, Hogg & Niitsoo (2000) prewhitening result>\n"
@@ -21,7 +25,7 @@
     # VCTFPW is the only remaining value match.arg() allows in
     # prewhiten() itself -- no further fallback branch is reachable
     # here, since that match.arg() call already restricts method to
-    # exactly TFPW_Y/TFPW_WS/TFPW_Z/VCTFPW before this function is
+    # exactly TFPW_Y/TFPW_WS/TFPW_Z/VCTFPW/SUPW before this function is
     # ever invoked with a genuine prewhiten() result.
     cat(paste0(
       "<Wang, Chen, Becker & Liu (2015) variance-corrected ",
@@ -42,6 +46,8 @@
 .summary_prewhiten <- function(object, ...) {
   if (identical(object$method, "TFPW_Y")) {
     .TFPW_Y_summary(object$diagnostics, ...)
+  } else if (identical(object$method, "SUPW")) {
+    .supw_summary(object$diagnostics)
   } else if (object$method %in% c("TFPW_WS", "TFPW_Z")) {
     prewhiten_summary(object$diagnostics, ...)
   } else {
@@ -69,6 +75,13 @@
       .TFPW_Y_maps(x$diagnostics)
     } else {
       .TFPW_Y_histograms(x$diagnostics)
+    }
+    invisible(x)
+  } else if (identical(x$method, "SUPW")) {
+    if (which == "maps") {
+      .supw_maps(x$diagnostics)
+    } else {
+      .supw_histograms(x$diagnostics)
     }
     invisible(x)
   } else if (x$method %in% c("TFPW_WS", "TFPW_Z")) {

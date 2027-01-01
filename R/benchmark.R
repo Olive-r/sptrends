@@ -37,6 +37,17 @@
 #' retained at replicate level so expensive experiments can be summarised or
 #' plotted without rerunning the methods.
 #'
+#' `n_cores` shares the replicates among several R processes. Every replicate
+#' has its own seeds, one for the simulation and one for the methods, so the
+#' results do not depend on the number of cores. Starting the processes takes
+#' a few seconds: it pays off in long experiments, not in short ones. Loaded
+#' packages and the workspace objects the methods use are sent to them, except
+#' rasters, which must come from the scenarios or `evaluation_mask`.
+#'
+#' `checkpoint_dir` saves each finished scenario. Repeating an interrupted call
+#' with the same folder continues from the last one; a folder that holds a
+#' different experiment is rejected.
+#'
 #' **Limitations**
 #'
 #' Built-in scorers require the documented truth components. Method-specific
@@ -80,6 +91,9 @@
 #' @param evaluation_mask Optional common mask or a function of `simulation`
 #'   returning one. The same mask is applied to every method so all methods
 #'   are compared on exactly the same cells.
+#' @param n_cores Positive integer number of R processes. Default `1`.
+#' @param checkpoint_dir Folder where finished scenarios are saved, so that an
+#'   interrupted benchmark can be resumed, or `NULL` (default).
 #' @param verbose Logical. If `TRUE`, report method-level progress, elapsed
 #'   duration and estimated time remaining across the complete Monte Carlo
 #'   experiment. Simulator-level verbosity is disabled automatically when the
@@ -125,7 +139,8 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
                                           "global_power",
                                           "within_image_power",
                                           "directional_power", "fdr"),
-                              evaluation_mask = NULL, verbose = TRUE) {
+                              evaluation_mask = NULL, n_cores = 1,
+                              checkpoint_dir = NULL, verbose = TRUE) {
   finish_timer <- .sptrends_elapsed_timer("benchmark_methods()", verbose)
   on.exit(finish_timer(), add = TRUE)
   stage <- match.arg(stage)
@@ -155,6 +170,12 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
   if (!is.numeric(seed) || length(seed) != 1L || is.na(seed) ||
       !is.finite(seed)) {
     stop("'seed' must be one finite numeric value.")
+  }
+  n_cores <- .validate_positive_integer(n_cores, "n_cores")
+  if (!is.null(checkpoint_dir) &&
+      (!is.character(checkpoint_dir) || length(checkpoint_dir) != 1L ||
+       is.na(checkpoint_dir) || !nzchar(checkpoint_dir))) {
+    stop("'checkpoint_dir' must be NULL or the path of one folder.")
   }
 
   # Validate every scenario before starting potentially expensive
@@ -199,85 +220,47 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
   withr::local_seed(seed)
   replicate_seeds <- sample.int(.Machine$integer.max,
                                 length(scenarios) * n_replicates)
-  rows <- list()
-  row_index <- 0L
-  seed_index <- 0L
-  progress_index <- 0L
-  progress <- .sptrends_progress(
-    length(scenarios) * n_replicates * length(methods),
-    "Benchmarking methods", verbose
-  )
-  on.exit(.sptrends_progress_close(progress), add = TRUE)
-  simulate_once <- .warn_once(simulator)
-  for (scenario_name in names(scenarios)) {
-    arguments <- scenarios[[scenario_name]]
-    for (replicate_index in seq_len(n_replicates)) {
-      seed_index <- seed_index + 1L
-      simulation_arguments <- utils::modifyList(
-        arguments, list(seed = replicate_seeds[[seed_index]])
-      )
-      simulator_formals <- names(formals(simulator))
-      if ("verbose" %in% simulator_formals &&
-          !"verbose" %in% names(simulation_arguments)) {
-        simulation_arguments$verbose <- FALSE
-      }
-      simulation <- simulate_once(simulation_arguments)
-      shared_input <- if (is.function(prepare)) {
-        prepare(simulation$series, simulation)
-      } else {
-        simulation$series
-      }
-      outputs <- list()
-      timings <- numeric(length(methods))
-      names(timings) <- names(methods)
-      for (method_name in names(methods)) {
-        started <- proc.time()[["elapsed"]]
-        outputs[[method_name]] <- methods[[method_name]](
-          shared_input, simulation)
-        timings[[method_name]] <- proc.time()[["elapsed"]] - started
-        progress_index <- progress_index + 1L
-        .sptrends_progress_step(progress, progress_index)
-      }
-      current_mask <- if (is.function(evaluation_mask)) {
-        evaluation_mask(simulation)
-      } else {
-        evaluation_mask
-      }
-      scores <- .benchmark_score(outputs, simulation, stage, evaluator,
-                                 metrics, current_mask)
-      .validate_benchmark_scores(scores, names(methods))
-      scenario_data <- .benchmark_scenario_data(
-        arguments, simulation, current_mask, attr(scores, "evaluated"))
-      missing_arguments <- setdiff(scenario_argument_names,
-                                   names(scenario_data))
-      for (missing_name in missing_arguments) {
-        scenario_data[[missing_name]] <- NA
-      }
-      truth_fields_order <- c("DomainCells", "TrueNulls", "Pi0",
-                              "SignalProportion")
-      scenario_data <- scenario_data[
-        c(scenario_argument_names,
-          intersect(truth_fields_order, names(scenario_data)))
-      ]
-      overlap <- intersect(names(scenario_data), names(scores))
-      if (length(overlap) > 0L) {
-        stop("Scenario and score columns overlap: ",
-             paste(overlap, collapse = ", "), ".")
-      }
-      for (method_name in names(methods)) {
-        row_index <- row_index + 1L
-        method_score <- scores[scores$Method == method_name, , drop = FALSE]
-        rows[[row_index]] <- cbind(
-          data.frame(Scenario = scenario_name,
-                     Replicate = replicate_index,
-                     Seed = replicate_seeds[[seed_index]],
-                     Elapsed = timings[[method_name]]),
-          scenario_data,
-          method_score)
-      }
-    }
+  # Separate seeds for the methods, so those that draw random numbers give
+  # the same result whatever the number of cores.
+  method_seeds <- sample.int(.Machine$integer.max,
+                             length(scenarios) * n_replicates)
+  settings <- list(
+    simulator = simulator, prepare = prepare, methods = methods,
+    evaluator = evaluator, stage = stage, metrics = metrics,
+    evaluation_mask = evaluation_mask,
+    silence_simulator = "verbose" %in% names(formals(simulator)),
+    scenario_argument_names = scenario_argument_names)
+  tasks <- lapply(seq_along(replicate_seeds), function(index) {
+    list(scenario = (index - 1L) %/% n_replicates + 1L,
+         replicate = (index - 1L) %% n_replicates + 1L,
+         seed = replicate_seeds[[index]],
+         method_seed = method_seeds[[index]])
+  })
+  # One block per scenario. Finished blocks are read from the checkpoint.
+  blocks <- split(tasks, vapply(tasks, `[[`, numeric(1), "scenario"))
+  checkpoint <- .benchmark_checkpoint(checkpoint_dir, scenarios, settings,
+                                      n_replicates, seed)
+  rows <- lapply(seq_along(blocks), checkpoint$read)
+  pending <- which(vapply(rows, is.null, logical(1)))
+  if (verbose && length(pending) < length(blocks)) {
+    message(sprintf("%d of %d scenarios read from '%s'.",
+                    length(blocks) - length(pending), length(blocks),
+                    checkpoint_dir))
   }
-  .sptrends_progress_close(progress)
+  if (length(pending) > 0L) {
+    runner <- if (n_cores > 1L) {
+      .benchmark_parallel(blocks[pending], scenarios, settings, n_cores,
+                          verbose)
+    } else {
+      .benchmark_sequential(blocks[pending], scenarios, settings, verbose)
+    }
+    on.exit(runner$close(), add = TRUE)
+    for (index in pending) {
+      rows[[index]] <- do.call(rbind, runner$run(blocks[[index]]))
+      checkpoint$write(index, rows[[index]])
+    }
+    runner$close()
+  }
   result <- do.call(rbind, rows)
   rownames(result) <- NULL
   truth_fields <- c(
@@ -290,19 +273,279 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
   result
 }
 
+#' Simulate one replicate, run every method on it and score the results
+#' @noRd
+.benchmark_replicate <- function(task, scenarios, settings,
+                                 step = function() NULL) {
+  scenario_name <- names(scenarios)[[task$scenario]]
+  arguments <- scenarios[[task$scenario]]
+  methods <- settings$methods
+  simulation_arguments <- utils::modifyList(
+    arguments, list(seed = task$seed))
+  if (settings$silence_simulator &&
+      !"verbose" %in% names(simulation_arguments)) {
+    simulation_arguments$verbose <- FALSE
+  }
+  simulation <- do.call(settings$simulator, simulation_arguments)
+  withr::local_seed(task$method_seed)
+  shared_input <- if (is.function(settings$prepare)) {
+    settings$prepare(simulation$series, simulation)
+  } else {
+    simulation$series
+  }
+  outputs <- list()
+  timings <- numeric(length(methods))
+  names(timings) <- names(methods)
+  for (method_name in names(methods)) {
+    started <- proc.time()[["elapsed"]]
+    outputs[[method_name]] <- methods[[method_name]](
+      shared_input, simulation)
+    timings[[method_name]] <- proc.time()[["elapsed"]] - started
+    step()
+  }
+  current_mask <- if (is.function(settings$evaluation_mask)) {
+    settings$evaluation_mask(simulation)
+  } else {
+    settings$evaluation_mask
+  }
+  scores <- .benchmark_score(outputs, simulation, settings$stage,
+                             settings$evaluator, settings$metrics,
+                             current_mask)
+  .validate_benchmark_scores(scores, names(methods))
+  scenario_data <- .benchmark_scenario_data(
+    arguments, simulation, current_mask, attr(scores, "evaluated"))
+  for (missing_name in setdiff(settings$scenario_argument_names,
+                               names(scenario_data))) {
+    scenario_data[[missing_name]] <- NA
+  }
+  truth_fields_order <- c("DomainCells", "TrueNulls", "Pi0",
+                          "SignalProportion")
+  scenario_data <- scenario_data[
+    c(settings$scenario_argument_names,
+      intersect(truth_fields_order, names(scenario_data)))
+  ]
+  overlap <- intersect(names(scenario_data), names(scores))
+  if (length(overlap) > 0L) {
+    stop("Scenario and score columns overlap: ",
+         paste(overlap, collapse = ", "), ".")
+  }
+  do.call(rbind, lapply(names(methods), function(method_name) {
+    cbind(
+      data.frame(Scenario = scenario_name,
+                 Replicate = task$replicate,
+                 Seed = task$seed,
+                 Elapsed = timings[[method_name]]),
+      scenario_data,
+      scores[scores$Method == method_name, , drop = FALSE])
+  }))
+}
+
+#' Run the replicates one after another
+#' @noRd
+.benchmark_sequential <- function(blocks, scenarios, settings, verbose) {
+  progress <- .sptrends_progress(
+    sum(lengths(blocks)) * length(settings$methods), "Benchmarking methods",
+    verbose)
+  settings$simulator <- .warn_once(settings$simulator)
+  completed <- 0L
+  step <- function() {
+    completed <<- completed + 1L
+    .sptrends_progress_step(progress, completed)
+  }
+  list(
+    run = function(tasks) {
+      lapply(tasks, .benchmark_replicate, scenarios = scenarios,
+             settings = settings, step = step)
+    },
+    close = function() .sptrends_progress_close(progress))
+}
+
+#' Share the replicates among several R processes
+#' @noRd
+.benchmark_parallel <- function(blocks, scenarios, settings, n_cores,
+                                verbose) {
+  # Rasters cannot travel between processes unless they are packed.
+  pack <- function(x) if (inherits(x, "SpatRaster")) terra::wrap(x) else x
+  scenarios <- lapply(scenarios, function(arguments) lapply(arguments, pack))
+  settings$evaluation_mask <- pack(settings$evaluation_mask)
+  helpers <- .benchmark_globals(settings[c(
+    "simulator", "prepare", "methods", "evaluator", "evaluation_mask")])
+
+  cluster <- .sptrends_shared_cluster(min(n_cores, max(lengths(blocks))))
+  progress <- .sptrends_progress(
+    length(blocks), "Benchmarking scenarios", verbose)
+  open <- TRUE
+  close <- function() {
+    if (open) {
+      .sptrends_progress_close(progress)
+      if (!is.null(cluster)) parallel::stopCluster(cluster)
+    }
+    open <<- FALSE
+  }
+  ready <- FALSE
+  on.exit(if (!ready) close(), add = TRUE)
+  parallel::clusterCall(cluster, .benchmark_start_worker, .libPaths(),
+                        rev(.packages()), RNGkind())
+  if (length(helpers) > 0L) {
+    parallel::clusterExport(cluster, helpers, envir = globalenv())
+  }
+  ready <- TRUE
+  completed <- 0L
+  seen <- character()
+  run <- function(tasks) {
+    results <- parallel::clusterApplyLB(
+      cluster, tasks, .benchmark_worker, scenarios = scenarios,
+      settings = settings)
+    completed <<- completed + 1L
+    .sptrends_progress_step(progress, completed)
+    messages <- unique(unlist(lapply(results, `[[`, "warnings")))
+    for (message in setdiff(messages, seen)) warning(message, call. = FALSE)
+    seen <<- union(seen, messages)
+    lapply(results, `[[`, "rows")
+  }
+  list(run = run, close = close)
+}
+
+#' Keep each finished scenario on disk, so a benchmark can be resumed
+#' @noRd
+.benchmark_checkpoint <- function(path, scenarios, settings, n_replicates,
+                                  seed) {
+  if (is.null(path)) {
+    return(list(read = function(index) NULL,
+                write = function(index, rows) invisible(NULL)))
+  }
+  if (!dir.exists(path) && !dir.create(path, recursive = TRUE)) {
+    stop("'checkpoint_dir' could not be created: '", path, "'.")
+  }
+  # What identifies the experiment: a folder is never reused for another one.
+  describe <- function(x) {
+    if (inherits(x, "SpatRaster")) {
+      return(list(terra::values(x), as.vector(terra::ext(x)), terra::crs(x)))
+    }
+    if (is.function(x)) {
+      return(c(deparse(args(x)), deparse(body(x))))
+    }
+    if (is.list(x)) return(lapply(unclass(x), describe))
+    x
+  }
+  described <- settings[c("simulator", "prepare", "methods", "evaluator",
+                          "stage", "metrics", "evaluation_mask")]
+  identity <- list(scenarios = lapply(seq_along(scenarios), function(index) {
+    describe(scenarios[[index]])
+  }), names = names(scenarios), settings = describe(described),
+  n_replicates = as.numeric(n_replicates), seed = as.numeric(seed))
+  file_name <- function(index) {
+    file.path(path, sprintf("scenario_%04d.rds", index))
+  }
+  key_file <- file.path(path, "benchmark.rds")
+  if (!file.exists(key_file)) {
+    saveRDS(identity, key_file)
+  } else if (!isTRUE(all.equal(readRDS(key_file), identity,
+                               tolerance = 0))) {
+    stop("'checkpoint_dir' holds a different benchmark: '", path, "'. ",
+         "Use another folder.")
+  }
+  list(
+    read = function(index) {
+      if (file.exists(file_name(index))) readRDS(file_name(index)) else NULL
+    },
+    write = function(index, rows) {
+      # Written aside first: an interruption never leaves half a file.
+      partial <- paste0(file_name(index), ".part")
+      saveRDS(rows, partial)
+      file.rename(partial, file_name(index))
+    })
+}
+
+#' Prepare a worker process like the current session
+#' @noRd
+.benchmark_start_worker <- function(library_paths, packages, kind) {
+  .libPaths(library_paths)
+  for (package in packages) {
+    suppressPackageStartupMessages(
+      library(package, character.only = TRUE))
+  }
+  do.call(RNGkind, as.list(kind))
+  NULL
+}
+
+#' Run one replicate in a worker process, keeping its warnings
+#' @noRd
+.benchmark_worker <- function(task, scenarios, settings) {
+  unpack <- function(x) {
+    if (inherits(x, "PackedSpatRaster")) terra::unwrap(x) else x
+  }
+  scenarios <- lapply(scenarios, function(arguments) lapply(arguments, unpack))
+  settings$evaluation_mask <- unpack(settings$evaluation_mask)
+  warnings <- character()
+  rows <- withCallingHandlers(
+    .benchmark_replicate(task, scenarios, settings),
+    warning = function(condition) {
+      warnings <<- c(warnings, conditionMessage(condition))
+      invokeRestart("muffleWarning")
+    })
+  list(rows = rows, warnings = unique(warnings))
+}
+
+#' Names that a piece of code defines itself: assignments, loop variables and
+#' arguments of inner functions
+#' @noRd
+.benchmark_locals <- function(code) {
+  parts <- as.list(code)
+  head <- if (is.name(parts[[1L]])) as.character(parts[[1L]]) else ""
+  own <- if (head == "function") {
+    names(parts[[2L]])
+  } else if (head %in% c("<-", "=", "for") && is.name(parts[[2L]])) {
+    as.character(parts[[2L]])
+  }
+  c(own, unlist(lapply(Filter(is.call, parts), .benchmark_locals)))
+}
+
+#' Objects of the global environment used by the supplied functions
+#' @noRd
+.benchmark_globals <- function(functions) {
+  found <- character()
+  pending <- unlist(functions, recursive = TRUE)
+  pending <- Filter(is.function, pending)
+  while (length(pending) > 0L) {
+    used <- unique(unlist(lapply(pending, function(f) {
+      if (is.primitive(f) || isNamespace(environment(f))) {
+        return(character())
+      }
+      code <- as.call(c(as.name("{"), body(f), unname(formals(f))))
+      setdiff(all.names(code), c(names(formals(f)), .benchmark_locals(code)))
+    })))
+    new <- setdiff(used[vapply(used, exists, logical(1),
+                               envir = globalenv(), inherits = FALSE)], found)
+    found <- c(found, new)
+    pending <- Filter(is.function, mget(new, envir = globalenv()))
+  }
+  rasters <- found[vapply(found, function(name) {
+    inherits(get(name, envir = globalenv()), "SpatRaster")
+  }, logical(1))]
+  if (length(rasters) > 0L) {
+    stop("With n_cores > 1, methods cannot use rasters of the workspace: ",
+         paste(rasters, collapse = ", "), ". Pass them through the ",
+         "scenarios or 'evaluation_mask'.", call. = FALSE)
+  }
+  found
+}
+
 #' Call a simulator repeatedly, showing each different warning only once
 #' @noRd
 .warn_once <- function(simulator) {
+  force(simulator)
   seen <- character()
-  function(arguments) {
+  repeated <- function(...) {
     withCallingHandlers(
-      do.call(simulator, arguments),
+      simulator(...),
       warning = function(condition) {
         message <- conditionMessage(condition)
         if (message %in% seen) invokeRestart("muffleWarning")
         seen <<- c(seen, message)
       })
   }
+  repeated
 }
 
 #' Retain scenario factors and known-truth composition as columns
@@ -581,6 +824,17 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
 #' Therefore FDR and FWER are aggregated across replicate-level false
 #' discovery proportions and false-positive indicators, respectively.
 #'
+#' **Main measures**
+#'
+#' `measures = "main"` returns five columns. FWER is the proportion of
+#' replicates with at least one false positive, kept apart for replicates
+#' without any signal (`FWERWithoutSignal`) and with it (`FWERWithSignal`).
+#' FDR is the mean proportion of false discoveries; without signal it equals
+#' FWER. `GlobalPower` is the proportion of replicates that detect at least
+#' one cell with a true trend, and `WithinImagePower` the mean proportion of
+#' those cells detected. BH, BKY and BY control FDR, not FWER: a high FWER
+#' with signal does not mean that they fail.
+#'
 #' **Computational considerations**
 #'
 #' Aggregation operates on the retained benchmark table and does not rerun
@@ -603,25 +857,32 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
 #'   CSV file at this path.
 #' @param verbose Logical. If `TRUE`, reports progress, elapsed time and the
 #'   estimated time remaining while scenario-method groups are summarised.
+#' @param measures `"all"` (default) for the mean and standard deviation of
+#'   every metric, or `"main"` for FWER with and without signal, FDR, global
+#'   power and within-image power.
 #'
 #' @return A data frame with one row per scenario and method, retained
 #'   scenario factors, the number of
 #'   replicates, means and standard deviations of numerical metrics, and
-#'   `EmpiricalFDR`/`EmpiricalFWER` when detection metrics are present.
+#'   `EmpiricalFDR`/`EmpiricalFWER` when detection metrics are present. With
+#'   `measures = "main"`, the five columns described above.
 #'
 #' @examples
 #' x <- structure(
 #'   data.frame(Scenario = rep("null", 2), Replicate = 1:2,
-#'              Method = rep("method", 2), FP = c(1, 0),
+#'              Method = rep("method", 2), TP = 0, FP = c(1, 0), FN = 0,
 #'              FalseDiscoveryProportion = c(1, 0),
 #'              AnyFalsePositive = c(1, 0)),
 #'   class = c("sptrends_benchmark", "data.frame"))
 #' benchmark_summary(x, verbose = FALSE)
+#' benchmark_summary(x, verbose = FALSE, measures = "main")
 #'
 #' @family validation functions
 #' @seealso [benchmark_methods()], [compare_detections()]
 #' @export
-benchmark_summary <- function(x, path = NULL, verbose = TRUE) {
+benchmark_summary <- function(x, path = NULL, verbose = TRUE,
+                              measures = c("all", "main")) {
+  measures <- match.arg(measures)
   finish_timer <- .sptrends_elapsed_timer("benchmark_summary()", verbose)
   on.exit(finish_timer(), add = TRUE)
   if (!inherits(x, "sptrends_benchmark") || !is.data.frame(x)) {
@@ -630,6 +891,10 @@ benchmark_summary <- function(x, path = NULL, verbose = TRUE) {
   required <- c("Scenario", "Method", "Replicate")
   if (!all(required %in% names(x))) {
     stop("Benchmark result lacks Scenario, Method, or Replicate columns.")
+  }
+  main_columns <- c("TP", "FP", "FN", "FalseDiscoveryProportion")
+  if (measures == "main" && !all(main_columns %in% names(x))) {
+    stop("measures = 'main' requires a trend, FDR or FWER benchmark.")
   }
   scenario_fields <- attr(x, "scenario_fields")
   scenario_fields <- intersect(scenario_fields, names(x))
@@ -647,6 +912,10 @@ benchmark_summary <- function(x, path = NULL, verbose = TRUE) {
       numeric_names, c("Replicate", "Seed", scenario_fields))
     row <- groups[index, , drop = FALSE]
     row$n_replicates <- nrow(subset)
+    if (measures == "main") {
+      .sptrends_progress_step(progress, index)
+      return(cbind(row, .benchmark_main_measures(subset)))
+    }
     for (name in numeric_names) {
       row[[paste0(name, "_mean")]] <- .benchmark_mean(subset[[name]])
       row[[paste0(name, "_sd")]] <- .benchmark_sd(subset[[name]])
@@ -666,6 +935,21 @@ benchmark_summary <- function(x, path = NULL, verbose = TRUE) {
   class(result) <- c("sptrends_benchmark_summary", "data.frame")
   if (!is.null(path)) utils::write.csv(result, path, row.names = FALSE)
   result
+}
+
+#' Error rates and power of one method in one scenario
+#' @noRd
+.benchmark_main_measures <- function(x) {
+  # A replicate without signal has no power to measure, and its FWER answers
+  # a different question, so both kinds are kept apart.
+  signal <- x$TP + x$FN > 0
+  rate <- function(values) if (length(values)) mean(values) else NA_real_
+  data.frame(
+    FWERWithoutSignal = rate(x$FP[!signal] > 0),
+    FWERWithSignal = rate(x$FP[signal] > 0),
+    FDR = mean(x$FalseDiscoveryProportion),
+    GlobalPower = rate(x$TP[signal] > 0),
+    WithinImagePower = rate((x$TP / (x$TP + x$FN))[signal]))
 }
 
 #' @noRd

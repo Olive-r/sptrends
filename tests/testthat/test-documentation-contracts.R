@@ -83,7 +83,8 @@ test_that("local spatial autocorrelation retains its public API", {
 
 .public_help_topics <- c(
   "association_test",
-  "benchmark_methods", "benchmark_summary", "compare_detections",
+  "benchmark_methods", "benchmark_summary", "changepoint_test",
+  "compare_detections",
   "compute_anomalies",
   "example_data",
   "fdr_correction", "inspect_ts_cell", "prewhiten",
@@ -202,7 +203,7 @@ test_that("non-simulation help examples use the bundled real dataset", {
 test_that("Usage advertises every supported method family", {
   expect_identical(
     eval(formals(prewhiten)$method),
-    c("TFPW_WS", "TFPW_Y", "TFPW_Z", "VCTFPW")
+    c("TFPW_WS", "TFPW_Y", "TFPW_Z", "VCTFPW", "SUPW")
   )
   expect_identical(
     eval(formals(trend_test)$method),

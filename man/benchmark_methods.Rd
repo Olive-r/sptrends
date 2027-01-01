@@ -16,6 +16,8 @@ benchmark_methods(
   metrics = c("type_i", "type_ii", "type_iii", "field_power", "global_power",
     "within_image_power", "directional_power", "fdr"),
   evaluation_mask = NULL,
+  n_cores = 1,
+  checkpoint_dir = NULL,
   verbose = TRUE
 )
 }
@@ -55,6 +57,11 @@ benchmarks.}
 \item{evaluation_mask}{Optional common mask or a function of \code{simulation}
 returning one. The same mask is applied to every method so all methods
 are compared on exactly the same cells.}
+
+\item{n_cores}{Positive integer number of R processes. Default \code{1}.}
+
+\item{checkpoint_dir}{Folder where finished scenarios are saved, so that an
+interrupted benchmark can be resumed, or \code{NULL} (default).}
 
 \item{verbose}{Logical. If \code{TRUE}, report method-level progress, elapsed
 duration and estimated time remaining across the complete Monte Carlo
@@ -113,6 +120,17 @@ the independent units used to estimate repeated-sampling behaviour.
 Runtime grows with scenarios, replicates and methods. Scenario results are
 retained at replicate level so expensive experiments can be summarised or
 plotted without rerunning the methods.
+
+\code{n_cores} shares the replicates among several R processes. Every replicate
+has its own seeds, one for the simulation and one for the methods, so the
+results do not depend on the number of cores. Starting the processes takes
+a few seconds: it pays off in long experiments, not in short ones. Loaded
+packages and the workspace objects the methods use are sent to them, except
+rasters, which must come from the scenarios or \code{evaluation_mask}.
+
+\code{checkpoint_dir} saves each finished scenario. Repeating an interrupted call
+with the same folder continues from the last one; a folder that holds a
+different experiment is rejected.
 
 \strong{Limitations}
 

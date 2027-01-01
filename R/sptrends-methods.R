@@ -15,7 +15,8 @@
 #' A quick, one-line-per-detail overview of any classed object this
 #' package returns -- `workflow_tst()`, `workflow_rta()`,
 #' [workflow_trends()],
-#' [trend_test()], [association_test()], [slope_estimator()],
+#' [trend_test()], [association_test()], [changepoint_test()],
+#' [slope_estimator()],
 #' [prewhiten()], and [fdr_correction()] all return an object
 #' with `"sptrends"` as (one of) its classes, and `print()`,
 #' [summary.sptrends()], and [plot.sptrends()] all work the same way
@@ -47,12 +48,12 @@
 #'
 #' @param x An object of class `"sptrends"` (also one of `"tst"`,
 #'   `"rta"`, `"workflow_trends"`, `"trend_test"`, `"slope"`,
-#'   `"association_test"`, `"prewhiten"`, `"fdr"`,
+#'   `"association_test"`, `"changepoint_test"`, `"prewhiten"`, `"fdr"`,
 #'   `"spatial_autocorrelation"`, `"compare_detections"`,
 #'   `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
 #'   `"sptrends_benchmark"`),
 #'   from [workflow_tst()], [workflow_rta()], [workflow_trends()],
-#'   [trend_test()], [association_test()],
+#'   [trend_test()], [association_test()], [changepoint_test()],
 #'   [slope_estimator()], [prewhiten()], [fdr_correction()],
 #'   [spatial_autocorrelation()], [compare_detections()],
 #'   [sim_trend_stack()], [simulation_design()], or [benchmark_methods()].
@@ -79,6 +80,9 @@
 #' uncorrected, followed by the route to [fdr_correction()]. Two vectors
 #' show the single result instead. Notes on shared trend and
 #' autocorrelation appear when they apply.
+#' **Change points: `"changepoint_test"`.**
+#' The test and its trend, cells tested and cells significant at
+#' the conventional alpha=0.05 threshold, uncorrected.
 #' **Diagnostic: `"prewhiten"`.**
 #' How many cells were prewhitened, out of how many valid cells.
 #' **Diagnostic: `"fdr"`.**
@@ -132,12 +136,12 @@ print.sptrends <- function(x, ...) {
 #'
 #' @param object An object of class `"sptrends"` (also one of `"tst"`,
 #'   `"rta"`, `"workflow_trends"`, `"trend_test"`, `"slope"`,
-#'   `"association_test"`, `"prewhiten"`, `"fdr"`,
+#'   `"association_test"`, `"changepoint_test"`, `"prewhiten"`, `"fdr"`,
 #'   `"spatial_autocorrelation"`, `"compare_detections"`,
 #'   `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
 #'   `"sptrends_benchmark"`),
 #'   from [workflow_tst()], [workflow_rta()], [workflow_trends()],
-#'   [trend_test()], [association_test()],
+#'   [trend_test()], [association_test()], [changepoint_test()],
 #'   [slope_estimator()], [prewhiten()], [fdr_correction()],
 #'   [spatial_autocorrelation()], [compare_detections()],
 #'   [sim_trend_stack()], [simulation_design()], or [benchmark_methods()].
@@ -167,6 +171,9 @@ print.sptrends <- function(x, ...) {
 #' The `print()` overview plus valid pairs, range of the coefficient,
 #' diagnostics and a table of positive and negative uncorrected
 #' significant cells for each value of `alpha`.
+#' **Change points: `"changepoint_test"`.**
+#' Uncorrected significant cells for each value of `alpha`, how many increase
+#' and decrease, and their median position.
 #' **Diagnostic: `"prewhiten"`.**
 #' Valid cells, cells prewhitened, mean rho among them, and median
 #' Durbin-Watson; calls `prewhiten_summary()` internally.
@@ -222,12 +229,12 @@ summary.sptrends <- function(object, ...) {
 #'
 #' @param x An object of class `"sptrends"` (also one of `"tst"`,
 #'   `"rta"`, `"workflow_trends"`, `"trend_test"`, `"slope"`,
-#'   `"association_test"`, `"prewhiten"`, `"fdr"`,
+#'   `"association_test"`, `"changepoint_test"`, `"prewhiten"`, `"fdr"`,
 #'   `"spatial_autocorrelation"`, `"compare_detections"`,
 #'   `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
 #'   `"sptrends_benchmark"`),
 #'   from [workflow_tst()], [workflow_rta()], [workflow_trends()],
-#'   [trend_test()], [association_test()],
+#'   [trend_test()], [association_test()], [changepoint_test()],
 #'   [slope_estimator()], [prewhiten()], [fdr_correction()],
 #'   [spatial_autocorrelation()], [compare_detections()],
 #'   [sim_trend_stack()], [simulation_design()], or [benchmark_methods()].
@@ -369,6 +376,11 @@ summary.sptrends <- function(object, ...) {
 #' [fdr_correction()] and plot its result before reporting significant
 #' cells. `alpha` defaults to the value used in the test. Two vectors have
 #' no map.
+#' **Change points: `"changepoint_test"`.**
+#' Maps of the statistic, the direction, the position and the size of the
+#' change, or a subset through `panels = c("statistic", "direction",
+#' "changepoint", "magnitude")`. Position and size are drawn only in cells
+#' significant at `alpha` (default 0.05), **uncorrected**.
 #' **Diagnostic: `"prewhiten"`.**
 #' `which`: `"maps"` (default), the four diagnostic maps; `"histograms"`,
 #' the two diagnostic histograms.
@@ -401,9 +413,14 @@ summary.sptrends <- function(object, ...) {
 #' lines with uncertainty, grouped bars, replicate boxplots, two-factor
 #' heatmaps, or multi-metric profiles. Use `metric`, `scenario`, `group`,
 #' `facet`, `type`, `interval`, and `level` to configure these views.
+#' Numerical factors are drawn to scale, and rates and powers share a scale
+#' from zero to one (change it with `ylim`). Panels share one legend.
+#' `nominal` draws the nominal level on FDR and FWER (default `0.05`; `NULL`
+#' for none).
 #' Confidence intervals use the between-replicate standard error and a
-#' Student-t critical value; intervals for rates and powers are clipped to
-#' their admissible range from zero to one.
+#' Student-t critical value, clipped to the range from zero to one; for FWER,
+#' global power and field power, which are yes or no in each replicate, they
+#' are exact binomial intervals.
 #'
 #' @seealso [print.sptrends()] for a concise overview and
 #'   [summary.sptrends()] for detailed textual output.

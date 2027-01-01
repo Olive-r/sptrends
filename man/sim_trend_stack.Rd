@@ -25,7 +25,11 @@ sim_trend_stack(
   signal_location = c("centre", "random"),
   signal_angle = 0,
   signal_axis_ratio = 1,
+  signal_cells = NULL,
   custom_mask = NULL,
+  dipole_rho = 0,
+  reference = NULL,
+  reference_sampling = c("synchronous", "independent"),
   constant_block = TRUE,
   break_type = c("none", "mean", "slope"),
   break_time = NULL,
@@ -50,7 +54,7 @@ or \code{"custom"}; see "How the trend is generated -- trend field" above.}
 
 \item{trend_fraction}{Numeric in \verb{[0, 1]}. Proportion of cells that
 keep a non-zero true slope; the rest are forced to exactly \code{0}.
-Default \code{0.9}. Set to \code{0} for a complete null field (no trend
+Default \code{0.9}, or \code{1} when \code{signal_cells} is set. Set to \code{0} for a complete null field (no trend
 anywhere), or \code{1} for a trend at every cell \code{trend_shape} assigns one
 to.}
 
@@ -121,14 +125,33 @@ exact geometric regions, or on \code{"custom"}, whose mask sets the location.}
 \item{signal_angle}{Rotation of a geometric signal region in degrees, or
 \code{"random"} to draw a new orientation in each realisation.}
 
-\item{signal_axis_ratio}{Positive width multiplier for an ellipse.}
+\item{signal_axis_ratio}{Positive width multiplier for an ellipse, or two
+numbers to draw a new one between them in each realisation.}
+
+\item{signal_cells}{Integer or \code{NULL}. Exact number of cells of a block,
+square, rectangular or elliptical signal region. \code{signal_size} then sets
+only its proportions.}
 
 \item{custom_mask}{Logical/numeric matrix, vector, or single-layer
 \code{SpatRaster} defining the signal when \code{trend_shape = "custom"}. Cells
 different from zero have a trend of size \code{trend_strength}; negative
 values reverse its direction.}
 
-\item{constant_block}{Logical. If \code{TRUE}, sets a small block of cells to
+\item{dipole_rho}{Numeric in \verb{[0, 1)}. Correlation shared by the cells of
+each half of the raster, with opposite sign between halves. Default \code{0}:
+no dipole. Requires a formal \code{spatial_model}.}
+
+\item{reference}{\code{SpatRaster} with a real series, or \code{NULL}. If supplied,
+its residuals replace the simulated noise and its grid, mean level and
+missing cells are used; leave out \code{nrow} and \code{ncol}. Choose
+\code{trend_strength} in the units of the data.}
+
+\item{reference_sampling}{\code{"synchronous"} (default) draws the same time
+steps of \code{reference} for every cell; \code{"independent"} draws different ones
+in each cell. Used only with \code{reference}.}
+
+\item{constant_block}{Logical. If \code{TRUE} (default, except with
+\code{reference}), sets a small block of cells to
 a constant value (zero temporal variance) to exercise degenerate-case
 handling. Independent of \code{trend_shape = "block"} above, which is
 about the \emph{trend} pattern, not a zero-variance edge case.}
@@ -201,8 +224,10 @@ field exists.}
 \code{break_fraction = 0} (no cell actually got a break).}
 \item{parameters}{The data-generating parameters retained with the
 realisation for reproducible benchmarking.}
-\item{diagnostics}{Simulation metadata, including the covariance model
-and target unit-lag correlation where applicable.}
+\item{diagnostics}{Simulation metadata: the covariance model, the
+number of cells with a trend, the target correlation between adjacent
+cells where applicable, and the correlations between adjacent cells and
+between consecutive time steps actually obtained in the noise.}
 }
 \description{
 Generates benchmark datasets with a known ground truth, for
@@ -315,7 +340,13 @@ it has an even number of rows or columns. A region with an odd height or
 width cannot be exactly centred on an even dimension; squares, rectangles
 and blocks are then half a cell off. Rotating a region keeps its number
 of cells. With \code{signal_location = "random"}, a region placed near the
-border is cut by it.
+border is cut by it, unless \code{signal_cells} is set.
+
+\code{signal_cells} fixes the exact number of cells with a trend. The region
+takes the closest cells to its centre, following the shape and angle
+requested, always inside the raster and avoiding missing cells. Combined
+with \code{signal_angle = "random"} and two values in \code{signal_axis_ratio}, the
+shape changes in every realisation while its size stays the same.
 
 \strong{How spatial autocorrelation is generated -- the idea}
 
@@ -328,6 +359,30 @@ exponential models, \code{spatial_rho} is the theoretical correlation between
 horizontally or vertically adjacent cells. For Matérn fields,
 \code{spatial_range} and \code{spatial_smoothness} define the covariance. The
 \code{"independent"} model provides the exact zero-dependence baseline.
+
+\strong{How spatial autocorrelation is generated -- two opposite regions}
+
+\code{dipole_rho} adds a dipole to a formal spatial model: the left and right
+halves of the raster share a common fluctuation with opposite signs. The
+correlation between two cells becomes \code{(1 - dipole_rho) * r + dipole_rho}
+within a half and \code{(1 - dipole_rho) * r - dipole_rho} between halves,
+where \code{r} is the correlation of the spatial model. With
+\code{spatial_model = "independent"} and \code{dipole_rho = 0.5}, it is exactly 0.5
+within and -0.5 between halves, the two-class design of Romano et al.
+(2008).
+
+\strong{How noise is taken from real data}
+
+With \code{reference}, the noise is not generated but resampled from a real
+series, following the design of Ventura et al. (2004). The linear trend of
+every cell is removed, the time steps of the residuals are drawn at random
+with replacement, and the known trend is added. Drawing the same time step
+for the whole raster (\code{reference_sampling = "synchronous"}) keeps the
+spatial dependence of the data; drawing a different one for each cell
+(\code{"independent"}) removes it, so the two can be compared. Mean level,
+variability, grid and missing cells are those of \code{reference}. Resampling
+removes the temporal autocorrelation of the data; \code{ar1} introduces a known
+one. Time steps drawn more than once produce tied values.
 
 \code{spatial_model = "legacy"} retains the earlier didactic smoother.
 Independent noise, with standard deviation \code{noise_sd}, is drawn per
@@ -457,12 +512,37 @@ sim_heavy <- sim_trend_stack(nrow = 10, ncol = 10, n_time = 10,
                               noise_dist = "t", t_df = 3, seed = 1)
 terra::nlyr(sim_heavy$series)
 
+# A signal of exactly 20 cells, with a new shape in each realisation.
+sim_cells <- sim_trend_stack(nrow = 15, ncol = 15, n_time = 8,
+                             trend_shape = "ellipse", signal_cells = 20,
+                             signal_angle = "random",
+                             signal_axis_ratio = c(0.4, 1), seed = 1)
+sim_cells$diagnostics$signal_cells
+
+# Noise taken from real data, with a known trend in 500 cells.
+\donttest{
+ndvi <- read_ordered_stack(example_data("vhp_ndvi"))
+sim_real <- sim_trend_stack(reference = ndvi, trend_strength = 0.002,
+                            trend_shape = "ellipse", signal_cells = 500,
+                            ar1 = 0, seed = 1)
+summary(sim_real)
+}
+
 }
 \references{
 Dietrich, C.R. and Newsam, G.N. (1997). Fast and exact simulation of
 stationary Gaussian processes through circulant embedding of the
 covariance matrix. \emph{SIAM Journal on Scientific Computing}, 18(4),
 1088-1107. \doi{10.1137/S1064827592240555}
+
+Romano, J.P., Shaikh, A.M. and Wolf, M. (2008). Control of the false
+discovery rate under dependence using the bootstrap and subsampling.
+\emph{TEST}, 17(3), 417-442. \doi{10.1007/s11749-008-0126-6}
+
+Ventura, V., Paciorek, C.J. and Risbey, J.S. (2004). Controlling the
+proportion of falsely rejected hypotheses when conducting multiple tests
+with climatological data. \emph{Journal of Climate}, 17(22), 4343-4356.
+\doi{10.1175/3199.1}
 }
 \seealso{
 Other example data functions:

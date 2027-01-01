@@ -31,7 +31,11 @@
     MinimumSlope = min(slope, na.rm = TRUE),
     MaximumSlope = max(slope, na.rm = TRUE),
     AR1 = object$parameters$ar1,
-    SpatialModel = object$parameters$spatial_model)
+    SpatialModel = object$parameters$spatial_model,
+    ObservedAR1 = object$diagnostics$observed_ar1,
+    SpatialCorrelation = object$diagnostics$target_lag1_correlation,
+    ObservedSpatialCorrelation =
+      object$diagnostics$observed_lag1_correlation)
   print.data.frame(result, row.names = FALSE)
   if (!is.null(path)) utils::write.csv(result, path, row.names = FALSE)
   invisible(result)
@@ -162,7 +166,7 @@
 .benchmark_plot_metric <- function(x, metric) {
   aliases <- c(
     EmpiricalFDR = "FalseDiscoveryProportion",
-    EmpiricalFWER = "AnyFalsePositive")
+    EmpiricalFWER = "AnyFalsePositive", FWER = "AnyFalsePositive")
   resolved <- if (metric %in% names(aliases)) aliases[[metric]] else metric
   if (!resolved %in% names(x) || !is.numeric(x[[resolved]])) {
     stop("Unknown numerical benchmark metric: '", metric, "'.")
@@ -176,11 +180,44 @@
   do.call(draw, c(defaults[setdiff(names(defaults), names(user))], user))
 }
 
+#' Metrics that are proportions, drawn on a common zero-one scale
+#' @noRd
+.benchmark_rate_metrics <- c(
+  "Sensitivity", "Specificity", "Precision", "Accuracy", "F1",
+  "FPR", "FDR", "TypeI", "TypeII", "TypeIII", "FieldPower",
+  "GlobalPower", "WithinImagePower", "DirectionalPower",
+  "FalseDiscoveryProportion", "AnyFalsePositive")
+
+#' Metrics that are either zero or one in each replicate
+#' @noRd
+.benchmark_binary_metrics <- c("FieldPower", "GlobalPower",
+                               "AnyFalsePositive")
+
+#' Draw the nominal level on FDR and FWER panels
+#' @noRd
+.benchmark_nominal_line <- function(metric, nominal) {
+  if (!is.null(nominal) && metric %in%
+      c("FDR", "FalseDiscoveryProportion", "AnyFalsePositive")) {
+    graphics::abline(h = nominal, lty = 2, col = "grey40")
+  }
+}
+
+#' Draw the legend shared by every panel
+#' @noRd
+.benchmark_legend <- function(position, groups, colours, type,
+                              horiz = FALSE) {
+  graphics::legend(
+    position, legend = groups, col = colours,
+    lty = if (type == "bar") 0 else 1,
+    pch = if (type == "bar") 15 else seq_along(groups), bty = "n",
+    horiz = horiz)
+}
+
 #' Draw benchmark performance curves or grouped bars
 #' @noRd
 .plot_benchmark_panel <- function(
     x, metric, metric_label, scenario, group, facet_value,
-    type, interval, level, ...) {
+    type, interval, level, nominal = NULL, legend = TRUE, ...) {
   facet <- attr(x, "plot_facet")
   data <- if (is.null(facet)) {
     x
@@ -211,18 +248,24 @@
     summary$Lower <- summary$Mean - multiplier * spread
     summary$Upper <- summary$Mean + multiplier * spread
   }
-  rate_metrics <- c(
-    "Sensitivity", "Specificity", "Precision", "Accuracy", "F1",
-    "FPR", "FDR", "TypeI", "TypeII", "TypeIII", "FieldPower",
-    "GlobalPower", "WithinImagePower", "DirectionalPower",
-    "FalseDiscoveryProportion", "AnyFalsePositive")
-  if (metric %in% rate_metrics) {
+  if (interval == "ci" && metric %in% .benchmark_binary_metrics) {
+    # Yes-or-no outcomes: exact binomial interval for their proportion.
+    for (i in which(summary$N > 0)) {
+      limits <- stats::binom.test(
+        round(summary$Mean[i] * summary$N[i]), summary$N[i],
+        conf.level = level)$conf.int
+      summary$Lower[i] <- limits[1L]
+      summary$Upper[i] <- limits[2L]
+    }
+  }
+  is_rate <- metric %in% .benchmark_rate_metrics
+  if (is_rate) {
     summary$Lower <- pmax(0, summary$Lower)
     summary$Upper <- pmin(1, summary$Upper)
   }
   finite_bounds <- c(summary$Lower, summary$Upper)
   finite_bounds <- finite_bounds[is.finite(finite_bounds)]
-  y_range <- if (length(finite_bounds) == 0L) {
+  y_range <- if (is_rate || length(finite_bounds) == 0L) {
     c(0, 1)
   } else {
     range(finite_bounds)
@@ -260,19 +303,28 @@
           angle = 90, code = 3, length = 0.04)
       }
     }
+    .benchmark_nominal_line(metric, nominal)
   } else {
-    positions <- seq_along(x_values)
+    # A numerical factor is drawn to scale; any other, in order.
+    positions <- if (is.numeric(x_values) && !anyNA(x_values)) {
+      x_values
+    } else {
+      seq_along(x_values)
+    }
     .plot_with_defaults(graphics::plot.default, list(
       x = positions, y = rep(NA_real_, length(positions)), type = "n",
       xaxt = "n", xlab = scenario, ylab = metric_label,
       ylim = y_range, main = title), list(...))
     graphics::axis(1, at = positions, labels = x_values)
+    .benchmark_nominal_line(metric, nominal)
     for (i in seq_along(groups)) {
       selected <- summary[[group]] == groups[i]
-      current <- summary[selected, , drop = FALSE]
+      # Scenarios where the metric is undefined, such as power without signal,
+      # are left out.
+      current <- summary[selected & !is.na(summary$Mean), , drop = FALSE]
       ordering <- match(current[[scenario]], x_values)
       current <- current[base::order(ordering), , drop = FALSE]
-      current_x <- match(current[[scenario]], x_values)
+      current_x <- positions[match(current[[scenario]], x_values)]
       bounds <- c(current$Lower, current$Upper)
       if (interval != "none" && nrow(current) > 1L &&
           all(is.finite(bounds))) {
@@ -287,10 +339,8 @@
         col = colours[i], lwd = 2)
     }
   }
-  graphics::legend(
-    "topright", legend = groups, col = colours,
-    lty = if (type == "bar") 0 else 1,
-    pch = if (type == "bar") 15 else seq_along(groups), bty = "n")
+  if (legend) .benchmark_legend("topright", groups, colours, type)
+  invisible(NULL)
 }
 
 #' Draw distributions of replicate-level performance
@@ -338,12 +388,17 @@
     x, metric = NULL, scenario = NULL, group = "Method", facet = NULL,
     type = c("line", "bar", "boxplot", "heatmap", "profile"),
     interval = c("ci", "se", "sd", "none"), level = 0.95,
-    path = NULL, ...) {
+    nominal = 0.05, path = NULL, ...) {
   type <- match.arg(type)
   interval <- match.arg(interval)
   if (!is.numeric(level) || length(level) != 1L || is.na(level) ||
       level <= 0 || level >= 1) {
     stop("'level' must be one number strictly between zero and one.")
+  }
+  if (!is.null(nominal) &&
+      (!is.numeric(nominal) || length(nominal) != 1L || is.na(nominal) ||
+       nominal <= 0 || nominal >= 1)) {
+    stop("'nominal' must be NULL or one number strictly between zero and one.")
   }
   scenario_fields <- attr(x, "scenario_fields")
   varying <- scenario_fields[vapply(
@@ -397,7 +452,16 @@
   plot_panels <- function() {
     old <- graphics::par(no.readonly = TRUE)
     on.exit(graphics::par(old), add = TRUE)
-    if (panel_count > 1L) {
+    # Several panels share one legend, drawn in a strip below them.
+    shared_legend <- panel_count > 1L && type %in% c("line", "bar", "profile")
+    if (shared_legend) {
+      size <- grDevices::n2mfrow(panel_count)
+      cells <- seq_len(prod(size))
+      cells[cells > panel_count] <- 0L
+      graphics::layout(
+        rbind(matrix(cells, size[1L], byrow = TRUE), panel_count + 1L),
+        heights = c(rep(1, size[1L]), graphics::lcm(1.2)))
+    } else if (panel_count > 1L) {
       graphics::par(mfrow = grDevices::n2mfrow(panel_count))
     }
     attr(x, "plot_facet") <- facet
@@ -418,9 +482,18 @@
             panel_type <- if (type == "profile") "line" else type
             .plot_benchmark_panel(
               x, resolved[metric_index], metric[metric_index], scenario,
-              group, facet_value, panel_type, interval, level, ...)
+              group, facet_value, panel_type, interval, level, nominal,
+              legend = !shared_legend, ...)
           }
         }
+      }
+      if (shared_legend) {
+        groups <- unique(x[[group]])
+        graphics::par(mar = rep(0, 4L))
+        graphics::plot.new()
+        .benchmark_legend("center", groups,
+                          grDevices::hcl.colors(length(groups), "Dark 3"),
+                          type, horiz = TRUE)
       }
     }
   }

@@ -4,7 +4,7 @@
 \alias{benchmark_summary}
 \title{Summarise a method benchmark across Monte Carlo replicates}
 \usage{
-benchmark_summary(x, path = NULL, verbose = TRUE)
+benchmark_summary(x, path = NULL, verbose = TRUE, measures = c("all", "main"))
 }
 \arguments{
 \item{x}{Replicate-level result returned by \code{\link[=benchmark_methods]{benchmark_methods()}}.}
@@ -14,12 +14,17 @@ CSV file at this path.}
 
 \item{verbose}{Logical. If \code{TRUE}, reports progress, elapsed time and the
 estimated time remaining while scenario-method groups are summarised.}
+
+\item{measures}{\code{"all"} (default) for the mean and standard deviation of
+every metric, or \code{"main"} for FWER with and without signal, FDR, global
+power and within-image power.}
 }
 \value{
 A data frame with one row per scenario and method, retained
 scenario factors, the number of
 replicates, means and standard deviations of numerical metrics, and
-\code{EmpiricalFDR}/\code{EmpiricalFWER} when detection metrics are present.
+\code{EmpiricalFDR}/\code{EmpiricalFWER} when detection metrics are present. With
+\code{measures = "main"}, the five columns described above.
 }
 \description{
 Aggregates the replicate-level output of \code{\link[=benchmark_methods]{benchmark_methods()}} while
@@ -44,6 +49,17 @@ Replicates, rather than raster cells, are the independent Monte Carlo units.
 Therefore FDR and FWER are aggregated across replicate-level false
 discovery proportions and false-positive indicators, respectively.
 
+\strong{Main measures}
+
+\code{measures = "main"} returns five columns. FWER is the proportion of
+replicates with at least one false positive, kept apart for replicates
+without any signal (\code{FWERWithoutSignal}) and with it (\code{FWERWithSignal}).
+FDR is the mean proportion of false discoveries; without signal it equals
+FWER. \code{GlobalPower} is the proportion of replicates that detect at least
+one cell with a true trend, and \code{WithinImagePower} the mean proportion of
+those cells detected. BH, BKY and BY control FDR, not FWER: a high FWER
+with signal does not mean that they fail.
+
 \strong{Computational considerations}
 
 Aggregation operates on the retained benchmark table and does not rerun
@@ -65,11 +81,12 @@ replicates and 33 independent simulation-cycle controls.
 \examples{
 x <- structure(
   data.frame(Scenario = rep("null", 2), Replicate = 1:2,
-             Method = rep("method", 2), FP = c(1, 0),
+             Method = rep("method", 2), TP = 0, FP = c(1, 0), FN = 0,
              FalseDiscoveryProportion = c(1, 0),
              AnyFalsePositive = c(1, 0)),
   class = c("sptrends_benchmark", "data.frame"))
 benchmark_summary(x, verbose = FALSE)
+benchmark_summary(x, verbose = FALSE, measures = "main")
 
 }
 \seealso{

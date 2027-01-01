@@ -178,7 +178,8 @@
 #'
 #' Removes temporal (serial) autocorrelation from each cell's time
 #' series while preserving its linear trend, using one of four published
-#' methods (see the `method` argument below for the choice). The
+#' methods (see the `method` argument below for the choice). A fifth one,
+#' `"SUPW"`, preserves an abrupt change instead, for [changepoint_test()]. The
 #' default, `"TFPW_WS"`: for each cell, fit an OLS trend, compute
 #' the Durbin-Watson statistic of the residuals, and -- **only** for
 #' cells where DW indicates relevant serial autocorrelation --
@@ -248,11 +249,48 @@
 #'   Mann-Kendall-family trend test to avoid inflating its false
 #'   positive rate.
 #'
-#' Classical prewhitening is deliberately not provided as a fifth
-#' method because filtering the observed series directly can remove or
-#' attenuate part of the trend and reduce the power of the subsequent
-#' test. The four implemented procedures explicitly preserve or restore
-#' the trend, or otherwise correct the transformation.
+#' **For abrupt changes, not for trends: `method = "SUPW"`**
+#'
+#' `"SUPW"` (Serinaldi and Kilsby, 2016) is the prewhitening to use before
+#' Pettitt's test in [changepoint_test()], not before [trend_test()]. The
+#' other four methods preserve a linear trend; this one preserves a change in
+#' level. In every valid cell:
+#'
+#' 1. Pettitt's statistic locates the possible change.
+#' 2. `rho` and the step at that position are estimated together, by OLS
+#'    regression of each value on the previous one and the step. This matters
+#'    because a real change also makes consecutive values similar: estimated
+#'    alone, `rho` would include part of the change.
+#' 3. `rho`, underestimated in short series, is corrected for bias,
+#'    `(n * rho + 2) / (n - 4)`, and limited to 0.99 in absolute value.
+#' 4. The series becomes `(Y_t - rho * Y_(t-1)) / (1 - rho)`, without its
+#'    first time step. The change is still in it. The division, absent from
+#'    the original paper, keeps the level and the size of the change in the
+#'    units of the data, and does not alter Pettitt's test.
+#'
+#' What distinguishes `"SUPW"` is step 2: the change and the serial correlation
+#' are estimated at the same time, so that one is not taken for the other.
+#'
+#' **Use only one prewhitening method.** `"SUPW"` is already a complete
+#' prewhitening: do not apply it to a series prewhitened by another method, nor
+#' another method after it. The correlation would be removed twice, and its
+#' estimate would no longer be valid. This function gives a warning in both
+#' cases, recognised by the layer names. Choose one method, then test the
+#' change and, finally, apply [fdr_correction()].
+#'
+#' Where the change is much larger than the variability of the series, `rho`
+#' is somewhat underestimated. Where `rho` reaches its limit, the size of the
+#' change is not reliable, because of the division by `1 - rho`.
+#'
+#' It requires equally spaced time steps. It assumes at most one change and no
+#' gradual trend: it does not prevent a trend from being reported as a change.
+#'
+#' **Classical prewhitening**
+#'
+#' It is deliberately not provided because filtering the observed series
+#' directly can remove or attenuate part of the trend and reduce the power of
+#' the subsequent test. The four procedures for trends explicitly preserve or
+#' restore the trend, or otherwise correct the transformation.
 #'
 #' **How it works**
 #'
@@ -349,8 +387,8 @@
 #'
 #' **Statistical assumptions**
 #'
-#' All four methods assume an AR(1) noise process (no higher orders)
-#' and an approximately linear trend.
+#' All the methods assume an AR(1) noise process (no higher orders), and the
+#' four methods for trends, an approximately linear trend.
 #'
 #' **Limitations**
 #'
@@ -383,17 +421,20 @@
 #' hand-calculated references, verify method-specific gates and
 #' first-year retention, exercise constant/invalid series and boundary
 #' cases, and require identical sequential and parallel results.
-#' Yue-Pilon trend-free prewhitening is additionally compared with
-#' `modifiedmk::tfpwmk()` for the quantities both implementations define
-#' identically. See `?sptrends` for the package-wide release-check
-#' protocol; current check results belong only in `cran-comments.md`.
+#' The regression of `SUPW` is compared with [stats::lm()], and the complete
+#' sequence with `trend::pettitt.test()`; no other R package was found with
+#' the whole procedure. Yue-Pilon trend-free prewhitening is additionally
+#' compared with `modifiedmk::tfpwmk()` for the quantities both
+#' implementations define identically. See `?sptrends` for the package-wide
+#' release-check protocol; current check results belong only in
+#' `cran-comments.md`.
 #'
 #' @param x A `terra::SpatRaster`; each layer is one time step, in
 #'   increasing chronological order.
 #'   Cells with a missing or non-finite value in any layer are excluded;
 #'   their number is reported when `verbose = TRUE`.
 #' @param method Which prewhitening method to use, sharing one
-#'   interface between four related procedures (see "Methodological
+#'   interface between five related procedures (see "Methodological
 #'   details" below for the full comparison and citations).
 #'
 #'   `"TFPW_WS"` (default; TFPW-WS, also seen as "Wang-Swail
@@ -448,6 +489,13 @@
 #'     simpler trend-free methods -- their own reduced variance biases
 #'     the slope and its significance -- at the cost of a
 #'     substantially more involved procedure.
+#'
+#'   `"SUPW"` (prewhitening by simultaneous estimation):
+#'   - **Description**: Serinaldi and Kilsby (2016), for Pettitt's test in
+#'     [changepoint_test()]. Not for trends.
+#'   - **Characteristics**: estimates `rho` and an abrupt change together;
+#'     every valid cell is processed. Requires at least 10 layers.
+#'   - **Advantage**: the change is not taken for serial correlation.
 #'
 #'   **Comparison**: `TFPW_WS` uses a Durbin-Watson gate, `TFPW_Z`
 #'   and `TFPW_Y` process every valid cell unconditionally, and
@@ -524,7 +572,10 @@
 #'     `TFPW_WS`, but without the Durbin-Watson gate. For
 #'     `method = "VCTFPW"`: the same number of layers as `x`;
 #'     significantly autocorrelated cells contain the published VCTFPW
-#'     transformation and other valid cells remain unchanged.}
+#'     transformation and other valid cells remain unchanged. For
+#'     `method = "SUPW"`: **one fewer layer than `x`**, as in `TFPW_Y`, with
+#'     every valid cell prewhitened and its change in level preserved; layer
+#'     names get a `"_SUPW_prewhitened"` suffix.}
 #'   \item{diagnostics}{A `SpatRaster`. For `method = "TFPW_WS"`:
 #'     4 layers, `DW_initial`, `Rho`, `Modified` (0/1), and `Clamped`
 #'     (0/1) -- `Clamped` is `1` for a gated cell whose iterative
@@ -566,9 +617,12 @@
 #'     For `method = "VCTFPW"`: 3 layers, `Rho` (lag-1
 #'     autocorrelation of the detrended series), `Beta_corrected`, and
 #'     `Modified` (0/1, indicating whether the 95% autocorrelation gate
-#'     was crossed).}
+#'     was crossed).
+#'     For `method = "SUPW"`: 2 layers, `Rho` (corrected for bias) and
+#'     `Changepoint` (the last time before the possible change, in the units
+#'     of `t`; it does not indicate significance).}
 #'   \item{method}{The selected method, recorded as one of `"TFPW_WS"`,
-#'     `"TFPW_Y"`, `"TFPW_Z"`, or `"VCTFPW"`.}
+#'     `"TFPW_Y"`, `"TFPW_Z"`, `"VCTFPW"`, or `"SUPW"`.}
 #'
 #' @references
 #' Primary method reference (`method = "TFPW_WS"`):
@@ -625,6 +679,12 @@
 #'   Correction Prewhitening Method for Trend Detection in
 #'   Autocorrelated Data. Journal of Hydrologic Engineering, 20(12),
 #'   04015033. \doi{10.1061/(ASCE)HE.1943-5584.0001234}
+#'
+#' Primary method reference (`method = "SUPW"`):
+#' - Serinaldi, F. and Kilsby, C.G. (2016) The importance of prewhitening in
+#'   change point analysis under persistence. Stochastic Environmental
+#'   Research and Risk Assessment, 30(2), 763-777.
+#'   \doi{10.1007/s00477-015-1041-5}
 #'
 #' `VCTFPW`'s own implementation here was adapted from the logic of
 #' (not copied verbatim from -- see "Implementation notes" above for
@@ -689,12 +749,18 @@
 #' terra::nlyr(result_yp$series)
 #' terra::plot(result_yp$diagnostics$Beta_TheilSen,
 #'             main = "Preserved Theil-Sen slope (Yue-Pilon)")
+#'
+#' # Before a change-point test, not a trend test.
+#' result_supw <- prewhiten(r, method = "SUPW", report = FALSE,
+#'                          verbose = FALSE)
+#' change <- changepoint_test(result_supw$series, t = 1983:2023,
+#'                            report = FALSE, verbose = FALSE)
 #' }
 #'
 #' @family Prewhitening functions
 #' @export
 prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
-                                     "VCTFPW"), t,
+                                     "VCTFPW", "SUPW"), t,
                        dw_low = 1.4,
                        dw_high = 2.6,
                        dw_method = c("threshold", "test"),
@@ -717,6 +783,7 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
     stop("'dw_low' and 'dw_high' must be finite scalars satisfying ",
          "0 <= dw_low < dw_high <= 4.")
   }
+  .warn_prewhitened_twice(names(x), method)
   eps <- .validate_positive_numeric(eps, "eps")
   itmax <- .validate_positive_integer(itmax, "itmax")
   if (!all(terra::inMemory(x))) x <- x + 0
@@ -730,6 +797,37 @@ prewhiten <- function(x, method = c("TFPW_WS", "TFPW_Y", "TFPW_Z",
   if (!any(ok)) {
     stop("No cell has a complete time series (every cell has at least ",
          "one NA layer) -- there is nothing to prewhiten.")
+  }
+
+  if (method == "SUPW") {
+    if (n < 10) {
+      stop("'x' must have at least 10 layers (time steps) for SUPW ",
+           "prewhitening.")
+    }
+    if (verbose) {
+      message("Estimating rho together with one change in level, in every ",
+              "valid cell...")
+    }
+    fit <- .supw(X[ok, , drop = FALSE])
+    Y <- matrix(NA_real_, ncell_, n - 1L)
+    Y[ok, ] <- fit$series
+    Y_out <- terra::rast(x, nlyrs = n - 1L)
+    terra::values(Y_out) <- Y
+    names(Y_out) <- paste0(names(x)[-1], "_SUPW_prewhitened")
+    D <- matrix(NA_real_, ncell_, 2L)
+    D[ok, ] <- cbind(fit$rho, t[fit$index])
+    diagnostics <- terra::rast(x, nlyrs = 2L)
+    terra::values(diagnostics) <- D
+    names(diagnostics) <- c("Rho", "Changepoint")
+
+    out <- list(series = Y_out, diagnostics = diagnostics, method = "SUPW")
+    class(out) <- c("prewhiten", "sptrends")
+    if (isTRUE(report)) {
+      .supw_summary(diagnostics)
+      .supw_maps(diagnostics)
+    }
+    if (verbose) message("Done.")
+    return(out)
   }
 
   if (method == "VCTFPW") {
@@ -1329,5 +1427,69 @@ prewhiten_maps <- function(diagnostics, path = NULL) {
   .continuous_map(diagnostics$Beta_TheilSen, "diverging",
                   range = .robust_diverging_range(diagnostics$Beta_TheilSen),
                   main = "Preserved Theil-Sen slope")
+  invisible(NULL)
+}
+
+# SUPW estimates the correlation and the change together, in a series that has
+# not been prewhitened; other methods do not expect its result either.
+#' @noRd
+.warn_prewhitened_twice <- function(layers, method) {
+  if (method == "SUPW" && all(endsWith(layers, "_prewhitened"))) {
+    warning("'x' is already prewhitened. \"SUPW\" is a complete prewhitening ",
+            "method: apply it to the original series.", call. = FALSE)
+  } else if (all(endsWith(layers, "_SUPW_prewhitened"))) {
+    warning("'x' is already prewhitened with \"SUPW\": do not apply another ",
+            "prewhitening method to it.", call. = FALSE)
+  }
+}
+
+# Prewhitening by simultaneous estimation (Serinaldi and Kilsby, 2016, Eqs.
+# 16-18). In each cell, y[t] is regressed on y[t - 1] and on the step at the
+# position found by Pettitt's statistic, and the coefficient of y[t - 1] is
+# corrected for bias. Dividing by 1 - rho keeps the level and the size of the
+# step. Where rho cannot be estimated, it is zero.
+#' @noRd
+.supw <- function(X) {
+  n <- ncol(X)
+  index <- .pettitt_statistic(.row_ranks(X, is.finite(X)))$index
+  now <- X[, -1L, drop = FALSE]
+  before <- X[, -n, drop = FALSE]
+  centred <- before - rowMeans(before)
+  total <- rowSums(centred^2)
+  after <- outer(index, 2:n, `<`) * 1
+  after <- after - rowMeans(after)
+  step <- rowSums(after^2)
+  # A change after the first time step is the intercept of the regression.
+  share <- ifelse(step > 0, rowSums(centred * after) / step, 0)
+  centred <- centred - share * after
+  left <- rowSums(centred^2)
+  rho <- rowSums(centred * (now - rowMeans(now))) / left
+  rho <- pmin(pmax((n * rho + 2) / (n - 4), -0.99), 0.99)
+  rho[is.na(index) | left <= 1e-20 * total] <- 0
+  list(series = (now - rho * before) / (1 - rho), rho = rho, index = index)
+}
+
+#' @noRd
+.supw_summary <- function(diagnostics) {
+  rho <- terra::values(diagnostics$Rho, mat = FALSE)
+  rho <- rho[!is.na(rho)]
+  message(sprintf("Valid cells: %d, all prewhitened.", length(rho)))
+  message(sprintf("Rho, corrected for bias: median %.3f, from %.3f to %.3f.",
+                  stats::median(rho), min(rho), max(rho)))
+  invisible(NULL)
+}
+
+#' @noRd
+.supw_maps <- function(diagnostics) {
+  .rho_map(diagnostics$Rho, main = "Estimated rho (together with a change)")
+  invisible(NULL)
+}
+
+#' @noRd
+.supw_histograms <- function(diagnostics) {
+  graphics::hist(terra::values(diagnostics$Rho, mat = FALSE), breaks = 40,
+                 col = "orange", border = "white",
+                 main = "Distribution of rho (together with a change)",
+                 xlab = "rho")
   invisible(NULL)
 }

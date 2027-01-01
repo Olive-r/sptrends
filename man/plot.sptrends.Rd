@@ -9,12 +9,12 @@
 \arguments{
 \item{x}{An object of class \code{"sptrends"} (also one of \code{"tst"},
 \code{"rta"}, \code{"workflow_trends"}, \code{"trend_test"}, \code{"slope"},
-\code{"association_test"}, \code{"prewhiten"}, \code{"fdr"},
+\code{"association_test"}, \code{"changepoint_test"}, \code{"prewhiten"}, \code{"fdr"},
 \code{"spatial_autocorrelation"}, \code{"compare_detections"},
 \code{"sptrends_simulation"}, \code{"sptrends_simulation_design"}, or
 \code{"sptrends_benchmark"}),
 from \code{\link[=workflow_tst]{workflow_tst()}}, \code{\link[=workflow_rta]{workflow_rta()}}, \code{\link[=workflow_trends]{workflow_trends()}},
-\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}},
+\code{\link[=trend_test]{trend_test()}}, \code{\link[=association_test]{association_test()}}, \code{\link[=changepoint_test]{changepoint_test()}},
 \code{\link[=slope_estimator]{slope_estimator()}}, \code{\link[=prewhiten]{prewhiten()}}, \code{\link[=fdr_correction]{fdr_correction()}},
 \code{\link[=spatial_autocorrelation]{spatial_autocorrelation()}}, \code{\link[=compare_detections]{compare_detections()}},
 \code{\link[=sim_trend_stack]{sim_trend_stack()}}, \code{\link[=simulation_design]{simulation_design()}}, or \code{\link[=benchmark_methods]{benchmark_methods()}}.}
@@ -180,6 +180,10 @@ coefficient and p-value. All of them are \strong{uncorrected}: apply
 \code{\link[=fdr_correction]{fdr_correction()}} and plot its result before reporting significant
 cells. \code{alpha} defaults to the value used in the test. Two vectors have
 no map.
+\strong{Change points: \code{"changepoint_test"}.}
+Maps of the statistic, the direction, the position and the size of the
+change, or a subset through \code{panels = c("statistic", "direction", "changepoint", "magnitude")}. Position and size are drawn only in cells
+significant at \code{alpha} (default 0.05), \strong{uncorrected}.
 \strong{Diagnostic: \code{"prewhiten"}.}
 \code{which}: \code{"maps"} (default), the four diagnostic maps; \code{"histograms"},
 the two diagnostic histograms.
@@ -212,9 +216,14 @@ Benchmark plots show performance against a varying scenario factor using
 lines with uncertainty, grouped bars, replicate boxplots, two-factor
 heatmaps, or multi-metric profiles. Use \code{metric}, \code{scenario}, \code{group},
 \code{facet}, \code{type}, \code{interval}, and \code{level} to configure these views.
+Numerical factors are drawn to scale, and rates and powers share a scale
+from zero to one (change it with \code{ylim}). Panels share one legend.
+\code{nominal} draws the nominal level on FDR and FWER (default \code{0.05}; \code{NULL}
+for none).
 Confidence intervals use the between-replicate standard error and a
-Student-t critical value; intervals for rates and powers are clipped to
-their admissible range from zero to one.
+Student-t critical value, clipped to the range from zero to one; for FWER,
+global power and field power, which are yes or no in each replicate, they
+are exact binomial intervals.
 }
 
 \examples{
