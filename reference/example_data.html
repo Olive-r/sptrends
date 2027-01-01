@@ -17,7 +17,7 @@ package have something real to run on without downloading anything."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,7 @@ package have something real to run on without downloading anything."><meta prope
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://www.r-project.org/" aria-label="The R Project for Statistical Computing"><span class="fa fab fa-r-project fa-lg"></span></a></li>
@@ -98,6 +99,11 @@ folder of yearly rasters), not just a shortcut to a pre-loaded R
 object. NDVI trend analysis (vegetation "greening" and "browning")
 is also the motivating application of the True Significant Trends
 workflow itself – see the primary reference in <code><a href="workflow_tst.html">?workflow_tst</a></code>.</p>
+<p>A second, very small file accompanies it for <code><a href="association_test.html">association_test()</a></code>:
+<code>"mei_v2/mei_v2_annual.csv"</code>, annual means of the Multivariate ENSO
+Index Version 2 (MEI.v2, NOAA Physical Sciences Laboratory) for the same
+years, 1982-2023. Positive values indicate El Niño; negative values, La
+Niña. See <code>example_data("mei_v2/Readme.txt")</code> for its provenance.</p>
 <p><strong>Function type:</strong> <strong>Support function</strong> – locates package example
 files; it performs no statistical analysis.</p>
     </div>
@@ -144,6 +150,8 @@ release-check protocol.</p>
     <p>NOAA Center for Satellite Applications and Research (STAR). Blended
 Vegetation Health Product (Blended-VHP).
 <a href="https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/vh_ftp.php" class="external-link">https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/vh_ftp.php</a></p>
+<p>NOAA Physical Sciences Laboratory (PSL). Multivariate ENSO Index
+Version 2 (MEI.v2). <a href="https://psl.noaa.gov/enso/mei/" class="external-link">https://psl.noaa.gov/enso/mei/</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -157,49 +165,51 @@ Vegetation Health Product (Blended-VHP).
 <span class="r-in"><span><span class="co"># the package, so you can see what is available before using any of</span></span></span>
 <span class="r-in"><span><span class="co"># it -- you do not need to know the file names in advance.</span></span></span>
 <span class="r-in"><span><span class="fu">example_data</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "vhp_ndvi/Readme.txt"                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [2] "vhp_ndvi/VHP_SMN_annual_ndvi_1982.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [3] "vhp_ndvi/VHP_SMN_annual_ndvi_1983.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "vhp_ndvi/VHP_SMN_annual_ndvi_1984.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "vhp_ndvi/VHP_SMN_annual_ndvi_1985.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] "vhp_ndvi/VHP_SMN_annual_ndvi_1986.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "vhp_ndvi/VHP_SMN_annual_ndvi_1987.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [8] "vhp_ndvi/VHP_SMN_annual_ndvi_1988.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "vhp_ndvi/VHP_SMN_annual_ndvi_1989.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "vhp_ndvi/VHP_SMN_annual_ndvi_1990.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [11] "vhp_ndvi/VHP_SMN_annual_ndvi_1991.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [12] "vhp_ndvi/VHP_SMN_annual_ndvi_1992.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "vhp_ndvi/VHP_SMN_annual_ndvi_1993.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [14] "vhp_ndvi/VHP_SMN_annual_ndvi_1994.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [15] "vhp_ndvi/VHP_SMN_annual_ndvi_1995.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "vhp_ndvi/VHP_SMN_annual_ndvi_1996.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "vhp_ndvi/VHP_SMN_annual_ndvi_1997.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [18] "vhp_ndvi/VHP_SMN_annual_ndvi_1998.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "vhp_ndvi/VHP_SMN_annual_ndvi_1999.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [20] "vhp_ndvi/VHP_SMN_annual_ndvi_2000.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [21] "vhp_ndvi/VHP_SMN_annual_ndvi_2001.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "vhp_ndvi/VHP_SMN_annual_ndvi_2002.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [23] "vhp_ndvi/VHP_SMN_annual_ndvi_2003.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [24] "vhp_ndvi/VHP_SMN_annual_ndvi_2004.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "vhp_ndvi/VHP_SMN_annual_ndvi_2005.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [26] "vhp_ndvi/VHP_SMN_annual_ndvi_2006.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [27] "vhp_ndvi/VHP_SMN_annual_ndvi_2007.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "vhp_ndvi/VHP_SMN_annual_ndvi_2008.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [29] "vhp_ndvi/VHP_SMN_annual_ndvi_2009.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [30] "vhp_ndvi/VHP_SMN_annual_ndvi_2010.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "vhp_ndvi/VHP_SMN_annual_ndvi_2011.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [32] "vhp_ndvi/VHP_SMN_annual_ndvi_2012.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "vhp_ndvi/VHP_SMN_annual_ndvi_2013.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "vhp_ndvi/VHP_SMN_annual_ndvi_2014.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [35] "vhp_ndvi/VHP_SMN_annual_ndvi_2015.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [36] "vhp_ndvi/VHP_SMN_annual_ndvi_2016.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "vhp_ndvi/VHP_SMN_annual_ndvi_2017.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [38] "vhp_ndvi/VHP_SMN_annual_ndvi_2018.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [39] "vhp_ndvi/VHP_SMN_annual_ndvi_2019.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "vhp_ndvi/VHP_SMN_annual_ndvi_2020.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [41] "vhp_ndvi/VHP_SMN_annual_ndvi_2021.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [42] "vhp_ndvi/VHP_SMN_annual_ndvi_2022.tif"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "vhp_ndvi/VHP_SMN_annual_ndvi_2023.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "mei_v2/Readme.txt"                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2] "mei_v2/mei_v2_annual.csv"             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3] "vhp_ndvi/Readme.txt"                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "vhp_ndvi/VHP_SMN_annual_ndvi_1982.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "vhp_ndvi/VHP_SMN_annual_ndvi_1983.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] "vhp_ndvi/VHP_SMN_annual_ndvi_1984.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "vhp_ndvi/VHP_SMN_annual_ndvi_1985.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8] "vhp_ndvi/VHP_SMN_annual_ndvi_1986.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "vhp_ndvi/VHP_SMN_annual_ndvi_1987.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "vhp_ndvi/VHP_SMN_annual_ndvi_1988.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] "vhp_ndvi/VHP_SMN_annual_ndvi_1989.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [12] "vhp_ndvi/VHP_SMN_annual_ndvi_1990.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "vhp_ndvi/VHP_SMN_annual_ndvi_1991.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [14] "vhp_ndvi/VHP_SMN_annual_ndvi_1992.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [15] "vhp_ndvi/VHP_SMN_annual_ndvi_1993.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "vhp_ndvi/VHP_SMN_annual_ndvi_1994.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "vhp_ndvi/VHP_SMN_annual_ndvi_1995.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [18] "vhp_ndvi/VHP_SMN_annual_ndvi_1996.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "vhp_ndvi/VHP_SMN_annual_ndvi_1997.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [20] "vhp_ndvi/VHP_SMN_annual_ndvi_1998.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] "vhp_ndvi/VHP_SMN_annual_ndvi_1999.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "vhp_ndvi/VHP_SMN_annual_ndvi_2000.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [23] "vhp_ndvi/VHP_SMN_annual_ndvi_2001.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [24] "vhp_ndvi/VHP_SMN_annual_ndvi_2002.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "vhp_ndvi/VHP_SMN_annual_ndvi_2003.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [26] "vhp_ndvi/VHP_SMN_annual_ndvi_2004.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [27] "vhp_ndvi/VHP_SMN_annual_ndvi_2005.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "vhp_ndvi/VHP_SMN_annual_ndvi_2006.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [29] "vhp_ndvi/VHP_SMN_annual_ndvi_2007.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [30] "vhp_ndvi/VHP_SMN_annual_ndvi_2008.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "vhp_ndvi/VHP_SMN_annual_ndvi_2009.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [32] "vhp_ndvi/VHP_SMN_annual_ndvi_2010.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "vhp_ndvi/VHP_SMN_annual_ndvi_2011.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "vhp_ndvi/VHP_SMN_annual_ndvi_2012.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [35] "vhp_ndvi/VHP_SMN_annual_ndvi_2013.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [36] "vhp_ndvi/VHP_SMN_annual_ndvi_2014.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "vhp_ndvi/VHP_SMN_annual_ndvi_2015.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [38] "vhp_ndvi/VHP_SMN_annual_ndvi_2016.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [39] "vhp_ndvi/VHP_SMN_annual_ndvi_2017.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "vhp_ndvi/VHP_SMN_annual_ndvi_2018.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41] "vhp_ndvi/VHP_SMN_annual_ndvi_2019.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [42] "vhp_ndvi/VHP_SMN_annual_ndvi_2020.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "vhp_ndvi/VHP_SMN_annual_ndvi_2021.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [44] "vhp_ndvi/VHP_SMN_annual_ndvi_2022.tif"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [45] "vhp_ndvi/VHP_SMN_annual_ndvi_2023.tif"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Passing "vhp_ndvi" (the folder name from the listing above) gives</span></span></span>
@@ -263,7 +273,7 @@ Vegetation Health Product (Blended-VHP).
 <span class="r-msg co"><span class="r-pr">#&gt;</span>              41            2022 VHP_SMN_annual_ndvi_2022.tif</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>              42            2023 VHP_SMN_annual_ndvi_2023.tif</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stack built: 42 layers, 146 x 338 cells.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.42 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.30 s</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># nlyr() ("number of layers") confirms how many years came through --</span></span></span>
 <span class="r-in"><span><span class="co"># 42, one per year from 1982 to 2023.</span></span></span>

@@ -29,7 +29,7 @@ reduced to a &quot;significant / not significant&quot; call per cell."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@ reduced to a &quot;significant / not significant&quot; call per cell."><meta pro
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://www.r-project.org/" aria-label="The R Project for Statistical Computing"><span class="fa fab fa-r-project fa-lg"></span></a></li>
@@ -341,7 +342,7 @@ of the Royal Statistical Society: Series B, 57, 289-300.
 <span class="r-in"><span><span class="co"># data has no equivalent "true" answer to compare a detection against.</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_trend_stack.html">sim_trend_stack</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">15</span>, ncol <span class="op">=</span> <span class="fl">15</span>, n_time <span class="op">=</span> <span class="fl">15</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.12 s</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Two variants of the same test: classic Mann-Kendall (no</span></span></span>
 <span class="r-in"><span><span class="co"># neighbourhood averaging) vs. the Contextual version.</span></span></span>
@@ -381,16 +382,16 @@ of the Royal Statistical Society: Series B, 57, 289-300.
 <span class="r-in"><span>                                CMK <span class="op">=</span> <span class="va">cmk_s</span><span class="op">$</span><span class="va">stats</span><span class="op">$</span><span class="va">p</span> <span class="op">&lt;=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">truths_list</span><span class="op">[[</span><span class="va">s</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">sim_s</span><span class="op">$</span><span class="va">true_slope</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.11 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.09 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.09 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.27 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.06 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.06 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.07 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.07 s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.05 s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.08 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [sim_trend_stack()] elapsed: 0.10 s</span>
 <span class="r-in"><span><span class="fu">compare_detections</span><span class="op">(</span><span class="va">detections_list</span>, <span class="va">truths_list</span>, replicates <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>                   verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method n_replicates TP_mean     TP_sd FP_mean    FP_sd TN_mean    TN_sd</span>

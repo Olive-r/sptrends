@@ -1,5 +1,12 @@
 # 2. Trend inference and statistical significance
 
+``` r
+
+library(sptrends)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
+```
+
 ## Why this matters
 
 Apparent increases or decreases may result from random temporal
@@ -33,8 +40,9 @@ comprising the focal cell and its eight immediate neighbours, although
 other odd neighbourhood sizes can be configured. Because neighbouring
 cells are themselves correlated with one another, simply pooling their
 evidence would inflate the apparent significance of the result; CMK’s
-variance estimate explicitly corrects for this cross-correlation, so its
-*p*-values remain properly calibrated rather than artificially small.
+variance estimate explicitly corrects for this cross-correlation. It
+does not correct serial correlation, so its *p*-values can still be too
+small when the series are autocorrelated.
 
 ## Basic workflow
 
@@ -73,7 +81,7 @@ terra::plot(
   type = "classes",
   breaks = c(-1.5, -0.5, 0.5, 1.5),
   col = c("#1f77b4", "#D9D9D9", "#d62728"),
-  plg = list(legend = c("Decrease", "No change", "Increase")),
+  plg = list(legend = c("Decrease", "Not significant", "Increase")),
   reverse = TRUE,
   axes = FALSE,
   mar = c(1, 1, 2, 7),
@@ -92,13 +100,13 @@ cell-wise MK result shows a fragmented salt-and-pepper pattern with
 numerous isolated detections. By accounting for the cross-correlation
 among neighbouring time series, CMK reduces these isolated responses and
 identifies more spatially coherent patterns of increasing and decreasing
-trends.
+trends. Grey cells are not significant: no trend was detected, which
+does not show that there is none.
 
 For CMK, *Sm* indicates trend direction, while *VarSm* accounts for
-cross-correlation among neighbouring time series. Its *p*-values are
-therefore not artificially inflated; this correction prevents spatial
-dependence from producing underestimated uncertainty and excessive
-significance ([Douglas, Vogel and Kroll,
+cross-correlation among neighbouring time series. This correction is
+intended to prevent spatial dependence from producing underestimated
+uncertainty and excessive significance ([Douglas, Vogel and Kroll,
 2000](https://doi.org/10.1016/S0022-1694%2800%2900336-X); [Neeti and
 Eastman, 2011](https://doi.org/10.1111/j.1467-9671.2011.01280.x)).
 

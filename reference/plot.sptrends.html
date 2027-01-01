@@ -19,7 +19,7 @@ represents."><meta property="og:image" content="https://olive-r.github.io/sptren
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@ represents."><meta property="og:image" content="https://olive-r.github.io/sptren
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://www.r-project.org/" aria-label="The R Project for Statistical Computing"><span class="fa fab fa-r-project fa-lg"></span></a></li>
@@ -77,12 +78,12 @@ represents.</p>
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>An object of class <code>"sptrends"</code> (also one of <code>"tst"</code>,
 <code>"rta"</code>, <code>"workflow_trends"</code>, <code>"trend_test"</code>, <code>"slope"</code>,
-<code>"prewhiten"</code>, <code>"fdr"</code>,
+<code>"association_test"</code>, <code>"prewhiten"</code>, <code>"fdr"</code>,
 <code>"spatial_autocorrelation"</code>, <code>"compare_detections"</code>,
 <code>"sptrends_simulation"</code>, <code>"sptrends_simulation_design"</code>, or
 <code>"sptrends_benchmark"</code>),
 from <code><a href="workflow_tst.html">workflow_tst()</a></code>, <code><a href="workflow_rta.html">workflow_rta()</a></code>, <code><a href="workflow_trends.html">workflow_trends()</a></code>,
-<code><a href="trend_test.html">trend_test()</a></code>,
+<code><a href="trend_test.html">trend_test()</a></code>, <code><a href="association_test.html">association_test()</a></code>,
 <code><a href="slope_estimator.html">slope_estimator()</a></code>, <code><a href="prewhiten.html">prewhiten()</a></code>, <code><a href="fdr_correction.html">fdr_correction()</a></code>,
 <code><a href="spatial_autocorrelation.html">spatial_autocorrelation()</a></code>, <code><a href="compare_detections.html">compare_detections()</a></code>,
 <code><a href="sim_trend_stack.html">sim_trend_stack()</a></code>, <code><a href="simulation_design.html">simulation_design()</a></code>, or <code><a href="benchmark_methods.html">benchmark_methods()</a></code>.</p></dd>
@@ -103,7 +104,7 @@ maps of trend, slope, prewhitening, FDR and workflow results.</p></dd>
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p><code>NULL</code> (default, blue-white-red) or a vector of at least
 two colours, from negative to positive, for the maps centred on zero:
-slope and trend statistic. For vegetation indices, for example,
+slope, trend statistic and association. For vegetation indices, for example,
 <code>c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")</code>.</p></dd>
 
 </dl></div>
@@ -217,6 +218,13 @@ correction (see <code><a href="fdr_correction.html">fdr_correction()</a></code> 
 <strong>Trend estimation: <code>"slope"</code>.</strong>
 Draws the zero-centred diverging slope map; no <code>which</code> argument (only
 one view exists for this class).
+<strong>Association: <code>"association_test"</code>.</strong>
+<code>which</code>: <code>"maps"</code> (default), the coefficient, p-value, significance and
+direction maps, or a subset through <code>panels = c("estimate", "pvalue", "significance", "direction")</code>; <code>"histograms"</code>, histograms of the
+coefficient and p-value. All of them are <strong>uncorrected</strong>: apply
+<code><a href="fdr_correction.html">fdr_correction()</a></code> and plot its result before reporting significant
+cells. <code>alpha</code> defaults to the value used in the test. Two vectors have
+no map.
 <strong>Diagnostic: <code>"prewhiten"</code>.</strong>
 <code>which</code>: <code>"maps"</code> (default), the four diagnostic maps; <code>"histograms"</code>,
 the two diagnostic histograms.
@@ -311,10 +319,10 @@ their admissible range from zero to one.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>              42            2023 VHP_SMN_annual_ndvi_2023.tif</span>
 <span class="r-plt img"><img src="plot.sptrends-1.png" alt="" width="700" height="433"></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stack built: 42 layers, 146 x 338 cells.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.34 s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &gt;&gt; [read_ordered_stack()] elapsed: 0.31 s</span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="workflow_tst.html">workflow_tst</a></span><span class="op">(</span><span class="va">r</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Default map: direction of change (greening/browning/no change),</span></span></span>
+<span class="r-in"><span><span class="co"># Default map: direction of change (greening/browning/not significant),</span></span></span>
 <span class="r-in"><span><span class="co"># masked by FDR-BKY significance -- cells with grey are not</span></span></span>
 <span class="r-in"><span><span class="co"># significant, so they are left out of the coloured pattern.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></span>

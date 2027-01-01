@@ -45,6 +45,13 @@ shortcut to a pre-loaded R object. NDVI trend analysis (vegetation
 True Significant Trends workflow itself – see the primary reference in
 [`?workflow_tst`](https://olive-r.github.io/sptrends/reference/workflow_tst.md).
 
+A second, very small file accompanies it for
+[`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md):
+`"mei_v2/mei_v2_annual.csv"`, annual means of the Multivariate ENSO
+Index Version 2 (MEI.v2, NOAA Physical Sciences Laboratory) for the same
+years, 1982-2023. Positive values indicate El Niño; negative values, La
+Niña. See `example_data("mei_v2/Readme.txt")` for its provenance.
+
 **Function type:** **Support function** – locates package example files;
 it performs no statistical analysis.
 
@@ -94,6 +101,9 @@ NOAA Center for Satellite Applications and Research (STAR). Blended
 Vegetation Health Product (Blended-VHP).
 <https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/vh_ftp.php>
 
+NOAA Physical Sciences Laboratory (PSL). Multivariate ENSO Index Version
+2 (MEI.v2). <https://psl.noaa.gov/enso/mei/>
+
 ## See also
 
 Other example data functions:
@@ -106,49 +116,51 @@ Other example data functions:
 # the package, so you can see what is available before using any of
 # it -- you do not need to know the file names in advance.
 example_data()
-#>  [1] "vhp_ndvi/Readme.txt"                  
-#>  [2] "vhp_ndvi/VHP_SMN_annual_ndvi_1982.tif"
-#>  [3] "vhp_ndvi/VHP_SMN_annual_ndvi_1983.tif"
-#>  [4] "vhp_ndvi/VHP_SMN_annual_ndvi_1984.tif"
-#>  [5] "vhp_ndvi/VHP_SMN_annual_ndvi_1985.tif"
-#>  [6] "vhp_ndvi/VHP_SMN_annual_ndvi_1986.tif"
-#>  [7] "vhp_ndvi/VHP_SMN_annual_ndvi_1987.tif"
-#>  [8] "vhp_ndvi/VHP_SMN_annual_ndvi_1988.tif"
-#>  [9] "vhp_ndvi/VHP_SMN_annual_ndvi_1989.tif"
-#> [10] "vhp_ndvi/VHP_SMN_annual_ndvi_1990.tif"
-#> [11] "vhp_ndvi/VHP_SMN_annual_ndvi_1991.tif"
-#> [12] "vhp_ndvi/VHP_SMN_annual_ndvi_1992.tif"
-#> [13] "vhp_ndvi/VHP_SMN_annual_ndvi_1993.tif"
-#> [14] "vhp_ndvi/VHP_SMN_annual_ndvi_1994.tif"
-#> [15] "vhp_ndvi/VHP_SMN_annual_ndvi_1995.tif"
-#> [16] "vhp_ndvi/VHP_SMN_annual_ndvi_1996.tif"
-#> [17] "vhp_ndvi/VHP_SMN_annual_ndvi_1997.tif"
-#> [18] "vhp_ndvi/VHP_SMN_annual_ndvi_1998.tif"
-#> [19] "vhp_ndvi/VHP_SMN_annual_ndvi_1999.tif"
-#> [20] "vhp_ndvi/VHP_SMN_annual_ndvi_2000.tif"
-#> [21] "vhp_ndvi/VHP_SMN_annual_ndvi_2001.tif"
-#> [22] "vhp_ndvi/VHP_SMN_annual_ndvi_2002.tif"
-#> [23] "vhp_ndvi/VHP_SMN_annual_ndvi_2003.tif"
-#> [24] "vhp_ndvi/VHP_SMN_annual_ndvi_2004.tif"
-#> [25] "vhp_ndvi/VHP_SMN_annual_ndvi_2005.tif"
-#> [26] "vhp_ndvi/VHP_SMN_annual_ndvi_2006.tif"
-#> [27] "vhp_ndvi/VHP_SMN_annual_ndvi_2007.tif"
-#> [28] "vhp_ndvi/VHP_SMN_annual_ndvi_2008.tif"
-#> [29] "vhp_ndvi/VHP_SMN_annual_ndvi_2009.tif"
-#> [30] "vhp_ndvi/VHP_SMN_annual_ndvi_2010.tif"
-#> [31] "vhp_ndvi/VHP_SMN_annual_ndvi_2011.tif"
-#> [32] "vhp_ndvi/VHP_SMN_annual_ndvi_2012.tif"
-#> [33] "vhp_ndvi/VHP_SMN_annual_ndvi_2013.tif"
-#> [34] "vhp_ndvi/VHP_SMN_annual_ndvi_2014.tif"
-#> [35] "vhp_ndvi/VHP_SMN_annual_ndvi_2015.tif"
-#> [36] "vhp_ndvi/VHP_SMN_annual_ndvi_2016.tif"
-#> [37] "vhp_ndvi/VHP_SMN_annual_ndvi_2017.tif"
-#> [38] "vhp_ndvi/VHP_SMN_annual_ndvi_2018.tif"
-#> [39] "vhp_ndvi/VHP_SMN_annual_ndvi_2019.tif"
-#> [40] "vhp_ndvi/VHP_SMN_annual_ndvi_2020.tif"
-#> [41] "vhp_ndvi/VHP_SMN_annual_ndvi_2021.tif"
-#> [42] "vhp_ndvi/VHP_SMN_annual_ndvi_2022.tif"
-#> [43] "vhp_ndvi/VHP_SMN_annual_ndvi_2023.tif"
+#>  [1] "mei_v2/Readme.txt"                    
+#>  [2] "mei_v2/mei_v2_annual.csv"             
+#>  [3] "vhp_ndvi/Readme.txt"                  
+#>  [4] "vhp_ndvi/VHP_SMN_annual_ndvi_1982.tif"
+#>  [5] "vhp_ndvi/VHP_SMN_annual_ndvi_1983.tif"
+#>  [6] "vhp_ndvi/VHP_SMN_annual_ndvi_1984.tif"
+#>  [7] "vhp_ndvi/VHP_SMN_annual_ndvi_1985.tif"
+#>  [8] "vhp_ndvi/VHP_SMN_annual_ndvi_1986.tif"
+#>  [9] "vhp_ndvi/VHP_SMN_annual_ndvi_1987.tif"
+#> [10] "vhp_ndvi/VHP_SMN_annual_ndvi_1988.tif"
+#> [11] "vhp_ndvi/VHP_SMN_annual_ndvi_1989.tif"
+#> [12] "vhp_ndvi/VHP_SMN_annual_ndvi_1990.tif"
+#> [13] "vhp_ndvi/VHP_SMN_annual_ndvi_1991.tif"
+#> [14] "vhp_ndvi/VHP_SMN_annual_ndvi_1992.tif"
+#> [15] "vhp_ndvi/VHP_SMN_annual_ndvi_1993.tif"
+#> [16] "vhp_ndvi/VHP_SMN_annual_ndvi_1994.tif"
+#> [17] "vhp_ndvi/VHP_SMN_annual_ndvi_1995.tif"
+#> [18] "vhp_ndvi/VHP_SMN_annual_ndvi_1996.tif"
+#> [19] "vhp_ndvi/VHP_SMN_annual_ndvi_1997.tif"
+#> [20] "vhp_ndvi/VHP_SMN_annual_ndvi_1998.tif"
+#> [21] "vhp_ndvi/VHP_SMN_annual_ndvi_1999.tif"
+#> [22] "vhp_ndvi/VHP_SMN_annual_ndvi_2000.tif"
+#> [23] "vhp_ndvi/VHP_SMN_annual_ndvi_2001.tif"
+#> [24] "vhp_ndvi/VHP_SMN_annual_ndvi_2002.tif"
+#> [25] "vhp_ndvi/VHP_SMN_annual_ndvi_2003.tif"
+#> [26] "vhp_ndvi/VHP_SMN_annual_ndvi_2004.tif"
+#> [27] "vhp_ndvi/VHP_SMN_annual_ndvi_2005.tif"
+#> [28] "vhp_ndvi/VHP_SMN_annual_ndvi_2006.tif"
+#> [29] "vhp_ndvi/VHP_SMN_annual_ndvi_2007.tif"
+#> [30] "vhp_ndvi/VHP_SMN_annual_ndvi_2008.tif"
+#> [31] "vhp_ndvi/VHP_SMN_annual_ndvi_2009.tif"
+#> [32] "vhp_ndvi/VHP_SMN_annual_ndvi_2010.tif"
+#> [33] "vhp_ndvi/VHP_SMN_annual_ndvi_2011.tif"
+#> [34] "vhp_ndvi/VHP_SMN_annual_ndvi_2012.tif"
+#> [35] "vhp_ndvi/VHP_SMN_annual_ndvi_2013.tif"
+#> [36] "vhp_ndvi/VHP_SMN_annual_ndvi_2014.tif"
+#> [37] "vhp_ndvi/VHP_SMN_annual_ndvi_2015.tif"
+#> [38] "vhp_ndvi/VHP_SMN_annual_ndvi_2016.tif"
+#> [39] "vhp_ndvi/VHP_SMN_annual_ndvi_2017.tif"
+#> [40] "vhp_ndvi/VHP_SMN_annual_ndvi_2018.tif"
+#> [41] "vhp_ndvi/VHP_SMN_annual_ndvi_2019.tif"
+#> [42] "vhp_ndvi/VHP_SMN_annual_ndvi_2020.tif"
+#> [43] "vhp_ndvi/VHP_SMN_annual_ndvi_2021.tif"
+#> [44] "vhp_ndvi/VHP_SMN_annual_ndvi_2022.tif"
+#> [45] "vhp_ndvi/VHP_SMN_annual_ndvi_2023.tif"
 
 # \donttest{
 # Passing "vhp_ndvi" (the folder name from the listing above) gives
@@ -212,7 +224,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE)
 #>              41            2022 VHP_SMN_annual_ndvi_2022.tif
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.42 s
+#> >> [read_ordered_stack()] elapsed: 0.30 s
 
 # nlyr() ("number of layers") confirms how many years came through --
 # 42, one per year from 1982 to 2023.

@@ -1,5 +1,12 @@
 # 1. Dealing with serial correlation
 
+``` r
+
+library(sptrends)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
+```
+
 ## Why this matters
 
 Serial correlation occurs when successive observations in a time series

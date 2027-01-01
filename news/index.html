@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,7 @@
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://www.r-project.org/" aria-label="The R Project for Statistical Computing"><span class="fa fab fa-r-project fa-lg"></span></a></li>
@@ -41,6 +42,23 @@
       <small>Source: <a href="https://github.com/Olive-r/sptrends/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.7.0" id="sptrends-170">sptrends 1.7.0<a class="anchor" aria-label="anchor" href="#sptrends-170"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-7-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-7-0"></a></h3>
+<ul><li>
+<code><a href="../reference/association_test.html">association_test()</a></code>: temporal association between two variables (raster or vector); Pearson, Spearman and Kendall, with <code>lag</code> and optional <code>detrend</code>. p-values uncorrected: use <code><a href="../reference/fdr_correction.html">fdr_correction()</a></code>.</li>
+<li>New vignette: association between two variables.</li>
+<li>Example data: annual MEI.v2 index, 1982-2023.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-1-7-0">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-7-0"></a></h3>
+<ul><li>
+<code><a href="../reference/trend_test.html">trend_test()</a></code>: cells without a significant trend are labelled “Not significant” instead of “No change”. Results unchanged.</li>
+<li>Vignettes: data loading is now shown, so examples can be copied.</li>
+<li>Vignettes: clarified FDR assumptions, CMK p-values, slope units and which stages of <code><a href="../reference/workflow_trends.html">workflow_trends()</a></code> can be omitted.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.6.6" id="sptrends-166">sptrends 1.6.6<a class="anchor" aria-label="anchor" href="#sptrends-166"></a></h2>
 <div class="section level3">

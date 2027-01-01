@@ -1,5 +1,12 @@
 # 5. Trend workflows and published methods
 
+``` r
+
+library(sptrends)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
+```
+
 ## Why this matters
 
 A complete trend analysis is not one problem but several: serial
@@ -27,9 +34,11 @@ coordinates the selected stages and returns one `sptrends` object
 compatible with [`print()`](https://rdrr.io/r/base/print.html),
 [`summary()`](https://rdrr.io/r/base/summary.html) and
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html). Unlike TST
-itself, it is fully configurable: any stage can be swapped for an
-alternative method or omitted, to match the analysis the user actually
-needs – so not every configuration it can build should be called TST.
+itself, it is configurable: the method of every stage can be changed,
+and every stage except the trend test can be omitted, with
+`prewhiten_method = "none"`, `slope_method = NULL` or
+`fdr_method = NULL` – so not every configuration it can build should be
+called TST.
 
 ## Basic workflow
 

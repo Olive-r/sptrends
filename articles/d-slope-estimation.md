@@ -1,5 +1,12 @@
 # 3. Trend magnitude estimation
 
+``` r
+
+library(sptrends)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
+```
+
 ## Why this matters
 
 Trend tests and slope estimators answer different questions: the former
@@ -16,7 +23,10 @@ reached statistical significance.
 
 Trend magnitude describes how rapidly a variable changes over time. In
 `sptrends`, it is quantified through slope estimation and expressed in
-the units of the input variable per unit of time.
+the units of the input variable per unit of time. That unit is set by
+`t`: by default it is one time step (`t = 1, 2, 3...`), even if the
+raster has dates, so the slope is per year only when the layers are
+annual or `t` is given in years.
 [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md)
 estimates one temporal slope for each valid raster cell and returns a
 raster representing the rate of change across the study area. Theil-Sen
@@ -28,9 +38,10 @@ balance between computational efficiency and resistance to outliers.
 ## Basic workflow
 
 The example below applies the recommended Theil-Sen estimator to the
-complete annual NDVI raster series at its original spatial resolution.
-The map shows raw slope estimates without filtering by statistical
-significance.
+complete annual NDVI raster series, at the 100 km resolution of the
+example data (the original NOAA product is finer). Here `t` contains
+years, so slopes are in NDVI units per year. The map shows raw slope
+estimates without filtering by statistical significance.
 
 ``` r
 

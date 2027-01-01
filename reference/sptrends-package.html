@@ -27,7 +27,7 @@ comparing and applying methods for spatiotemporal trend analysis."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@ comparing and applying methods for spatiotemporal trend analysis."><meta propert
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://www.r-project.org/" aria-label="The R Project for Statistical Computing"><span class="fa fab fa-r-project fa-lg"></span></a></li>
@@ -139,8 +140,9 @@ interpreting this step; it does not prove its complete assumptions.</p></li>
 quick start, or <code><a href="../articles/b-prewhitening.html">vignette("b-prewhitening")</a></code>,
 <code><a href="../articles/c-trend-test.html">vignette("c-trend-test")</a></code>,
 <code><a href="../articles/d-slope-estimation.html">vignette("d-slope-estimation")</a></code>,
-<code><a href="../articles/e-fdr-correction.html">vignette("e-fdr-correction")</a></code>, and
-<code><a href="../articles/g-workflow-trends.html">vignette("g-workflow-trends")</a></code> for concise introductory guides.
+<code><a href="../articles/e-fdr-correction.html">vignette("e-fdr-correction")</a></code>,
+<code><a href="../articles/g-workflow-trends.html">vignette("g-workflow-trends")</a></code>, and
+<code><a href="../articles/h-association-test.html">vignette("h-association-test")</a></code> for concise introductory guides.
 <code><a href="workflow_rta.html">workflow_rta()</a></code>
 runs its own,
 shorter three-step workflow the same way:
@@ -156,7 +158,8 @@ type", but as an index:</p>
 <code><a href="read_ordered_stack.html">read_ordered_stack()</a></code>/<code><a href="read_netcdf_stack.html">read_netcdf_stack()</a></code>,
 <code><a href="trend_test.html">trend_test()</a></code> (with its own
 <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>/<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>/<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> – see <code><a href="print.sptrends.html">print.sptrends()</a></code>),
-<code><a href="fdr_correction.html">fdr_correction()</a></code> (with its own
+<code><a href="association_test.html">association_test()</a></code> (the equivalent step for two variables, not part of
+TST or RTA), <code><a href="fdr_correction.html">fdr_correction()</a></code> (with its own
 <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>/<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>/<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> – see <code><a href="print.sptrends.html">print.sptrends()</a></code>),
 <code><a href="workflow_tst.html">workflow_tst()</a></code> (which
 chains preprocessing, the previous two, and <code><a href="slope_estimator.html">slope_estimator()</a></code>) and
@@ -240,6 +243,8 @@ packaged data with <code><a href="https://rdrr.io/r/tools/checkRdaFiles.html" cl
 of this protocol.</p></li>
 </ul><p><strong>External numerical controls</strong> compare independent implementations
 only where they calculate the same estimand:</p><ul><li><p>classic Mann-Kendall against <code>Kendall</code> and <code>trend</code>;</p></li>
+<li><p>association tests against <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">stats::cor.test()</a></code>, <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code> and
+<code>Kendall</code>;</p></li>
 <li><p>CMK against its published RAMK equations and the open-source
 <code>ConMK</code> implementation;</p></li>
 <li><p>regional score aggregation against <code>rkt</code>, without requiring its

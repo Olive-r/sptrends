@@ -1,5 +1,28 @@
 # Changelog
 
+## sptrends 1.7.0
+
+### New features
+
+- [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md):
+  temporal association between two variables (raster or vector);
+  Pearson, Spearman and Kendall, with `lag` and optional `detrend`.
+  p-values uncorrected: use
+  [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md).
+- New vignette: association between two variables.
+- Example data: annual MEI.v2 index, 1982-2023.
+
+### Improvements
+
+- [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md):
+  cells without a significant trend are labelled “Not significant”
+  instead of “No change”. Results unchanged.
+- Vignettes: data loading is now shown, so examples can be copied.
+- Vignettes: clarified FDR assumptions, CMK p-values, slope units and
+  which stages of
+  [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md)
+  can be omitted.
+
 ## sptrends 1.6.6
 
 ### Improvements

@@ -6,6 +6,7 @@ returns –
 [`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md),
 [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md),
 [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
+[`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md),
 [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
 [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md),
 and
@@ -38,14 +39,15 @@ print(x, ...)
 - x:
 
   An object of class `"sptrends"` (also one of `"tst"`, `"rta"`,
-  `"workflow_trends"`, `"trend_test"`, `"slope"`, `"prewhiten"`,
-  `"fdr"`, `"spatial_autocorrelation"`, `"compare_detections"`,
-  `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
-  `"sptrends_benchmark"`), from
+  `"workflow_trends"`, `"trend_test"`, `"slope"`, `"association_test"`,
+  `"prewhiten"`, `"fdr"`, `"spatial_autocorrelation"`,
+  `"compare_detections"`, `"sptrends_simulation"`,
+  `"sptrends_simulation_design"`, or `"sptrends_benchmark"`), from
   [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md),
   [`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md),
   [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md),
   [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
+  [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md),
   [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
   [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md),
   [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md),
@@ -100,10 +102,16 @@ optional stages and the qualified Moran assessment when requested.
 **Trend estimation: `"trend_test"`.** How many cells were tested, and
 how many are significant at the conventional alpha=0.05 threshold,
 uncorrected. **Trend estimation: `"slope"`.** How many cells have a
-valid slope, and its range. **Diagnostic: `"prewhiten"`.** How many
-cells were prewhitened, out of how many valid cells. **Diagnostic:
-`"fdr"`.** How many cells are significant under each method that was
-requested (raw, BH, BKY, and BY, if it was explicitly requested – see
+valid slope, and its range. **Association: `"association_test"`.**
+Method, lag and interval; cells tested and cells significant at `alpha`,
+uncorrected, followed by the route to
+[`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md).
+Two vectors show the single result instead. Notes on shared trend and
+autocorrelation appear when they apply. **Diagnostic: `"prewhiten"`.**
+How many cells were prewhitened, out of how many valid cells.
+**Diagnostic: `"fdr"`.** How many cells are significant under each
+method that was requested (raw, BH, BKY, and BY, if it was explicitly
+requested – see
 [`?fdr_correction`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)'s
 own `method` argument for why `"BY"` is opt-in, not part of its own
 default). **Diagnostic: `"spatial_autocorrelation"`.** Global results
@@ -182,7 +190,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.23 s
+#> >> [read_ordered_stack()] elapsed: 0.36 s
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 print(result)  # dispatches to the "tst" case above
 #> <True Significant Trends (TST) result>

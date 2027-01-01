@@ -22,14 +22,15 @@ plot(x, ..., legend = c("right", "bottom", "none"), palette = NULL)
 - x:
 
   An object of class `"sptrends"` (also one of `"tst"`, `"rta"`,
-  `"workflow_trends"`, `"trend_test"`, `"slope"`, `"prewhiten"`,
-  `"fdr"`, `"spatial_autocorrelation"`, `"compare_detections"`,
-  `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
-  `"sptrends_benchmark"`), from
+  `"workflow_trends"`, `"trend_test"`, `"slope"`, `"association_test"`,
+  `"prewhiten"`, `"fdr"`, `"spatial_autocorrelation"`,
+  `"compare_detections"`, `"sptrends_simulation"`,
+  `"sptrends_simulation_design"`, or `"sptrends_benchmark"`), from
   [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md),
   [`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md),
   [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md),
   [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
+  [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md),
   [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
   [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md),
   [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md),
@@ -55,8 +56,8 @@ plot(x, ..., legend = c("right", "bottom", "none"), palette = NULL)
 - palette:
 
   `NULL` (default, blue-white-red) or a vector of at least two colours,
-  from negative to positive, for the maps centred on zero: slope and
-  trend statistic. For vegetation indices, for example,
+  from negative to positive, for the maps centred on zero: slope, trend
+  statistic and association. For vegetation indices, for example,
   `c("saddlebrown", "tan", "grey92", "limegreen", "darkgreen")`.
 
 ## Value
@@ -208,17 +209,25 @@ and the `"fdr"` case below).
 `alpha`: significance threshold, only used when `which = "maps"`.
 **Trend estimation: `"slope"`.** Draws the zero-centred diverging slope
 map; no `which` argument (only one view exists for this class).
-**Diagnostic: `"prewhiten"`.** `which`: `"maps"` (default), the four
-diagnostic maps; `"histograms"`, the two diagnostic histograms.
-**Diagnostic: `"fdr"`.** `which`: `"significance"` (default),
-significance maps (raster input only); `"pvalue_histogram"`, histogram
-of the raw input p-values; `"comparison"`, bar chart comparing
-significant counts across whichever of raw/BH/BKY/BY were actually
-requested; `"threshold"`, the BH vs. BKY step-up threshold plot (only if
-BKY was requested). **Diagnostic: `"spatial_autocorrelation"`.** Global
-results draw the null distribution with the observed statistic marked.
-Local results draw the statistic, empirical z, raw permutation p-value
-and exploratory raw-significance map. Apply and plot
+**Association: `"association_test"`.** `which`: `"maps"` (default), the
+coefficient, p-value, significance and direction maps, or a subset
+through `panels = c("estimate", "pvalue", "significance", "direction")`;
+`"histograms"`, histograms of the coefficient and p-value. All of them
+are **uncorrected**: apply
+[`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)
+and plot its result before reporting significant cells. `alpha` defaults
+to the value used in the test. Two vectors have no map. **Diagnostic:
+`"prewhiten"`.** `which`: `"maps"` (default), the four diagnostic maps;
+`"histograms"`, the two diagnostic histograms. **Diagnostic: `"fdr"`.**
+`which`: `"significance"` (default), significance maps (raster input
+only); `"pvalue_histogram"`, histogram of the raw input p-values;
+`"comparison"`, bar chart comparing significant counts across whichever
+of raw/BH/BKY/BY were actually requested; `"threshold"`, the BH vs. BKY
+step-up threshold plot (only if BKY was requested). **Diagnostic:
+`"spatial_autocorrelation"`.** Global results draw the null distribution
+with the observed statistic marked. Local results draw the statistic,
+empirical z, raw permutation p-value and exploratory raw-significance
+map. Apply and plot
 [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)
 separately for BH, BKY or BY inference. **Validation:
 `"compare_detections"`.** Intended mainly for simulation studies – not
@@ -301,10 +310,10 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.34 s
+#> >> [read_ordered_stack()] elapsed: 0.31 s
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 
-# Default map: direction of change (greening/browning/no change),
+# Default map: direction of change (greening/browning/not significant),
 # masked by FDR-BKY significance -- cells with grey are not
 # significant, so they are left out of the coloured pattern.
 plot(result)

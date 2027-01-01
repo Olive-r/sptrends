@@ -21,14 +21,15 @@ summary(object, ...)
 - object:
 
   An object of class `"sptrends"` (also one of `"tst"`, `"rta"`,
-  `"workflow_trends"`, `"trend_test"`, `"slope"`, `"prewhiten"`,
-  `"fdr"`, `"spatial_autocorrelation"`, `"compare_detections"`,
-  `"sptrends_simulation"`, `"sptrends_simulation_design"`, or
-  `"sptrends_benchmark"`), from
+  `"workflow_trends"`, `"trend_test"`, `"slope"`, `"association_test"`,
+  `"prewhiten"`, `"fdr"`, `"spatial_autocorrelation"`,
+  `"compare_detections"`, `"sptrends_simulation"`,
+  `"sptrends_simulation_design"`, or `"sptrends_benchmark"`), from
   [`workflow_tst()`](https://olive-r.github.io/sptrends/reference/workflow_tst.md),
   [`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md),
   [`workflow_trends()`](https://olive-r.github.io/sptrends/reference/workflow_trends.md),
   [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
+  [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md),
   [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md),
   [`prewhiten()`](https://olive-r.github.io/sptrends/reference/prewhiten.md),
   [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md),
@@ -79,8 +80,12 @@ increase/decrease/no-change breakdown at multiple alpha levels; calls
 internally. **Trend estimation: `"slope"`.** Valid cells, range, median,
 mean, and the increasing/decreasing/flat breakdown; calls
 [`slope_summary()`](https://olive-r.github.io/sptrends/reference/slope_summary.md)
-internally. **Diagnostic: `"prewhiten"`.** Valid cells, cells
-prewhitened, mean rho among them, and median Durbin-Watson; calls
+internally. **Association: `"association_test"`.** The
+[`print()`](https://rdrr.io/r/base/print.html) overview plus valid
+pairs, range of the coefficient, diagnostics and a table of positive and
+negative uncorrected significant cells for each value of `alpha`.
+**Diagnostic: `"prewhiten"`.** Valid cells, cells prewhitened, mean rho
+among them, and median Durbin-Watson; calls
 [`prewhiten_summary()`](https://olive-r.github.io/sptrends/reference/prewhiten_summary.md)
 internally. **Diagnostic: `"fdr"`.** Significant/not-significant counts
 and percentages for every method requested; calls
@@ -160,7 +165,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.23 s
+#> >> [read_ordered_stack()] elapsed: 0.73 s
 result <- workflow_tst(r, report = FALSE, verbose = FALSE)
 summary(result)  # dispatches to the "tst" case above
 #> === FDR correction (the actual TST result) ===

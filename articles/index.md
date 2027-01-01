@@ -14,3 +14,5 @@
   testing](https://olive-r.github.io/sptrends/articles/e-fdr-correction.md):
 - [5. Trend workflows and published
   methods](https://olive-r.github.io/sptrends/articles/g-workflow-trends.md):
+- [6. Association between two
+  variables](https://olive-r.github.io/sptrends/articles/h-association-test.md):

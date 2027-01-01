@@ -16,6 +16,9 @@ stages explicit and separate: serial-correlation assessment and
 treatment, trend testing, slope estimation and multiple-testing
 correction. These stages may be used independently or combined within
 complete analytical workflows.
+[`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
+extends the same approach to two variables, such as vegetation and a
+climate index.
 
 This is not simply a sequence of steps assembled for convenience. True
 Significant Trends (TST), introduced by [Gutiérrez-Hernández and García
@@ -112,7 +115,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 ![](a-getting-started_files/figure-html/unnamed-chunk-2-1.png)
 
     #> Stack built: 42 layers, 146 x 338 cells.
-    #> >> [read_ordered_stack()] elapsed: 3.76 s
+    #> >> [read_ordered_stack()] elapsed: 5.62 s
     r
     #> class       : SpatRaster
     #> size        : 146, 338, 42  (nrow, ncol, nlyr)
@@ -230,6 +233,7 @@ black box.
 | How large is the change? | [Slope-estimation vignette](https://olive-r.github.io/sptrends/articles/d-slope-estimation.md) |
 | Which findings survive multiple testing? | [Multiple-testing vignette](https://olive-r.github.io/sptrends/articles/e-fdr-correction.md) |
 | How do I combine the stages? | [Trend-workflows vignette](https://olive-r.github.io/sptrends/articles/g-workflow-trends.md) |
+| Is the variable related to another one? | [Association vignette](https://olive-r.github.io/sptrends/articles/h-association-test.md) |
 
 ## Common mistakes
 

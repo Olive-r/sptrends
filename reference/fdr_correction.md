@@ -6,7 +6,8 @@ single-layer `SpatRaster` or a numeric vector. This function does not
 compute p-values itself – it is the final inferential step of the
 standard sptrends workflow, applied once one raw p-value has already
 been obtained for every spatial cell (e.g. with
-[`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md)
+[`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md),
+[`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
 or local
 [`spatial_autocorrelation()`](https://olive-r.github.io/sptrends/reference/spatial_autocorrelation.md)),
 and it controls the expected false discovery rate across the complete
@@ -167,7 +168,8 @@ cell.
 
     raster time series or one spatial field
         |
-    trend_test() or spatial_autocorrelation(scope = "local")
+    trend_test(), association_test() or
+    spatial_autocorrelation(scope = "local")
         |
     raw *p*-values (`trend$stats$p` or `local$p`)
         |
@@ -387,7 +389,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.28 s
+#> >> [read_ordered_stack()] elapsed: 0.53 s
 trend <- trend_test(r, report = FALSE, verbose = FALSE)
 
 # Corrects trend$stats$p for the fact that every cell was tested at once

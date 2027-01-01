@@ -186,7 +186,7 @@ scenarios <- list(null = list(nrow = 6, ncol = 6, n_time = 8,
                               trend_fraction = 0))
 result <- benchmark_methods(scenarios, methods, n_replicates = 2,
                             seed = 1, verbose = FALSE)
-#> >> [compare_detections()] elapsed: 0.00 s
+#> >> [compare_detections()] elapsed: 0.02 s
 #> >> [compare_detections()] elapsed: 0.02 s
 result
 #> <sptrends benchmark>

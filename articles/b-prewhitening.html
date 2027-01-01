@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -75,6 +76,10 @@
 
     
     
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Olive-r/sptrends" class="external-link">sptrends</a></span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_ordered_stack.html">read_ordered_stack</a></span><span class="op">(</span><span class="fu"><a href="../reference/example_data.html">example_data</a></span><span class="op">(</span><span class="st">"vhp_ndvi"</span><span class="op">)</span>, report <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                        verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="why-this-matters">Why this matters<a class="anchor" aria-label="anchor" href="#why-this-matters"></a>
 </h2>
@@ -103,7 +108,7 @@ filtering the raw series directly may attenuate the trend being analysed
 <div class="section level2">
 <h2 id="basic-workflow">Basic workflow<a class="anchor" aria-label="anchor" href="#basic-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/prewhiten.html">prewhiten</a></span><span class="op">(</span><span class="va">r</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">pw</span></span>
 <span><span class="co">#&gt; &lt;Wang &amp; Swail (2001) prewhitening result&gt;</span></span>
@@ -120,7 +125,7 @@ Values near 2 indicate little first-order serial correlation. With the
 default diagnostic thresholds, values below 1.4 indicate relevant
 positive autocorrelation and values above 2.6 indicate relevant negative
 autocorrelation.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pw</span><span class="op">)</span></span></code></pre></div>
 <p><img src="b-prewhitening_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="Spatial diagnostics from selective trend-free prewhitening" width="576"><img src="b-prewhitening_files/figure-html/unnamed-chunk-3-2.png" class="r-plt" alt="Spatial diagnostics from selective trend-free prewhitening" width="576"><img src="b-prewhitening_files/figure-html/unnamed-chunk-3-3.png" class="r-plt" alt="Spatial diagnostics from selective trend-free prewhitening" width="576"></p>
 <p>The diagnostic maps show the initial Durbin-Watson statistic, the

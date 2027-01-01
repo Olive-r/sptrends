@@ -1,5 +1,12 @@
 # 4. Correcting for multiple testing
 
+``` r
+
+library(sptrends)
+r <- read_ordered_stack(example_data("vhp_ndvi"), report = FALSE,
+                        verbose = FALSE)
+```
+
 ## Why this matters
 
 Consider a trend test applied to a single environmental time series at a
@@ -202,16 +209,17 @@ BH ([Benjamini and Hochberg,
 ([Benjamini, Krieger and Yekutieli,
 2006](https://doi.org/10.1093/biomet/93.3.491)) assume that the trend
 tests are independent or positively dependent. Positive spatial
-dependence is often expected in gridded environmental data because
-neighbouring cells tend to share similar conditions, but it should be
-examined rather than assumed.
-[`spatial_autocorrelation()`](https://olive-r.github.io/sptrends/reference/spatial_autocorrelation.md)
-can be used to assess whether the spatial pattern is consistent with
-positive dependence. BH and BKY are the recommended procedures: BH
-provides a standard and reliable starting point ([Gutiérrez-Hernández
-and García, 2025c](https://doi.org/10.1080/2150704X.2025.2478664)),
-whereas BKY is particularly attractive when its adaptive estimation is
-expected to increase statistical power ([Gutiérrez-Hernández and García,
+dependence, as indicated by a positive Moran’s *I* (see
+[`spatial_autocorrelation()`](https://olive-r.github.io/sptrends/reference/spatial_autocorrelation.md)),
+is the usual situation in gridded data. BH and BKY kept the FDR below
+its target in simulations under this kind of dependence, even when it
+was strong.
+
+BH and BKY are the recommended procedures: BH provides a standard and
+reliable starting point ([Gutiérrez-Hernández and García,
+2025c](https://doi.org/10.1080/2150704X.2025.2478664)), whereas BKY is
+particularly attractive when its adaptive estimation is expected to
+increase statistical power ([Gutiérrez-Hernández and García,
 2025a](https://doi.org/10.3390/math13223630)). BY accommodates arbitrary
 dependence but is highly conservative and can substantially reduce
 power; it would therefore be discarded in most applications and retained

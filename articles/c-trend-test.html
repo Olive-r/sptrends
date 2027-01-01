@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -75,6 +76,10 @@
 
     
     
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Olive-r/sptrends" class="external-link">sptrends</a></span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_ordered_stack.html">read_ordered_stack</a></span><span class="op">(</span><span class="fu"><a href="../reference/example_data.html">example_data</a></span><span class="op">(</span><span class="st">"vhp_ndvi"</span><span class="op">)</span>, report <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                        verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="why-this-matters">Why this matters<a class="anchor" aria-label="anchor" href="#why-this-matters"></a>
 </h2>
@@ -107,13 +112,14 @@ its eight immediate neighbours, although other odd neighbourhood sizes
 can be configured. Because neighbouring cells are themselves correlated
 with one another, simply pooling their evidence would inflate the
 apparent significance of the result; CMK’s variance estimate explicitly
-corrects for this cross-correlation, so its <em>p</em>-values remain
-properly calibrated rather than artificially small.</p>
+corrects for this cross-correlation. It does not correct serial
+correlation, so its <em>p</em>-values can still be too small when the
+series are autocorrelated.</p>
 </div>
 <div class="section level2">
 <h2 id="basic-workflow">Basic workflow<a class="anchor" aria-label="anchor" href="#basic-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trend_test.html">trend_test</a></span><span class="op">(</span><span class="va">r</span>, method <span class="op">=</span> <span class="st">"MK"</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">cmk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trend_test.html">trend_test</a></span><span class="op">(</span><span class="va">r</span>, method <span class="op">=</span> <span class="st">"CMK"</span>, report <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">mk</span></span>
@@ -122,7 +128,7 @@ properly calibrated rather than artificially small.</p>
 <span><span class="va">cmk</span></span>
 <span><span class="co">#&gt; &lt;Contextual Mann-Kendall (3x3) result&gt;</span></span>
 <span><span class="co">#&gt; Cells tested: 15675 | significant at alpha=0.05 (uncorrected): 9004 (57.4%)</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">direction_class</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">result</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">statistic</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="st">"Sm"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">stats</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">result</span><span class="op">$</span><span class="va">stats</span><span class="op">$</span><span class="va">Sm</span></span>
@@ -144,7 +150,7 @@ properly calibrated rather than artificially small.</p>
 <span>  type <span class="op">=</span> <span class="st">"classes"</span>,</span>
 <span>  breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
 <span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f77b4"</span>, <span class="st">"#D9D9D9"</span>, <span class="st">"#d62728"</span><span class="op">)</span>,</span>
-<span>  plg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Decrease"</span>, <span class="st">"No change"</span>, <span class="st">"Increase"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  plg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Decrease"</span>, <span class="st">"Not significant"</span>, <span class="st">"Increase"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  reverse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  axes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">7</span><span class="op">)</span>,</span>
@@ -161,12 +167,12 @@ directly. The cell-wise MK result shows a fragmented salt-and-pepper
 pattern with numerous isolated detections. By accounting for the
 cross-correlation among neighbouring time series, CMK reduces these
 isolated responses and identifies more spatially coherent patterns of
-increasing and decreasing trends.</p>
+increasing and decreasing trends. Grey cells are not significant: no
+trend was detected, which does not show that there is none.</p>
 <p>For CMK, <em>Sm</em> indicates trend direction, while <em>VarSm</em>
-accounts for cross-correlation among neighbouring time series. Its
-<em>p</em>-values are therefore not artificially inflated; this
-correction prevents spatial dependence from producing underestimated
-uncertainty and excessive significance (<a href="https://doi.org/10.1016/S0022-1694%2800%2900336-X" class="external-link">Douglas, Vogel
+accounts for cross-correlation among neighbouring time series. This
+correction is intended to prevent spatial dependence from producing
+underestimated uncertainty and excessive significance (<a href="https://doi.org/10.1016/S0022-1694%2800%2900336-X" class="external-link">Douglas, Vogel
 and Kroll, 2000</a>; <a href="https://doi.org/10.1111/j.1467-9671.2011.01280.x" class="external-link">Neeti and
 Eastman, 2011</a>).</p>
 <p>The returned <em>p</em>-values are unadjusted. Selecting and
@@ -232,7 +238,7 @@ prewhitening would usually correct the same problem twice.</p>
 <p>The default 3 × 3 neighbourhood follows the region described by Neeti
 and Eastman (2011), as implemented in TerrSet’s Kendall module. Larger
 odd values change the spatial scale rather than the underlying test:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trend_5</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trend_test.html">trend_test</a></span><span class="op">(</span><span class="va">r</span>, window_size <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>Begin with 3 × 3 unless the process scale and raster resolution
 justify a broader region.</p>

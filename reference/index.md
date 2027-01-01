@@ -80,6 +80,8 @@ described in their respective help pages.
 
 - [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md)
   : Trend tests for raster time series
+- [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
+  : Temporal association tests for two variables
 - [`prepare_cmk_neighbourhood()`](https://olive-r.github.io/sptrends/reference/prepare_cmk_neighbourhood.md)
   : Precompute a CMK spatial neighbourhood
 - [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md)

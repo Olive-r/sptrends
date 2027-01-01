@@ -898,7 +898,7 @@ r <- read_ordered_stack(example_data("vhp_ndvi"))
 #>              42            2023 VHP_SMN_annual_ndvi_2023.tif
 
 #> Stack built: 42 layers, 146 x 338 cells.
-#> >> [read_ordered_stack()] elapsed: 0.26 s
+#> >> [read_ordered_stack()] elapsed: 0.47 s
 
 # Test every cell for a monotonic trend, borrowing strength from each
 # cell's spatial neighbourhood (method = "CMK", the default).
@@ -908,7 +908,7 @@ trend
 #> Cells tested: 15675 | significant at alpha=0.05 (uncorrected): 9004 (57.4%)
 summary(trend)
 #> Cells with complete time series: 15675
-#> At alpha=0.05 -- increase: 7167 (45.7%) | decrease: 1837 (11.7%) | no change: 6671 (42.6%)
+#> At alpha=0.05 -- increase: 7167 (45.7%) | decrease: 1837 (11.7%) | not significant: 6671 (42.6%)
 
 # Significance and direction, rather than the raw trend statistic.
 plot(trend, panels = c("significance", "direction"))

@@ -93,8 +93,9 @@ for a quick start, or
 [`vignette("c-trend-test")`](https://olive-r.github.io/sptrends/articles/c-trend-test.md),
 [`vignette("d-slope-estimation")`](https://olive-r.github.io/sptrends/articles/d-slope-estimation.md),
 [`vignette("e-fdr-correction")`](https://olive-r.github.io/sptrends/articles/e-fdr-correction.md),
+[`vignette("g-workflow-trends")`](https://olive-r.github.io/sptrends/articles/g-workflow-trends.md),
 and
-[`vignette("g-workflow-trends")`](https://olive-r.github.io/sptrends/articles/g-workflow-trends.md)
+[`vignette("h-association-test")`](https://olive-r.github.io/sptrends/articles/h-association-test.md)
 for concise introductory guides.
 [`workflow_rta()`](https://olive-r.github.io/sptrends/reference/workflow_rta.md)
 runs its own, shorter three-step workflow the same way:
@@ -113,6 +114,8 @@ type", but as an index:
 [`print()`](https://rdrr.io/r/base/print.html)/[`summary()`](https://rdrr.io/r/base/summary.html)/[`plot()`](https://rdrr.io/r/graphics/plot.default.html)
 – see
 [`print.sptrends()`](https://olive-r.github.io/sptrends/reference/print.sptrends.md)),
+[`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
+(the equivalent step for two variables, not part of TST or RTA),
 [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)
 (with its own
 [`print()`](https://rdrr.io/r/base/print.html)/[`summary()`](https://rdrr.io/r/base/summary.html)/[`plot()`](https://rdrr.io/r/graphics/plot.default.html)
@@ -262,6 +265,10 @@ shapes where these form part of the public interface.
 where they calculate the same estimand:
 
 - classic Mann-Kendall against `Kendall` and `trend`;
+
+- association tests against
+  [`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html),
+  [`stats::lm()`](https://rdrr.io/r/stats/lm.html) and `Kendall`;
 
 - CMK against its published RAMK equations and the open-source `ConMK`
   implementation;

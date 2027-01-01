@@ -121,6 +121,9 @@ for BH, BKY or BY control.
 - [`trend_test()`](https://olive-r.github.io/sptrends/reference/trend_test.md)
   — CMK with configurable odd neighbourhoods (3 by 3 by default), MK,
   OLS and modified MK.
+- [`association_test()`](https://olive-r.github.io/sptrends/reference/association_test.md)
+  — temporal association between two variables (Pearson, Spearman,
+  Kendall), with lag and optional trend removal.
 - [`slope_estimator()`](https://olive-r.github.io/sptrends/reference/slope_estimator.md)
   — Theil-Sen, OLS and Siegel repeated median.
 - [`fdr_correction()`](https://olive-r.github.io/sptrends/reference/fdr_correction.md)
@@ -146,7 +149,8 @@ Test representative dimensions before processing very large datasets.
 The function help pages describe assumptions, alternatives,
 computational trade-offs, references and method-specific quality
 assurance. The vignettes provide concise guides to preprocessing, trend
-tests, slope estimation, FDR correction and complete workflows:
+tests, slope estimation, FDR correction, association between variables
+and complete workflows:
 
 ``` r
 
@@ -155,12 +159,12 @@ browseVignettes("sptrends")
 
 ## Quality assurance
 
-The 1.6.6 local check completed in under 10 minutes with 0 errors, 0
-warnings and 0 notes. See `cran-comments.md` for the current validation
-status, including coverage and win-builder. The 19 parallel-execution
-tests remain optional to keep routine checks within CRAN’s time limit.
-Website building is a separate step. Style, spelling and link integrity
-are checked periodically with `lintr`, `goodpractice`, `spelling` and
+The 1.7.0 local check completed with 0 errors, 0 warnings and 0 notes.
+See `cran-comments.md` for the current validation status, including
+coverage and win-builder. The 20 parallel-execution tests remain
+optional to keep routine checks within CRAN’s time limit. Website
+building is a separate step. Style, spelling and link integrity are
+checked periodically with `lintr`, `goodpractice`, `spelling` and
 `urlchecker`.
 
 Beyond the automated `tests/testthat/` suite, the package’s Mann-Kendall

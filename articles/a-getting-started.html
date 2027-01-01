@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sptrends</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@
     <li><a class="dropdown-item" href="../articles/d-slope-estimation.html">3. Trend magnitude estimation</a></li>
     <li><a class="dropdown-item" href="../articles/e-fdr-correction.html">4. Correcting for multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/g-workflow-trends.html">5. Trend workflows and published methods</a></li>
+    <li><a class="dropdown-item" href="../articles/h-association-test.html">6. Association between two variables</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -88,7 +89,9 @@ to affect statistical inference, sptrends keeps the main analytical
 stages explicit and separate: serial-correlation assessment and
 treatment, trend testing, slope estimation and multiple-testing
 correction. These stages may be used independently or combined within
-complete analytical workflows.</p>
+complete analytical workflows. <code><a href="../reference/association_test.html">association_test()</a></code> extends
+the same approach to two variables, such as vegetation and a climate
+index.</p>
 <p>This is not simply a sequence of steps assembled for convenience.
 True Significant Trends (TST), introduced by <a href="https://doi.org/10.1016/j.rsase.2024.101377" class="external-link">Gutiérrez-Hernández
 and García (2025)</a>, is the methodological origin of this design: it
@@ -176,7 +179,7 @@ summaries.</p>
 <span><span class="co">#&gt;              42            2023 VHP_SMN_annual_ndvi_2023.tif</span></span></code></pre></div>
 <p><img src="a-getting-started_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="576"></p>
 <pre><code><span><span class="co">#&gt; Stack built: 42 layers, 146 x 338 cells.</span></span>
-<span><span class="co">#&gt; &gt;&gt; [read_ordered_stack()] elapsed: 3.76 s</span></span>
+<span><span class="co">#&gt; &gt;&gt; [read_ordered_stack()] elapsed: 5.62 s</span></span>
 <span><span class="va">r</span></span>
 <span><span class="co">#&gt; class       : SpatRaster</span></span>
 <span><span class="co">#&gt; size        : 146, 338, 42  (nrow, ncol, nlyr)</span></span>
@@ -303,6 +306,10 @@ a black box.</p>
 <tr class="odd">
 <td>How do I combine the stages?</td>
 <td><a href="g-workflow-trends.html">Trend-workflows vignette</a></td>
+</tr>
+<tr class="even">
+<td>Is the variable related to another one?</td>
+<td><a href="h-association-test.html">Association vignette</a></td>
 </tr>
 </tbody>
 </table>
