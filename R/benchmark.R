@@ -91,6 +91,9 @@
 #'   time and stage-appropriate accuracy metrics. It has classes
 #'   `"sptrends_benchmark"` and `"sptrends"`, providing unified
 #'   `print()`, `summary()`, and scenario-performance `plot()` methods.
+#'   `DomainCells`, `TrueNulls`, `Pi0` and `SignalProportion` describe the
+#'   cells actually scored, without those the methods left missing; with a
+#'   custom `evaluator`, the cells inside `evaluation_mask`.
 #'
 #' @examples
 #' methods <- list(
@@ -205,6 +208,7 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
     "Benchmarking methods", verbose
   )
   on.exit(.sptrends_progress_close(progress), add = TRUE)
+  simulate_once <- .warn_once(simulator)
   for (scenario_name in names(scenarios)) {
     arguments <- scenarios[[scenario_name]]
     for (replicate_index in seq_len(n_replicates)) {
@@ -217,7 +221,7 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
           !"verbose" %in% names(simulation_arguments)) {
         simulation_arguments$verbose <- FALSE
       }
-      simulation <- do.call(simulator, simulation_arguments)
+      simulation <- simulate_once(simulation_arguments)
       shared_input <- if (is.function(prepare)) {
         prepare(simulation$series, simulation)
       } else {
@@ -242,8 +246,8 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
       scores <- .benchmark_score(outputs, simulation, stage, evaluator,
                                  metrics, current_mask)
       .validate_benchmark_scores(scores, names(methods))
-      scenario_data <- .benchmark_scenario_data(arguments, simulation,
-                                                current_mask)
+      scenario_data <- .benchmark_scenario_data(
+        arguments, simulation, current_mask, attr(scores, "evaluated"))
       missing_arguments <- setdiff(scenario_argument_names,
                                    names(scenario_data))
       for (missing_name in missing_arguments) {
@@ -286,9 +290,26 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
   result
 }
 
+#' Call a simulator repeatedly, showing each different warning only once
+#' @noRd
+.warn_once <- function(simulator) {
+  seen <- character()
+  function(arguments) {
+    withCallingHandlers(
+      do.call(simulator, arguments),
+      warning = function(condition) {
+        message <- conditionMessage(condition)
+        if (message %in% seen) invokeRestart("muffleWarning")
+        seen <<- c(seen, message)
+      })
+  }
+}
+
 #' Retain scenario factors and known-truth composition as columns
 #' @noRd
-.benchmark_scenario_data <- function(arguments, simulation, evaluation_mask = NULL) {
+.benchmark_scenario_data <- function(arguments, simulation,
+                                     evaluation_mask = NULL,
+                                     evaluated = NULL) {
   reserved <- c(
     "Scenario", "Replicate", "Seed", "Elapsed", "Method",
     "DomainCells", "TrueNulls", "Pi0", "SignalProportion")
@@ -344,6 +365,11 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
     m <- sum(valid)
     m1 <- sum(truth[valid] != 0)
   }
+  if (!is.null(evaluated)) {
+    # Cells actually scored: a method may not return a value in all of them.
+    m <- evaluated[["cells"]]
+    m1 <- evaluated[["signals"]]
+  }
   derived <- list(
     DomainCells = m,
     TrueNulls = if (is.na(m1)) NA_integer_ else m - m1,
@@ -379,7 +405,10 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
       outputs, simulation$true_signal,
       metrics = setdiff(metrics, "fwer"),
       truth_direction = simulation$true_direction,
-      evaluation_mask = evaluation_mask)
+      evaluation_mask = evaluation_mask, verbose = FALSE)
+    attr(result, "evaluated") <- list(
+      cells = result$TP[1L] + result$FP[1L] + result$TN[1L] + result$FN[1L],
+      signals = result$TP[1L] + result$FN[1L])
     discoveries <- result$TP + result$FP
     result$FalseDiscoveryProportion <- ifelse(
       discoveries == 0, 0, result$FP / discoveries)
@@ -401,6 +430,8 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
   })
   domain <- .benchmark_common_domain(
     lapply(estimates, is.finite), truth, evaluation_mask)
+  .check_same_grid(c(
+    list(simulation$true_slope, evaluation_mask), unname(outputs)))
   rows <- lapply(names(outputs), function(method_name) {
     estimate <- estimates[[method_name]]
     # Nota: no se repite aqui la comprobacion de longitud -- ya la
@@ -414,7 +445,10 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
       RMSE = sqrt(mean(error^2)),
       DirectionError = mean(sign(estimate[ok]) != sign(truth[ok])))
   })
-  do.call(rbind, rows)
+  result <- do.call(rbind, rows)
+  attr(result, "evaluated") <- list(
+    cells = sum(domain), signals = sum(truth[domain] != 0))
+  result
 }
 
 #' Score transformed series against known temporal structure
@@ -442,6 +476,11 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
     rowSums(is.finite(values)) == ncol(values)
   })
   domain <- .benchmark_common_domain(validity, true_slope, evaluation_mask)
+  .check_same_grid(c(
+    list(simulation$true_slope, evaluation_mask),
+    lapply(unname(outputs), function(output) {
+      if (is.list(output) && !is.null(output$series)) output$series else output
+    })))
   rows <- lapply(names(outputs), function(method_name) {
     output <- outputs[[method_name]]
     transformed <- if (is.list(output) && !is.null(output$series)) {
@@ -490,7 +529,10 @@ benchmark_methods <- function(scenarios, methods, n_replicates = 100L,
       ModifiedFraction = modified_fraction,
       OutputLength = ncol(values))
   })
-  do.call(rbind, rows)
+  result <- do.call(rbind, rows)
+  attr(result, "evaluated") <- list(
+    cells = sum(domain), signals = sum(true_slope[domain] != 0))
+  result
 }
 
 #' @noRd

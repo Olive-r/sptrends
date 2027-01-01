@@ -160,7 +160,8 @@
 #' @param evaluation_mask Optional logical vector/raster selecting one common
 #'   evaluation domain for every method. Missing and `FALSE` cells are not
 #'   scored. Method-specific masks are rejected because methods must be
-#'   compared against the same cells and the same ground truth.
+#'   compared against the same cells and the same ground truth. All rasters
+#'   supplied must share the same extent, rows and columns.
 #' @param verbose Logical. If `TRUE`, reports progress, elapsed time and the
 #'   estimated time remaining while runs are scored.
 #'
@@ -194,6 +195,7 @@
 #'   `FieldPower`, `GlobalPower`, and `WithinImagePower` distinguish,
 #'   respectively, whether any cell was rejected, whether at least one true
 #'   signal cell was detected, and the fraction of true signal cells detected.
+#'   The last two are `NA` when there is no true signal to detect.
 #'
 #'   **When `replicates = TRUE`**: a data frame with one row per method:
 #'   `Method`, `n_replicates`, and `<column>_mean`/`<column>_sd` for
@@ -399,6 +401,13 @@ compare_detections <- function(detections, ground_truth,
     x != 0
   }
 
+  .check_same_grid(c(
+    list(ground_truth, truth_direction, evaluation_mask),
+    unlist(lapply(unname(detections), function(x) {
+      if (is.list(x)) x[c("significant", "direction")] else x
+    }), recursive = FALSE),
+    if (is.list(directions)) unname(directions) else list(directions)))
+
   truth_logical <- to_logical(ground_truth)
   truth_dir <- if (is.null(truth_direction)) {
     NULL
@@ -494,7 +503,7 @@ compare_detections <- function(detections, ground_truth,
     type_i <- fpr
     type_ii <- safe_div(FN, TP + FN)
     field_power <- as.numeric((TP + FP) > 0)
-    global_power <- as.numeric(TP > 0)
+    global_power <- if (TP + FN == 0) NA_real_ else as.numeric(TP > 0)
     within_image_power <- sensitivity
     if (is.null(direction_ok) || is.null(truth_dir_ok)) {
       type_iii <- NA_real_
@@ -533,6 +542,21 @@ compare_detections <- function(detections, ground_truth,
   })
 
   do.call(rbind, rows)
+}
+
+#' Stop if the rasters being compared do not share one grid
+#' @noRd
+.check_same_grid <- function(x) {
+  rasters <- Filter(function(element) inherits(element, "SpatRaster"), x)
+  same <- vapply(rasters[-1L], function(element) {
+    terra::compareGeom(rasters[[1L]], element, crs = FALSE,
+                       stopOnError = FALSE, messages = FALSE)
+  }, logical(1))
+  if (!all(same)) {
+    stop("The rasters being compared must have the same extent and the ",
+         "same number of rows and columns.", call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 #' Resolve an optional component that may be shared or vary by replicate

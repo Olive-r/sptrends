@@ -68,6 +68,9 @@ including explicit scenario factors, known-truth composition, elapsed
 time and stage-appropriate accuracy metrics. It has classes
 \code{"sptrends_benchmark"} and \code{"sptrends"}, providing unified
 \code{print()}, \code{summary()}, and scenario-performance \code{plot()} methods.
+\code{DomainCells}, \code{TrueNulls}, \code{Pi0} and \code{SignalProportion} describe the
+cells actually scored, without those the methods left missing; with a
+custom \code{evaluator}, the cells inside \code{evaluation_mask}.
 }
 \description{
 Coordinates reproducible Monte Carlo experiments without tying the

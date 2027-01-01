@@ -92,6 +92,19 @@
 #' increases" even within the trending region, while still keeping each
 #' flipped patch spatially coherent.
 #'
+#' The exact shapes (`"square"`, `"rectangle"`, `"ellipse"` and `"custom"`)
+#' are never flipped, but `trend_fraction < 1` still removes blocks from
+#' them: use `trend_fraction = 1` to keep the whole region.
+#'
+#' **How the trend is generated -- exact signal regions**
+#'
+#' Centred regions are placed at the exact centre of the raster, also when
+#' it has an even number of rows or columns. A region with an odd height or
+#' width cannot be exactly centred on an even dimension; squares, rectangles
+#' and blocks are then half a cell off. Rotating a region keeps its number
+#' of cells. With `signal_location = "random"`, a region placed near the
+#' border is cut by it.
+#'
 #' **How spatial autocorrelation is generated -- the idea**
 #'
 #' For formal benchmarking, choose `spatial_model = "gaussian"`,
@@ -236,27 +249,33 @@
 #'   assigned to focal-smoothed noise; this is not a target Moran's I. For
 #'   Gaussian and exponential covariance models, the adjacent-cell
 #'   correlation of the latent Gaussian field. It must be positive for these
-#'   formal models. It is ignored by the independent and Matérn models.
+#'   formal models. It is ignored by the independent and Matérn models. With
+#'   the Gaussian and exponential models, the default `1` gives every cell
+#'   the same noise: choose a value below 1.
 #' @param spatial_model Spatial noise model. `"legacy"` preserves the focal
 #'   smoother used by earlier versions. `"independent"`, `"gaussian"`,
 #'   `"exponential"`, and `"matern"` use a formal stationary covariance
 #'   model simulated by circulant embedding and FFT.
-#' @param spatial_range Positive covariance scale for the Matérn model.
-#' @param spatial_smoothness Positive Matérn smoothness parameter.
+#' @param spatial_range Positive covariance scale for the Matérn model. It
+#'   has no effect on the other models.
+#' @param spatial_smoothness Positive Matérn smoothness parameter. It has no
+#'   effect on the other models.
 #' @param signal_size One number or a two-number vector giving the height and
 #'   width, in cells, of block, square, rectangular, or elliptical signal
 #'   regions. Defaults to half the raster in each dimension for `"block"`
 #'   (its historical default), or a third of the raster for `"square"`,
 #'   `"rectangle"` and `"ellipse"`.
 #' @param signal_location `"centre"` or `"random"`; location of an exact
-#'   geometric signal region (`"block"`, `"square"`, `"rectangle"`,
-#'   `"ellipse"` or `"custom"`). Has no effect on `"radial"` or `"gradient"`,
-#'   which are not exact geometric regions.
+#'   geometric signal region (`"block"`, `"square"`, `"rectangle"` or
+#'   `"ellipse"`). Has no effect on `"radial"` or `"gradient"`, which are not
+#'   exact geometric regions, or on `"custom"`, whose mask sets the location.
 #' @param signal_angle Rotation of a geometric signal region in degrees, or
 #'   `"random"` to draw a new orientation in each realisation.
 #' @param signal_axis_ratio Positive width multiplier for an ellipse.
 #' @param custom_mask Logical/numeric matrix, vector, or single-layer
-#'   `SpatRaster` defining the signal when `trend_shape = "custom"`.
+#'   `SpatRaster` defining the signal when `trend_shape = "custom"`. Cells
+#'   different from zero have a trend of size `trend_strength`; negative
+#'   values reverse its direction.
 #' @param constant_block Logical. If `TRUE`, sets a small block of cells to
 #'   a constant value (zero temporal variance) to exercise degenerate-case
 #'   handling. Independent of `trend_shape = "block"` above, which is
@@ -406,6 +425,7 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   break_type <- match.arg(break_type)
   spatial_model <- match.arg(spatial_model)
   signal_location <- match.arg(signal_location)
+  default_fraction <- missing(trend_fraction)
   if (!is.numeric(nrow) || length(nrow) != 1L || is.na(nrow) ||
       !is.finite(nrow) || nrow < 1 || nrow != floor(nrow)) {
     stop("'nrow' must be one positive integer.")
@@ -497,6 +517,16 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   rows <- rep(seq_len(nrow), each = ncol)
   cols <- rep(seq_len(ncol), times = nrow)
 
+  .simulation_option_notes(
+    trend_shape = trend_shape, noise_dist = noise_dist, t_df = t_df,
+    smooth_radius = smooth_radius, spatial_rho = spatial_rho,
+    spatial_model = spatial_model, spatial_range = spatial_range,
+    spatial_smoothness = spatial_smoothness, signal_size = signal_size,
+    signal_location = signal_location, signal_angle = signal_angle,
+    signal_axis_ratio = signal_axis_ratio, custom_mask = custom_mask,
+    break_type = break_type, break_time = break_time,
+    break_fraction = break_fraction, break_magnitude = break_magnitude)
+
   slope <- switch(trend_shape,
     radial = {
       centre_r <- (nrow + 1) / 2
@@ -545,6 +575,10 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
     exact_signal <- .simulation_signal_mask(
       nrow, ncol, trend_shape, signal_size, signal_location,
       signal_angle, signal_axis_ratio, custom_mask)
+    if (trend_shape == "custom") {
+      # A signed numeric mask carries the direction of the trend.
+      slope <- slope * attr(exact_signal, "sign")
+    }
     slope[!exact_signal] <- 0
   }
 
@@ -560,13 +594,19 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   block_id <- block_row * (((ncol - 1) %/% block_size) + 1) + block_col
   unique_blocks <- unique(block_id)
 
+  exact_shape <- trend_shape %in%
+    c("square", "rectangle", "ellipse", "custom")
   if (trend_fraction < 1) {
     n_active <- round(trend_fraction * length(unique_blocks))
     active_blocks <- sample(unique_blocks, n_active)
-    slope[!(block_id %in% active_blocks)] <- 0
+    removed <- !(block_id %in% active_blocks)
+    if (default_fraction && exact_shape && any(slope[removed] != 0)) {
+      warning("The default 'trend_fraction' (0.9) removed part of the ",
+              "signal region. Set trend_fraction = 1 to keep it complete.",
+              call. = FALSE)
+    }
+    slope[removed] <- 0
   }
-  exact_shape <- trend_shape %in%
-    c("square", "rectangle", "ellipse", "custom")
   if (any(slope != 0) && !exact_shape) {
     nonzero_blocks <- unique(block_id[slope != 0])
     n_flip <- floor(0.1 * length(nonzero_blocks))
@@ -621,11 +661,17 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
     }
   } else {
     innovation_sd <- noise_sd * sqrt(1 - ar1^2)
+    # The covariance is the same at every time step, so its spectrum is
+    # computed once.
+    spectrum <- .simulation_spectrum(
+      nrow, ncol, spatial_model, spatial_rho, spatial_range,
+      spatial_smoothness, sd = 1)
     for (k in seq_len(n_time)) {
       current_sd <- if (k == 1L) noise_sd else innovation_sd
       innovation <- .simulate_spatial_innovation(
         nrow, ncol, spatial_model, spatial_rho, spatial_range,
-        spatial_smoothness, current_sd, noise_dist, t_df)
+        spatial_smoothness, current_sd, noise_dist, t_df,
+        spectrum = spectrum)
       innovation <- as.vector(t(innovation))
       noise[, k] <- if (k == 1L) {
         innovation
@@ -726,8 +772,7 @@ sim_trend_stack <- function(nrow = 15, ncol = 15, n_time = 10,
   # happened to remove every break-affected cell above.
   break_time_returned <- if (any(has_break)) break_time_used else NULL
 
-  layers <- lapply(seq_len(n_time), function(k) terra::setValues(r, X[, k]))
-  series <- do.call(c, layers)
+  series <- terra::setValues(terra::rast(r, nlyrs = n_time), X)
   names(series) <- paste0("t", seq_len(n_time))
 
   true_slope <- terra::setValues(r, slope)

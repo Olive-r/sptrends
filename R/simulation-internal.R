@@ -46,14 +46,11 @@
   matrix(as.vector(draw), nrow = nrow, ncol = ncol, byrow = TRUE)
 }
 
-#' Draw a Gaussian random field by circulant embedding and FFT
+#' Spectrum of the circulant embedding, or NULL if none is admissible
 #' @noRd
-.simulate_gaussian_field <- function(nrow, ncol, model, rho, range,
-                                     smoothness, sd, max_expansions = 6L) {
-  if (model == "independent") {
-    return(matrix(stats::rnorm(nrow * ncol, sd = sd), nrow, ncol))
-  }
-
+.simulation_spectrum <- function(nrow, ncol, model, rho, range, smoothness,
+                                 sd, max_expansions = 6L) {
+  if (model == "independent") return(NULL)
   base_rows <- max(2L, 2L * nrow)
   base_cols <- max(2L, 2L * ncol)
   for (expansion in 0:max_expansions) {
@@ -70,13 +67,29 @@
     tolerance <- 1e-10 * max(1, max(abs(eigenvalues)))
     if (min(eigenvalues) >= -tolerance) {
       eigenvalues[eigenvalues < 0] <- 0
-      white <- matrix(stats::rnorm(embed_rows * embed_cols),
-                      embed_rows, embed_cols)
-      spectrum <- sqrt(eigenvalues) * stats::fft(white)
-      field <- Re(stats::fft(spectrum, inverse = TRUE)) /
-        (embed_rows * embed_cols)
-      return(field[seq_len(nrow), seq_len(ncol), drop = FALSE])
+      return(sqrt(eigenvalues))
     }
+  }
+  NULL
+}
+
+#' Draw a Gaussian random field by circulant embedding and FFT
+#' @noRd
+.simulate_gaussian_field <- function(
+    nrow, ncol, model, rho, range, smoothness, sd, max_expansions = 6L,
+    spectrum = .simulation_spectrum(nrow, ncol, model, rho, range,
+                                    smoothness, sd, max_expansions)) {
+  if (model == "independent") {
+    return(matrix(stats::rnorm(nrow * ncol, sd = sd), nrow, ncol))
+  }
+  if (!is.null(spectrum)) {
+    embed_rows <- nrow(spectrum)
+    embed_cols <- ncol(spectrum)
+    white <- matrix(stats::rnorm(embed_rows * embed_cols),
+                    embed_rows, embed_cols)
+    field <- Re(stats::fft(spectrum * stats::fft(white), inverse = TRUE)) /
+      (embed_rows * embed_cols)
+    return(field[seq_len(nrow), seq_len(ncol), drop = FALSE])
   }
   if (nrow * ncol <= 2500L) {
     return(.simulate_gaussian_field_exact(
@@ -91,9 +104,12 @@
 #' Draw one innovation field with the requested marginal distribution
 #' @noRd
 .simulate_spatial_innovation <- function(nrow, ncol, model, rho, range,
-                                         smoothness, sd, dist, df) {
+                                         smoothness, sd, dist, df,
+                                         spectrum = .simulation_spectrum(
+                                           nrow, ncol, model, rho, range,
+                                           smoothness, sd = 1)) {
   gaussian <- .simulate_gaussian_field(
-    nrow, ncol, model, rho, range, smoothness, sd = 1)
+    nrow, ncol, model, rho, range, smoothness, sd = 1, spectrum = spectrum)
   if (dist == "gaussian") return(sd * gaussian)
   if (df <= 2) {
     stop("'t_df' must be > 2 for the t-distribution to have finite variance.")
@@ -124,44 +140,120 @@
     if (length(custom_mask) != ncell) {
       stop("'custom_mask' must contain exactly nrow * ncol values.")
     }
-    return(!is.na(custom_mask) & custom_mask != 0)
+    signal <- !is.na(custom_mask) & custom_mask != 0
+    attr(signal, "sign") <- ifelse(signal & custom_mask < 0, -1, 1)
+    return(signal)
+  }
+  if (!shape %in% c("block", "square", "rectangle", "ellipse")) {
+    return(rep(TRUE, ncell))
   }
 
+  if (length(size) == 1L) size <- rep(size, 2L)
+  height <- size[[1]]
+  width <- size[[2]]
+  if (shape == "ellipse") width <- width * axis_ratio
   rows <- rep(seq_len(nrow), each = ncol)
   cols <- rep(seq_len(ncol), times = nrow)
   if (location == "centre") {
-    centre_row <- floor((nrow + 1) / 2)
-    centre_col <- floor((ncol + 1) / 2)
+    # A region thinner than two cells cannot straddle the middle of an even
+    # dimension, so it keeps a cell as its centre.
+    centre_row <- (nrow + 1) / 2
+    centre_col <- (ncol + 1) / 2
+    if (height < 2) centre_row <- floor(centre_row)
+    if (width < 2) centre_col <- floor(centre_col)
   } else {
     centre_row <- sample.int(nrow, 1L)
     centre_col <- sample.int(ncol, 1L)
   }
-  if (length(size) == 1L) size <- rep(size, 2L)
-  height <- size[[1]]
-  width <- size[[2]]
-  theta <- angle * pi / 180
-  row_offset <- rows - centre_row
-  col_offset <- cols - centre_col
-  rotated_col <- col_offset * cos(theta) + row_offset * sin(theta)
-  rotated_row <- -col_offset * sin(theta) + row_offset * cos(theta)
 
-  if (shape %in% c("block", "square", "rectangle") &&
-      angle %% 180 == 0) {
-    height <- max(1L, as.integer(round(height)))
-    width <- max(1L, as.integer(round(width)))
-    row_start <- floor(centre_row - (height - 1L) / 2)
-    col_start <- floor(centre_col - (width - 1L) / 2)
-    return(rows >= row_start & rows < row_start + height &
-             cols >= col_start & cols < col_start + width)
+  upright <- function(rows, cols) {
+    if (shape == "ellipse") {
+      return(((rows - centre_row) / (height / 2))^2 +
+               ((cols - centre_col) / (width / 2))^2 <= 1)
+    }
+    cells_high <- max(1L, as.integer(round(height)))
+    cells_wide <- max(1L, as.integer(round(width)))
+    row_start <- floor(centre_row - (cells_high - 1L) / 2)
+    col_start <- floor(centre_col - (cells_wide - 1L) / 2)
+    rows >= row_start & rows < row_start + cells_high &
+      cols >= col_start & cols < col_start + cells_wide
   }
-  if (shape %in% c("block", "square", "rectangle")) {
-    return(abs(rotated_row) <= height / 2 &
-             abs(rotated_col) <= width / 2)
+
+  # The complete region is built on a lattice larger than the raster, so a
+  # region cut by the border can be recognised.
+  margin <- ceiling(min(sqrt(height^2 + width^2) / 2 + 1,
+                        3 * max(nrow, ncol)))
+  lattice_rows <- seq(1 - margin, nrow + margin)
+  lattice_cols <- seq(1 - margin, ncol + margin)
+  all_rows <- rep(lattice_rows, each = length(lattice_cols))
+  all_cols <- rep(lattice_cols, times = length(lattice_rows))
+  region <- upright(all_rows, all_cols)
+  if (angle %% 180 != 0) {
+    # Rotation keeps the number of cells: the cells closest to the centre,
+    # measured along the axes of the rotated region. Later keys keep each
+    # cell next to its opposite one when distances are tied.
+    theta <- angle * pi / 180
+    row_offset <- all_rows - centre_row
+    col_offset <- all_cols - centre_col
+    along_col <- abs(col_offset * cos(theta) + row_offset * sin(theta))
+    along_row <- abs(-col_offset * sin(theta) + row_offset * cos(theta))
+    distance <- if (shape == "ellipse") {
+      (along_row / height)^2 + (along_col / width)^2
+    } else {
+      pmax(along_row / height, along_col / width)
+    }
+    closest <- order(round(distance, 9), abs(row_offset), abs(col_offset),
+                     abs(row_offset + col_offset))
+    n_cells <- sum(region)
+    region[] <- FALSE
+    region[closest[seq_len(n_cells)]] <- TRUE
   }
-  if (shape == "ellipse") {
-    semi_row <- max(height / 2, .Machine$double.eps)
-    semi_col <- max(width * axis_ratio / 2, .Machine$double.eps)
-    return((rotated_row / semi_row)^2 + (rotated_col / semi_col)^2 <= 1)
+  inside <- all_rows >= 1 & all_rows <= nrow &
+    all_cols >= 1 & all_cols <= ncol
+  if (location == "random" && any(region & !inside)) {
+    warning("The randomly located signal region was cut by the raster ",
+            "border, so it has fewer cells than requested.", call. = FALSE)
   }
-  rep(TRUE, ncell)
+  region[inside]
+}
+
+#' Warn about options that mislead or have no effect
+#' @noRd
+.simulation_option_notes <- function(
+    trend_shape, noise_dist, t_df, smooth_radius, spatial_rho, spatial_model,
+    spatial_range, spatial_smoothness, signal_size, signal_location,
+    signal_angle, signal_axis_ratio, custom_mask, break_type, break_time,
+    break_fraction, break_magnitude) {
+  covariance <- spatial_model %in% c("gaussian", "exponential")
+  if (covariance && spatial_rho == 1) {
+    warning("spatial_rho = 1 gives every cell the same noise when ",
+            "spatial_model = \"", spatial_model, "\". Choose a value below 1.",
+            call. = FALSE)
+  }
+  matern <- spatial_model == "matern"
+  legacy <- spatial_model == "legacy"
+  region <- trend_shape %in% c("block", "square", "rectangle", "ellipse")
+  broken <- break_type != "none"
+  # Only values that differ from the default are reported, so an option the
+  # user never touched is not mentioned.
+  unused <- c(
+    spatial_range = !matern && spatial_range != 1,
+    spatial_smoothness = !matern && spatial_smoothness != 0.5,
+    spatial_rho = !(covariance || legacy) && !spatial_rho %in% c(0, 1),
+    smooth_radius = !legacy && !smooth_radius %in% c(0, 1),
+    signal_size = !region && !is.null(signal_size),
+    signal_location = !region && signal_location != "centre",
+    signal_angle = !region && signal_angle != 0,
+    signal_axis_ratio = trend_shape != "ellipse" && signal_axis_ratio != 1,
+    custom_mask = trend_shape != "custom" && !is.null(custom_mask),
+    t_df = noise_dist != "t" && t_df != 4,
+    break_time = !broken && !is.null(break_time),
+    break_fraction = !broken && !break_fraction %in% c(0, 0.3),
+    break_magnitude = !broken && !break_magnitude %in% c(0, 2))
+  if (any(unused)) {
+    warning("No effect with the chosen settings: ",
+            paste(names(unused)[unused], collapse = ", "), ".",
+            call. = FALSE)
+  }
+  invisible(NULL)
 }

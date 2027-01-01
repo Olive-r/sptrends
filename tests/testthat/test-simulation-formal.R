@@ -100,8 +100,8 @@ test_that("random signal placement and orientation are reproducible", {
     signal_size = c(5, 8), signal_location = "random",
     signal_angle = "random", trend_fraction = 1,
     constant_block = FALSE, spatial_model = "independent", seed = 91)
-  first <- do.call(sim_trend_stack, arguments)
-  second <- do.call(sim_trend_stack, arguments)
+  expect_warning(first <- do.call(sim_trend_stack, arguments), "cut by")
+  expect_warning(second <- do.call(sim_trend_stack, arguments), "cut by")
   expect_identical(
     terra::values(first$true_signal, mat = FALSE),
     terra::values(second$true_signal, mat = FALSE))
@@ -114,7 +114,7 @@ test_that("random signal placement and orientation are reproducible", {
 test_that("simulation objects retain the complete generating specification", {
   mask <- matrix(FALSE, 5, 6)
   mask[2:4, 2:5] <- TRUE
-  simulation <- sim_trend_stack(
+  expect_warning(simulation <- sim_trend_stack(
     nrow = 5, ncol = 6, n_time = 8,
     trend_shape = "custom", custom_mask = mask,
     trend_fraction = 1, ar1 = 0.4, noise_sd = 2,
@@ -124,7 +124,8 @@ test_that("simulation objects retain the complete generating specification", {
     signal_location = "centre", signal_angle = 20,
     signal_axis_ratio = 0.7, constant_block = FALSE,
     break_type = "mean", break_time = 4,
-    break_fraction = 1, break_magnitude = 1.2, seed = 19)
+    break_fraction = 1, break_magnitude = 1.2, seed = 19),
+    "signal_angle, signal_axis_ratio")
 
   expected <- c(
     "nrow", "ncol", "n_time", "trend_strength", "trend_shape",

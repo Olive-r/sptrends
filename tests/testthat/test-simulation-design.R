@@ -52,8 +52,9 @@ test_that("factorial scenarios run through the common benchmark engine", {
          direction = simulation$true_direction)
   })
 
-  result <- benchmark_methods(
-    design, methods, n_replicates = 1, metrics = "type_i", seed = 2)
+  expect_warning(result <- benchmark_methods(
+    design, methods, n_replicates = 1, metrics = "type_i", seed = 2),
+    "No effect.*spatial_rho")
   expect_equal(nrow(result), 4L)
   expect_true(all(result$TypeI == 0))
 })

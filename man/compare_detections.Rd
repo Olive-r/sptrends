@@ -86,7 +86,8 @@ directional power.}
 \item{evaluation_mask}{Optional logical vector/raster selecting one common
 evaluation domain for every method. Missing and \code{FALSE} cells are not
 scored. Method-specific masks are rejected because methods must be
-compared against the same cells and the same ground truth.}
+compared against the same cells and the same ground truth. All rasters
+supplied must share the same extent, rows and columns.}
 
 \item{verbose}{Logical. If \code{TRUE}, reports progress, elapsed time and the
 estimated time remaining while runs are scored.}
@@ -122,6 +123,7 @@ not \code{NaN} or \code{0}.
 \code{FieldPower}, \code{GlobalPower}, and \code{WithinImagePower} distinguish,
 respectively, whether any cell was rejected, whether at least one true
 signal cell was detected, and the fraction of true signal cells detected.
+The last two are \code{NA} when there is no true signal to detect.
 
 \strong{When \code{replicates = TRUE}}: a data frame with one row per method:
 \code{Method}, \code{n_replicates}, and \verb{<column>_mean}/\verb{<column>_sd} for

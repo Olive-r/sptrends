@@ -1,6 +1,6 @@
 Package: sptrends
 Title: Statistical Inference for Spatiotemporal Trends in Gridded Data
-Version: 1.7.0
+Version: 1.7.1
 Language: en-GB
 Authors@R: c(
     person("Oliver", "Gutiérrez-Hernández", , "olivergh@uma.es", role = c("aut", "cre"),

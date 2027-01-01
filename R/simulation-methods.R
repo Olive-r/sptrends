@@ -170,6 +170,12 @@
   resolved
 }
 
+#' Call a plotting function, letting the user's arguments replace defaults
+#' @noRd
+.plot_with_defaults <- function(draw, defaults, user) {
+  do.call(draw, c(defaults[setdiff(names(defaults), names(user))], user))
+}
+
 #' Draw benchmark performance curves or grouped bars
 #' @noRd
 .plot_benchmark_panel <- function(
@@ -241,10 +247,10 @@
       lower[row, column] <- summary$Lower[i]
       upper[row, column] <- summary$Upper[i]
     }
-    positions <- graphics::barplot(
-      means, beside = TRUE, col = colours, border = NA,
+    positions <- .plot_with_defaults(graphics::barplot, list(
+      height = means, beside = TRUE, col = colours, border = NA,
       names.arg = x_values, ylim = y_range,
-      xlab = scenario, ylab = metric_label, main = title, ...)
+      xlab = scenario, ylab = metric_label, main = title), list(...))
     if (interval != "none") {
       drawable <- is.finite(lower) & is.finite(upper) & lower != upper
       if (any(drawable)) {
@@ -256,10 +262,10 @@
     }
   } else {
     positions <- seq_along(x_values)
-    graphics::plot(
-      positions, rep(NA_real_, length(positions)), type = "n",
+    .plot_with_defaults(graphics::plot.default, list(
+      x = positions, y = rep(NA_real_, length(positions)), type = "n",
       xaxt = "n", xlab = scenario, ylab = metric_label,
-      ylim = y_range, main = title, ...)
+      ylim = y_range, main = title), list(...))
     graphics::axis(1, at = positions, labels = x_values)
     for (i in seq_along(groups)) {
       selected <- summary[[group]] == groups[i]
@@ -296,9 +302,9 @@
   labels <- interaction(data[[scenario]], data[[group]], sep = "\n")
   title <- metric_label
   if (!is.null(facet)) title <- paste0(title, " | ", facet_value)
-  graphics::boxplot(
-    split(data[[metric]], labels), las = 2,
-    ylab = metric_label, main = title, ...)
+  .plot_with_defaults(graphics::boxplot, list(
+    x = split(data[[metric]], labels), las = 2, xlab = "",
+    ylab = metric_label, main = title), list(...))
 }
 
 #' Draw a two-factor performance heatmap
@@ -317,11 +323,11 @@
       match(summary[[scenario]][i], x_values),
       match(summary[[facet]][i], y_values)] <- summary$Mean[i]
   }
-  graphics::image(
-    seq_along(x_values), seq_along(y_values), matrix_values,
+  .plot_with_defaults(graphics::image, list(
+    x = seq_along(x_values), y = seq_along(y_values), z = matrix_values,
     axes = FALSE, xlab = scenario, ylab = facet,
     main = paste(metric_label, "|", group_value),
-    col = grDevices::hcl.colors(30, "YlOrRd", rev = TRUE), ...)
+    col = grDevices::hcl.colors(30, "YlOrRd", rev = TRUE)), list(...))
   graphics::axis(1, at = seq_along(x_values), labels = x_values)
   graphics::axis(2, at = seq_along(y_values), labels = y_values)
   graphics::box()

@@ -92,16 +92,20 @@ the cost of more computation.}
 assigned to focal-smoothed noise; this is not a target Moran's I. For
 Gaussian and exponential covariance models, the adjacent-cell
 correlation of the latent Gaussian field. It must be positive for these
-formal models. It is ignored by the independent and Matérn models.}
+formal models. It is ignored by the independent and Matérn models. With
+the Gaussian and exponential models, the default \code{1} gives every cell
+the same noise: choose a value below 1.}
 
 \item{spatial_model}{Spatial noise model. \code{"legacy"} preserves the focal
 smoother used by earlier versions. \code{"independent"}, \code{"gaussian"},
 \code{"exponential"}, and \code{"matern"} use a formal stationary covariance
 model simulated by circulant embedding and FFT.}
 
-\item{spatial_range}{Positive covariance scale for the Matérn model.}
+\item{spatial_range}{Positive covariance scale for the Matérn model. It
+has no effect on the other models.}
 
-\item{spatial_smoothness}{Positive Matérn smoothness parameter.}
+\item{spatial_smoothness}{Positive Matérn smoothness parameter. It has no
+effect on the other models.}
 
 \item{signal_size}{One number or a two-number vector giving the height and
 width, in cells, of block, square, rectangular, or elliptical signal
@@ -110,9 +114,9 @@ regions. Defaults to half the raster in each dimension for \code{"block"}
 \code{"rectangle"} and \code{"ellipse"}.}
 
 \item{signal_location}{\code{"centre"} or \code{"random"}; location of an exact
-geometric signal region (\code{"block"}, \code{"square"}, \code{"rectangle"},
-\code{"ellipse"} or \code{"custom"}). Has no effect on \code{"radial"} or \code{"gradient"},
-which are not exact geometric regions.}
+geometric signal region (\code{"block"}, \code{"square"}, \code{"rectangle"} or
+\code{"ellipse"}). Has no effect on \code{"radial"} or \code{"gradient"}, which are not
+exact geometric regions, or on \code{"custom"}, whose mask sets the location.}
 
 \item{signal_angle}{Rotation of a geometric signal region in degrees, or
 \code{"random"} to draw a new orientation in each realisation.}
@@ -120,7 +124,9 @@ which are not exact geometric regions.}
 \item{signal_axis_ratio}{Positive width multiplier for an ellipse.}
 
 \item{custom_mask}{Logical/numeric matrix, vector, or single-layer
-\code{SpatRaster} defining the signal when \code{trend_shape = "custom"}.}
+\code{SpatRaster} defining the signal when \code{trend_shape = "custom"}. Cells
+different from zero have a trend of size \code{trend_strength}; negative
+values reverse its direction.}
 
 \item{constant_block}{Logical. If \code{TRUE}, sets a small block of cells to
 a constant value (zero temporal variance) to exercise degenerate-case
@@ -297,6 +303,19 @@ Among the blocks that do keep a trend, a random 10\% have their sign
 flipped as a whole block, so the field is not purely "everything
 increases" even within the trending region, while still keeping each
 flipped patch spatially coherent.
+
+The exact shapes (\code{"square"}, \code{"rectangle"}, \code{"ellipse"} and \code{"custom"})
+are never flipped, but \code{trend_fraction < 1} still removes blocks from
+them: use \code{trend_fraction = 1} to keep the whole region.
+
+\strong{How the trend is generated -- exact signal regions}
+
+Centred regions are placed at the exact centre of the raster, also when
+it has an even number of rows or columns. A region with an odd height or
+width cannot be exactly centred on an even dimension; squares, rectangles
+and blocks are then half a cell off. Rotating a region keeps its number
+of cells. With \code{signal_location = "random"}, a region placed near the
+border is cut by it.
 
 \strong{How spatial autocorrelation is generated -- the idea}
 
